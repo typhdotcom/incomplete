@@ -270,7 +270,7 @@ Every module in [Incomplete/](Incomplete) opens with a docstring summarizing its
 
 ## Dependency
 
-[lakefile.toml](lakefile.toml) pins [typhdotcom/lean4lean](https://github.com/typhdotcom/lean4lean) (a fork of [digama0/lean4lean](https://github.com/digama0/lean4lean)) at [`db323b9f1770`](https://github.com/typhdotcom/lean4lean/commit/db323b9f1770df1bd15c54b01b10eb85a7b0962b). Core typing and definitional equality come from upstream; this repository uses three theory-level additions from the fork:
+[lakefile.toml](lakefile.toml) pins [typhdotcom/lean4lean](https://github.com/typhdotcom/lean4lean) (a fork of [digama0/lean4lean](https://github.com/digama0/lean4lean)) at [`19acdf081dc3`](https://github.com/typhdotcom/lean4lean/commit/19acdf081dc3982b54cdcb0e7166bad4717b170a). Core typing and definitional equality come from upstream; this repository uses three theory-level additions from the fork:
 
 - **Concrete inductive declarations** (`Theory/VEnv.lean`, `Theory/Inductive.lean`, `Theory/Typing/Env.lean`): `VInductDecl.WF`, recursor and iota-rule generation, `VEnv.addInduct`, and the `GeneratedWF` obligation that generated recursors and iota rules are well typed (discharged for `Nat` in [NatDeclWF.lean](Incomplete/NatDeclWF.lean)).
 - **Primitive projections and structure η** (`Theory/Typing/Basic.lean`): `VExpr.proj`, `VEnv.inducts`, and the `IsDefEq` rules `projDF`, `projIota`, and `projEta` with their `ProjAllowed` side conditions (included in the full-theory checker in [Cert.lean](Incomplete/Cert.lean) and [ProjRules.lean](Incomplete/ProjRules.lean), and omitted from `BDefEq`).
@@ -286,7 +286,7 @@ nu tasks.nu fmt
 nu tasks.nu check
 ```
 
-Every theorem depends only on `propext`, `Classical.choice`, and `Quot.sound`; the certificate checker `Cert.check` and its soundness and completeness depend on no `Classical.choice`. The codebase contains no `sorry`, `native_decide`, or custom `axiom`.
+Every theorem depends only on `propext`, `Classical.choice`, and `Quot.sound`. The certificate checker `Cert.check` and its soundness and completeness depend on no `Classical.choice`; `incomplete_of_wf` and `incomplete_rosser` reach it only through lean4lean's `keptFieldsBy` and `keptLiftBy` and through core's `Char` and `String` lemmas under the numbering of names. The codebase contains no `sorry`, `native_decide`, or custom `axiom`.
 
 Markdown links to Lean declarations are managed automatically ([nix/lean-anchors.py](nix/lean-anchors.py)): write single-line `` [`symbol`](Incomplete/File.lean) `` or `[label](Incomplete/File.lean "lean:symbol")` (titles without the `lean:` prefix remain ordinary tooltips on file links). After editing Lean or Markdown sources, run `nu tasks.nu fmt` (`nix fmt`) to refresh `#L` signature spans and table alignment, then `nu tasks.nu check` (`nix flake check`) to verify formatting, symbol spans (`checks.lean-anchors`), and relative file and heading links (`checks.links`). Any other rendered `.lean#...` line link (unmanaged, reference-style, multiline, HTML, or with a query) is rejected; escaped and code-span examples are left as written.
 
