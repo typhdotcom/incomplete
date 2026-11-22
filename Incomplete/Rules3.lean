@@ -10,6 +10,9 @@ read that list (`tmplE`).
 -/
 
 namespace Incomplete
+
+attribute [-simp] Classical.not_imp Classical.not_forall
+attribute [local simp] Decidable.not_imp_iff_and_not
 open Lean4Lean
 open PR
 
@@ -127,7 +130,7 @@ theorem eqvF_eq : ∀ ls ls' : List VLevel,
       have := pair_ge_right (encLevel b) (encList encLevel ls')
       exact pair_lt_pair (by omega)), eqvF_eq ls ls']
     by_cases h1 : levNum (encLevel a) = levNum (encLevel b) <;> by_cases h2 : eqvL ls ls' <;>
-      simp [eqvL, h1, h2]
+      simp [eqvL, h1, h2, -BEq.rfl, -beq_self_eq_true]
 
 /-- `0` exactly when the level lists numbered by the values of `L` and `L'` agree pointwise. -/
 def eqvAt (L L' : PR) : PR := push (cpair L L') (covC eqvStep)

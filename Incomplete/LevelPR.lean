@@ -8,6 +8,8 @@ import Incomplete.Encode
 -/
 
 namespace Incomplete
+
+attribute [-simp] Nat.add_eq_right Nat.right_eq_add
 open Lean4Lean
 open PR
 

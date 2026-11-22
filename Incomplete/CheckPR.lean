@@ -9,6 +9,9 @@ of the conclusion: `ChkComputableFor T R` holds for all tables `T` and rule sets
 -/
 
 namespace Incomplete
+
+attribute [-simp] Classical.not_imp Classical.not_forall
+attribute [local simp] Decidable.not_imp_iff_and_not
 open Lean4Lean
 open PR
 

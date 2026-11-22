@@ -11,6 +11,11 @@ condition has a code; `certStep` dispatches on the tag.
 -/
 
 namespace Incomplete
+
+attribute [-simp] Nat.add_eq_right Nat.right_eq_add
+
+attribute [-simp] Classical.not_imp Classical.not_forall
+attribute [local simp] Decidable.not_imp_iff_and_not
 open Lean4Lean
 open PR
 

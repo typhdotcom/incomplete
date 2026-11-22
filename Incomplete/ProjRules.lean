@@ -9,6 +9,8 @@ fields' levels there.
 -/
 
 namespace Incomplete
+
+attribute [-simp] Nat.add_eq_right Nat.right_eq_add
 open Lean4Lean
 open PR VExpr
 
@@ -92,7 +94,8 @@ theorem eval_paC {LS : PR} {ρ : Val} {ls : List VLevel} (hL : LS.eval ρ = encL
     (paC LS d c k).eval ρ = 0 ↔ d.ProjAllowed c ls k := by
   have hz := eval_zeroC hL h d.level
   have hnz : ¬(d.level.inst ls).IsNeverZero ↔ d.level.inst ls ≈ .zero := by
-    rw [neverZero_closed (inst_closed h _), equiv_zero_closed (inst_closed h _)]; omega
+    rw [neverZero_closed (inst_closed h _), equiv_zero_closed (inst_closed h _)]
+    exact Decidable.not_not
   rw [paC, eval_ifz, VInductDecl.ProjAllowed, hnz]
   by_cases hd : (zeroC LS d.level).eval ρ = 0
   · rw [ite_eq_left hd, eval_andz, ite01_eq_zero, eval_earlierC hL h c k k]
@@ -160,6 +163,10 @@ def etaCond (T : Tables) (R : Nat → Bool) (d : VInductDecl) (T' : VInductiveTy
   (∀ k < c.fields.length, d.ProjAllowed c ls k) ∧
   certNum T R (fld 5 x) = 0 ∧ certNum T R (rest 6 x) = 0
 
+noncomputable instance (T : Tables) (R : Nat → Bool) (d : VInductDecl) (T' : VInductiveType)
+    (c : VConstructor) (x : Nat) : Decidable (etaCond T R d T' c x) := by
+  unfold etaCond; dsimp only; infer_instance
+
 def etaCondT (T : Tables) (R : Nat → Bool) (x : Nat) : Prop :=
   match ilookup T.inducts (decName (fld 1 x)) with
   | some (d, t) => match singleCtor d t with
@@ -167,7 +174,10 @@ def etaCondT (T : Tables) (R : Nat → Bool) (x : Nat) : Prop :=
     | none => False
   | none => False
 
-open Classical in
+noncomputable instance (T : Tables) (R : Nat → Bool) (x : Nat) : Decidable (etaCondT T R x) := by
+  unfold etaCondT; repeat' split
+  all_goals infer_instance
+
 theorem certNum_projEta {R : Nat → Bool} (hR : R 15 = true) {n : Nat} (h : n % 16 = 15) :
     certNum T R n = if etaCondT T R (n / 16) then 0 else 1 := by
   rw [certNum, decCert_projEta h]
@@ -198,7 +208,6 @@ def constNC (N LS : PR) : PR := tagC 7 2 (cpair N LS)
     (constNC N LS).eval ρ = encExpr (.const (decName (N.eval ρ)) (decList decLevel (LS.eval ρ))) := by
   simp [constNC, encExpr, encName_dec, encList_dec encLevel_dec]
 
-open Classical in
 noncomputable def etaEntryC (d : VInductDecl) (T' : VInductiveType) (c : VConstructor) : PR :=
   let N := fldC 1 xC
   let LS := fldC 2 xC
@@ -229,7 +238,6 @@ theorem eval_andz_zero (a b : PR) (ρ : Val) :
     (andz a b).eval ρ = 0 ↔ a.eval ρ = 0 ∧ b.eval ρ = 0 := by
   rw [eval_andz]; exact ite01_eq_zero
 
-open Classical in
 theorem eval_etaEntryC {R : Nat → Bool} {ρ : Val} (h : ρ 0 % 16 = 15) (hv : HistOK T R ρ)
     (d : VInductDecl) (T' : VInductiveType) (c : VConstructor) :
     (etaEntryC d T' c).eval ρ = if etaCond T R d T' c (ρ 0 / 16) then 0 else 1 := by
@@ -424,6 +432,10 @@ def iotaCond (T : Tables) (R : Nat → Bool) (d : VInductDecl) (T' : VInductiveT
     (decCert (rest 9 x)).j = ⟨j.Γ, j.e2, j.e2, j.A⟩) ∧ d.ProjAllowed c ls k ∧
   certNum T R (fld 7 x) = 0 ∧ certNum T R (fld 8 x) = 0 ∧ certNum T R (rest 9 x) = 0
 
+noncomputable instance (T : Tables) (R : Nat → Bool) (d : VInductDecl) (T' : VInductiveType)
+    (c : VConstructor) (k : Nat) (f : VField) (x : Nat) : Decidable (iotaCond T R d T' c k f x) := by
+  unfold iotaCond; dsimp only; infer_instance
+
 def iotaCondT (T : Tables) (R : Nat → Bool) (x : Nat) : Prop :=
   match ilookup T.inducts (decName (fld 1 x)) with
   | some (d, t) => match singleCtor d t with
@@ -433,7 +445,10 @@ def iotaCondT (T : Tables) (R : Nat → Bool) (x : Nat) : Prop :=
     | none => False
   | none => False
 
-open Classical in
+noncomputable instance (T : Tables) (R : Nat → Bool) (x : Nat) : Decidable (iotaCondT T R x) := by
+  unfold iotaCondT; repeat' split
+  all_goals infer_instance
+
 theorem certNum_projIota {R : Nat → Bool} (hR : R 14 = true) {n : Nat} (h : n % 16 = 14) :
     certNum T R n = if iotaCondT T R (n / 16) then 0 else 1 := by
   rw [certNum, decCert_projIota h]
@@ -454,7 +469,6 @@ theorem certNum_projIota {R : Nat → Bool} (hR : R 14 = true) {n : Nat} (h : n 
   exact ⟨fun ⟨⟨⟨u1, u2⟩, u3⟩, ⟨⟨⟨D, pa⟩, k1⟩, k2⟩, k3⟩ => ⟨D, pa, ⟨u1, k1⟩, ⟨u2, k2⟩, u3, k3⟩,
     fun ⟨D, pa, ⟨u1, k1⟩, ⟨u2, k2⟩, u3, k3⟩ => ⟨⟨⟨u1, u2⟩, u3⟩, ⟨⟨⟨D, pa⟩, k1⟩, k2⟩, k3⟩⟩
 
-open Classical in
 noncomputable def iotaEntryC (d : VInductDecl) (T' : VInductiveType) (c : VConstructor) (k : Nat)
     (f : VField) : PR :=
   let N := fldC 1 xC
@@ -485,7 +499,6 @@ macro "proj_simp" : tactic => `(tactic| (simp only [eval_andz_zero, eqzJ]; simp 
   encList_dec encExpr_dec, encList_dec encLevel_dec, j_decJudg', decJudg_Γ, decJudg_e1, decJudg_e2,
   decJudg_A, VExpr.appN_append, List.reverse_reverse, List.append_nil]))
 
-open Classical in
 theorem eval_iotaEntryC {R : Nat → Bool} {ρ : Val} (h : ρ 0 % 16 = 14) (hv : HistOK T R ρ)
     (d : VInductDecl) (T' : VInductiveType) (c : VConstructor) (k : Nat) (f : VField)
     (hf : c.fields[k]? = some f) :
@@ -556,6 +569,10 @@ def dfCond (T : Tables) (R : Nat → Bool) (d : VInductDecl) (T' : VInductiveTyp
       c.projType ls s k AsR'.reverse e', .sort (f.level.inst ls)⟩) ∧ d.ProjAllowed c ls k ∧
   certNum T R (fld 11 x) = 0 ∧ certNum T R (fld 12 x) = 0 ∧ certNum T R (rest 13 x) = 0
 
+noncomputable instance (T : Tables) (R : Nat → Bool) (d : VInductDecl) (T' : VInductiveType)
+    (c : VConstructor) (k : Nat) (f : VField) (x : Nat) : Decidable (dfCond T R d T' c k f x) := by
+  unfold dfCond; dsimp only; infer_instance
+
 def dfCondT (T : Tables) (R : Nat → Bool) (x : Nat) : Prop :=
   match ilookup T.inducts (decName (fld 1 x)) with
   | some (d, t) => match singleCtor d t with
@@ -565,7 +582,10 @@ def dfCondT (T : Tables) (R : Nat → Bool) (x : Nat) : Prop :=
     | none => False
   | none => False
 
-open Classical in
+noncomputable instance (T : Tables) (R : Nat → Bool) (x : Nat) : Decidable (dfCondT T R x) := by
+  unfold dfCondT; repeat' split
+  all_goals infer_instance
+
 theorem certNum_projDF {R : Nat → Bool} (hR : R 13 = true) {n : Nat} (h : n % 16 = 13) :
     certNum T R n = if dfCondT T R (n / 16) then 0 else 1 := by
   rw [certNum, decCert_projDF h]
@@ -586,7 +606,6 @@ theorem certNum_projDF {R : Nat → Bool} (hR : R 13 = true) {n : Nat} (h : n % 
   exact ⟨fun ⟨⟨⟨u1, u2⟩, u3⟩, ⟨⟨⟨D, pa⟩, k1⟩, k2⟩, k3⟩ => ⟨D, pa, ⟨u1, k1⟩, ⟨u2, k2⟩, u3, k3⟩,
     fun ⟨D, pa, ⟨u1, k1⟩, ⟨u2, k2⟩, u3, k3⟩ => ⟨⟨⟨u1, u2⟩, u3⟩, ⟨⟨⟨D, pa⟩, k1⟩, k2⟩, k3⟩⟩
 
-open Classical in
 noncomputable def dfEntryC (d : VInductDecl) (T' : VInductiveType) (c : VConstructor) (k : Nat)
     (f : VField) : PR :=
   let N := fldC 1 xC
@@ -613,7 +632,6 @@ noncomputable def dfEntryC (d : VInductDecl) (T' : VInductiveType) (c : VConstru
   andz (paC LS d c k) <| andz (histAt (fldC 11 xC)) <| andz (histAt (fldC 12 xC))
     (histAt (restC 13 xC))
 
-open Classical in
 theorem eval_dfEntryC {R : Nat → Bool} {ρ : Val} (h : ρ 0 % 16 = 13) (hv : HistOK T R ρ)
     (d : VInductDecl) (T' : VInductiveType) (c : VConstructor) (k : Nat) (f : VField)
     (hf : c.fields[k]? = some f) :
@@ -655,7 +673,6 @@ noncomputable def projIotaC (T : Tables) : PR :=
 noncomputable def projDFC (T : Tables) : PR :=
   indTabC (ctorEnt fun d T' c => fieldTab (dfEntryC d T' c) c.fields 0) T.inducts
 
-open Classical in
 theorem projEtaC_spec {R : Nat → Bool} (hR : R 15 = true) {ρ : Val} (h : ρ 0 % 16 = 15)
     (hv : HistOK T R ρ) : (projEtaC T).eval ρ = certNum T R (ρ 0) := by
   rw [certNum_projEta hR h, projEtaC, eval_indTabC]
@@ -666,7 +683,6 @@ theorem projEtaC_spec {R : Nat → Bool} (hR : R 15 = true) {ρ : Val} (h : ρ 0
   · rw [ite_eq_right (by simp [etaCondT, hl, hs])]; rfl
   · exact (eval_etaEntryC h hv d T' c).trans (ite_iff (by simp only [etaCondT, hl, hs]) _ _)
 
-open Classical in
 theorem projIotaC_spec {R : Nat → Bool} (hR : R 14 = true) {ρ : Val} (h : ρ 0 % 16 = 14)
     (hv : HistOK T R ρ) : (projIotaC T).eval ρ = certNum T R (ρ 0) := by
   rw [certNum_projIota hR h, projIotaC, eval_indTabC]
@@ -681,7 +697,6 @@ theorem projIotaC_spec {R : Nat → Bool} (hR : R 14 = true) {ρ : Val} (h : ρ 
   · exact (eval_iotaEntryC h hv d T' c _ f hf).trans
       (ite_iff (by simp only [iotaCondT, hl, hs, hf]) _ _)
 
-open Classical in
 theorem projDFC_spec {R : Nat → Bool} (hR : R 13 = true) {ρ : Val} (h : ρ 0 % 16 = 13)
     (hv : HistOK T R ρ) : (projDFC T).eval ρ = certNum T R (ρ 0) := by
   rw [certNum_projDF hR h, projDFC, eval_indTabC]

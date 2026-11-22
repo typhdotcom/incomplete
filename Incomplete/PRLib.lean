@@ -166,7 +166,8 @@ def leq (a b : PR) : PR := comp2 subC a b
 def eqz (a b : PR) : PR := comp2 addC (leq a b) (leq b a)
 
 theorem eval_eqz (a b : PR) (ρ : Val) : (eqz a b).eval ρ = 0 ↔ a.eval ρ = b.eval ρ := by
-  rw [eqz, eval_comp2 addC_computes, eval_leq, eval_leq]; omega
+  rw [eqz, eval_comp2 addC_computes, eval_leq, eval_leq]
+  constructor <;> intro h <;> omega
 
 /-! ### Unpairing -/
 
@@ -182,7 +183,7 @@ theorem triRoot_spec : ∀ n, tri (triRoot n) ≤ n ∧ n < tri (triRoot n + 1)
     simp only [triRoot]
     split <;> rename_i h
     · refine ⟨h, ?_⟩; rw [tri_succ (triRoot n + 1)]; omega
-    · omega
+    · exact ⟨by omega, by omega⟩
 
 theorem tri_mono {s t : Nat} (h : s ≤ t) : tri s ≤ tri t := by
   rcases Nat.lt_or_eq_of_le h with h | rfl

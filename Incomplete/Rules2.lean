@@ -9,6 +9,11 @@ past the later entries (`lookNum`, by course-of-values recursion over the contex
 -/
 
 namespace Incomplete
+
+attribute [-simp] Nat.add_eq_right Nat.right_eq_add
+
+attribute [-simp] Classical.not_imp Classical.not_forall
+attribute [local simp] Decidable.not_imp_iff_and_not
 open Lean4Lean
 open PR
 
