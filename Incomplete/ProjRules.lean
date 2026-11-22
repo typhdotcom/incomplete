@@ -48,7 +48,6 @@ theorem eval_zeroC {LS : PR} {ρ : Val} {ls : List VLevel} (hL : LS.eval ρ = en
   rw [zeroC, eval_eqz, eval_levAt, eval_num, eval_tmplL, hL, decList_enc decLevel_enc,
     levNum_inst h, equiv_zero_closed (inst_closed h l)]
 
-open Classical in
 /-- The conditions on the earlier fields `j < m` for projecting the `k`th. -/
 noncomputable def earlierC (LS : PR) (c : VConstructor) (k : Nat) : Nat → PR
   | 0 => num 0

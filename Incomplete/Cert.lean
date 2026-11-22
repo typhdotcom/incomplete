@@ -1,4 +1,5 @@
 import Lean4Lean.Theory.Typing.Basic
+import Incomplete.Decide
 
 /-!
 # Derivation certificates
@@ -80,10 +81,9 @@ def equivs (eq : VLevel → VLevel → Bool) : List VLevel → List VLevel → B
   | a :: as, b :: bs => eq a b && equivs eq as bs
   | _, _ => false
 
-/-- Whether a projection is allowed, decided classically: the checker code decides it for the
-closed levels it meets. -/
-noncomputable def projOK (d : VInductDecl) (c : VConstructor) (ls : List VLevel) (k : Nat) : Bool :=
-  @decide (d.ProjAllowed c ls k) (Classical.propDecidable _)
+/-- Whether a projection is allowed. -/
+def projOK (d : VInductDecl) (c : VConstructor) (ls : List VLevel) (k : Nat) : Bool :=
+  decide (d.ProjAllowed c ls k)
 
 /-- The single constructor of the `t`th type of `d`. -/
 def singleCtor (d : VInductDecl) (t : Nat) : Option (VInductiveType × VConstructor) :=
