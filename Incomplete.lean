@@ -86,5 +86,6 @@ import Incomplete.Race
 import Incomplete.Obj.Atlas
 import Incomplete.ClEnv
 import Incomplete.BProvLogic
-import Incomplete.Obj.Chaitin
+import Incomplete.TracePR
+import Incomplete.UnivPR
 import Incomplete.Chaitin

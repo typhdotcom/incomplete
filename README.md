@@ -4,7 +4,7 @@ Lean 4 proofs of classical incompleteness and provability-logic theorems for **L
 
 - **Gödel–Kleene, Rosser, and Gödel's second** incompleteness theorems, plus a consistent ω-inconsistent context;
 - **Löb's theorem**, the Hilbert–Bernays–Löb derivability conditions, and **Solovay's arithmetical completeness theorem** for the provability logic **GL** (alongside finite Kripke completeness, the de Jongh–Sambin fixed point theorem, and a decision procedure and truth theorem for letterless sentences);
-- **Chaitin's incompleteness theorem** on program-size complexity.
+- **Chaitin's incompleteness theorem** on program-size complexity, with a universal machine and invariance theorem.
 
 > [!NOTE]
 > Provability is defined directly against `VEnv.HasType` / `VEnv.IsDefEq` in `Lean4Lean.Theory.Typing`. These results concern that formal specification of Lean's type theory, not Lean's C++ kernel or lean4lean's executable kernel replica.
@@ -29,7 +29,7 @@ The matrix below lists only consistency, halting-soundness, and classical-axiom 
 | **Solovay completeness of GL** & **letterless truth** | `HaltsSound` + `Provable env dneS`               | **Unconditional** (`clEnv`, `□` as `BProv`)                                                           | [`GL_iff_provable`](Incomplete/Obj/Solovay.lean#L324-L327), [`tr_iff_lim`](Incomplete/Obj/Letterless.lean#L93-L95), [`GL_iff_bprovable`](Incomplete/BProvLogic.lean#L58-L60), [`btr_iff_lim`](Incomplete/BProvLogic.lean#L91)                                                                                                                                                                                                                                                             |
 | **Fixed points** (de Jongh–Sambin)                    | `Provable env dneS`                              | —                                                                                                     | [`Modal.isFixedPoint_fixedPoint`](Incomplete/Modal/FixedPoint.lean#L361), [`Modal.IsFixedPoint.unique`](Incomplete/Modal/FixedPoint.lean#L388-L389), [`fixedPoint_arith_exists`](Incomplete/Obj/FixedPoint.lean#L64-L68), [`fixedPoint_arith`](Incomplete/Obj/FixedPoint.lean#L84-L90), [`godel_iff_con`](Incomplete/Obj/FixedPoint.lean#L127-L130), [`Modal.IsSolution.solve`](Incomplete/Modal/FixedPoint.lean#L578-L579), [`solution_arith`](Incomplete/Obj/FixedPoint.lean#L162-L168) |
 | **Iterated consistency** (`□ⁿ⊥`, `□ⁿ⁺¹⊥ → □ⁿ⊥`)       | `HaltsSound` (`Consistent` at `n = 0`)           | **Unconditional** (`clEnv`)                                                                           | [`boxBot_succ_imp_unprovable`](Incomplete/Obj/Letterless.lean#L128-L130), [`bcon_iterated`](Incomplete/BProvLogic.lean#L107-L110)                                                                                                                                                                                                                                                                                                                                                         |
-| **Chaitin's incompleteness theorem**                  | `Consistent`                                     | **Unconditional** (`clEnv`)                                                                           | [`chaitin`](Incomplete/Chaitin.lean#L138-L142), [`chaitin_unconditional`](Incomplete/Chaitin.lean#L149-L152)                                                                                                                                                                                                                                                                                                                                                                              |
+| **Chaitin's incompleteness theorem**                  | `Consistent` (+ `HaltsSound` for irrefutability) | **Unconditional** (`clEnv`, full independence)                                                        | [`univM_optimal`](Incomplete/UnivPR.lean#L333-L334), [`chaitin`](Incomplete/Chaitin.lean#L142-L148), [`chaitin_unconditional`](Incomplete/Chaitin.lean#L164-L169)                                                                                                                                                                                                                                                                                                                         |
 
 ## Theorems
 
@@ -86,8 +86,10 @@ theorem bcon_iterated (σ : Nat → VExpr) (n : Nat) :
 
 theorem chaitin_unconditional :
     ∃ L, (∀ n, BDefEq clEnv [] (Complex L n) (Complex L n) (.sort .zero)) ∧
-      (∀ ns : List Nat, ns.Nodup → (∀ n ∈ ns, ¬IsComplex L n) → ns.length ≤ L + 1) ∧
-      (∃ N, ∀ n, N ≤ n → IsComplex L n) ∧ ∀ n, ¬BProvable clEnv (Complex L n)
+      (∀ ns : List Nat, ns.Nodup → (∀ n ∈ ns, ¬IsComplex L n) → ns.length < 2 ^ (L + 1)) ∧
+      (∃ N, ∀ n, N ≤ n → IsComplex L n) ∧
+      (∀ n, ¬BProvable clEnv (Complex L n)) ∧
+      ∀ n, IsComplex L n → ¬BProvable clEnv (halts cplxM (PR.pair L n))
 ```
 
 `BProv P` internalizes bounded provability via the fragment's own certificate checker, and `A.breal σ` realizes `□` as `BProv`. On variable-free modal formulas, provability holds iff the formula holds at every natural level `n : Nat` of the ω-tower (`bprovable_iff_lvl`); because `Modal.lvl n A` stabilizes at `Modal.lim A` from box depth [`Modal.bd`](Incomplete/Modal/Letterless.lean#L53) onward ([`Modal.lvl_eq_lim`](Incomplete/Modal/Letterless.lean#L80)), [`Modal.dec`](Incomplete/Modal/Letterless.lean#L84) decides provability by checking only the finite prefix `n ≤ bd A` ([`bprovable_iff_dec`](Incomplete/BProvLogic.lean#L80-L81)). Truth (`Modal.btr`) coincides with `Modal.lim A` (`btr_iff_lim`), and every iterated consistency statement `□ⁿ⁺¹⊥ → □ⁿ⊥` is true and unprovable (`bcon_iterated`, with `n = 0` giving `¬BProv ⊥`).
@@ -237,26 +239,46 @@ The Solovay sentences behind arithmetical completeness are available for any fin
 
 ### 4. Chaitin's incompleteness theorem
 
-A number `c` describes `n` when `c` is the numeric Gödel code `f.code` of a machine `f` that, run on `c`, has `n` as the first projection of its least halting witness ([Obj/Chaitin.lean](Incomplete/Obj/Chaitin.lean), [Chaitin.lean](Incomplete/Chaitin.lean)):
+A program `p` packs a machine index `e` and input `x` bijectively as `prog e x := 2 ^ e * (2 * x + 1) - 1`, with dyadic bit-length `bitLen p := Nat.log2 (p + 1)` (`bitLen p ≤ L ↔ p + 1 < 2 ^ (L + 1)`). A program `p` describes `n` when its decoded machine `f` (`encPR f = e`) outputs `n` on `x` via its least halting witness, realized inside `PR` by a universal machine [`univM`](Incomplete/UnivPR.lean#L309) backed by a primitive recursive trace verifier ([TracePR.lean](Incomplete/TracePR.lean), [UnivPR.lean](Incomplete/UnivPR.lean), [Chaitin.lean](Incomplete/Chaitin.lean)):
 
 ```lean
 def PR.Outputs (f : PR) (x n : Nat) : Prop :=
   ∃ k, f.eval (val2 k x) = 0 ∧ (∀ j < k, f.eval (val2 j x) ≠ 0) ∧ unpair1 k = n
 
-def Describes (c n : Nat) : Prop := ∃ f : PR, f.code = c ∧ f.Outputs c n
+def prog (e x : Nat) : Nat := 2 ^ e * (2 * x + 1) - 1
+def bitLen (p : Nat) : Nat := Nat.log2 (p + 1)
 
-def IsComplex (L n : Nat) : Prop := ∀ c ≤ L, ¬Describes c n
+def Describes (p n : Nat) : Prop := ∃ f x, prog (encPR f) x = p ∧ f.Outputs x n
+def IsComplex (L n : Nat) : Prop := ∀ p, bitLen p ≤ L → ¬Describes p n
 
-noncomputable def Complex (L n : Nat) : VExpr := bigAnd ((List.range (L + 1)).map (cplxC n))
+theorem univM_outputs_iff (p n : Nat) : univM.Outputs p n ↔ Describes p n
+
+theorem univM_optimal (f : PR) :
+    ∃ c, ∀ x n, f.Outputs x n → ∃ p, bitLen p ≤ bitLen x + c ∧ univM.Outputs p n
+
+def Complex (L n : Nat) : VExpr := notHalts cplxM (PR.pair L n)
+
+theorem complex_refute (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env) {L n : Nat}
+    (h : ¬IsComplex L n) : Provable env (halts cplxM (PR.pair L n))
+
+theorem complex_sound (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env) (hC : Consistent env)
+    {L n : Nat} (h : Provable env (Complex L n)) : IsComplex L n
+
+theorem complex_irrefutable (env : VEnv) (hS : HaltsSound env) {L n : Nat} (h : IsComplex L n) :
+    ¬Provable env (halts cplxM (PR.pair L n))
 
 theorem chaitin (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env) {T : Tables}
     (hT : TablesFor env T) (hC : Consistent env) :
     ∃ L, (∀ n, env.HasType 0 [] (Complex L n) (.sort .zero)) ∧
-      (∀ ns : List Nat, ns.Nodup → (∀ n ∈ ns, ¬IsComplex L n) → ns.length ≤ L + 1) ∧
-      (∃ N, ∀ n, N ≤ n → IsComplex L n) ∧ ∀ n, ¬Provable env (Complex L n)
+      (∀ ns : List Nat, ns.Nodup → (∀ n ∈ ns, ¬IsComplex L n) → ns.length < 2 ^ (L + 1)) ∧
+      (∃ N, ∀ n, N ≤ n → IsComplex L n) ∧
+      (∀ n, ¬Provable env (Complex L n)) ∧
+      ∀ n, IsComplex L n → HaltsSound env → ¬Provable env (halts cplxM (PR.pair L n))
 ```
 
-Description size here is the numeric code `PR.code` itself (no binary program-length or invariance theorem is claimed). Because codes with the same expression number compute the same function ([`PR.eval_eq_of_code`](Incomplete/Chaitin.lean#L26-L27)), each code describes at most one number, leaving at most `L + 1` numbers below complexity `L` while no `Complex L n` is provable at Chaitin's machine threshold. (See [`chaitin_unconditional`](Incomplete/Chaitin.lean#L149-L152) in Section 1 for the hypothesis-free version in `clEnv`.)
+[`univM_optimal`](Incomplete/UnivPR.lean#L333-L334) establishes additive invariance up to a constant bit-length overhead over the class of least-zero `PR` machines (which coincides with all partial computable functions by Kleene's normal form theorem, left meta). Because [`prog`](Incomplete/UnivPR.lean#L47) and [`encPR`](Incomplete/TracePR.lean#L25) are injective and `PR` evaluation is deterministic, each program describes at most one number ([`describes_unique`](Incomplete/UnivPR.lean#L119)), leaving fewer than `2 ^ (L + 1)` non-`L`-complex numbers ([`not_complex_length_lt`](Incomplete/UnivPR.lean#L141-L142)) and making `IsComplex L n` cofinitely true ([`isComplex_eventually`](Incomplete/UnivPR.lean#L167)).
+
+`Complex L n` is a computable closed Π₁ sentence whose negation `Complex L n → ⊥` is definitionally `halts cplxM (PR.pair L n)`, backed by the bridge theorem [`uChk_spec`](Incomplete/UnivPR.lean#L287). Adequacy holds for every `L` and `n` ([`complex_refute`](Incomplete/Chaitin.lean#L53-L54), [`complex_sound`](Incomplete/Chaitin.lean#L58-L59), [`complex_irrefutable`](Incomplete/Chaitin.lean#L63-L64), and the bounded counterparts [`bcomplex_refute`](Incomplete/Chaitin.lean#L68-L69), [`bcomplex_sound`](Incomplete/Chaitin.lean#L73), [`bcomplex_irrefutable`](Incomplete/Chaitin.lean#L77-L78)). At Chaitin's threshold `L`, no `Complex L n` is provable and—under `HaltsSound`, or unconditionally in [`chaitin_unconditional`](Incomplete/Chaitin.lean#L164-L169) in Section 1—every `L`-complex `n` is also irrefutable, giving exact independence even intuitionistically.
 
 ## Design
 
@@ -275,7 +297,8 @@ Every module in [Incomplete/](Incomplete) opens with a docstring summarizing its
 - **Well-formed environments and extensions**: [NatEnv.lean](Incomplete/NatEnv.lean), [NatDeclWF.lean](Incomplete/NatDeclWF.lean), [Extend.lean](Incomplete/Extend.lean), plus concrete extensions with `Eq` and `And` ([EqEnv.lean](Incomplete/EqEnv.lean), [AndEnv.lean](Incomplete/AndEnv.lean)).
 - **Bounded fragment and ZF set model**: [Bounded.lean](Incomplete/Bounded.lean), [ZF.lean](Incomplete/ZF.lean), [ZFUniv.lean](Incomplete/ZFUniv.lean), [Model.lean](Incomplete/Model.lean), [ModelSound.lean](Incomplete/ModelSound.lean), [ClEnv.lean](Incomplete/ClEnv.lean), [Unconditional.lean](Incomplete/Unconditional.lean), [BProvLogic.lean](Incomplete/BProvLogic.lean).
 - **Standalone modal logic**: [Incomplete/Modal/](Incomplete/Modal) — Hilbert systems **GL** and **iGL** ([Basic.lean](Incomplete/Modal/Basic.lean)), Kripke frames ([Kripke.lean](Incomplete/Modal/Kripke.lean)), finite rooted completeness ([Complete.lean](Incomplete/Modal/Complete.lean)), the letterless height tower ([Letterless.lean](Incomplete/Modal/Letterless.lean)), and fixed points of modalized formulas ([FixedPoint.lean](Incomplete/Modal/FixedPoint.lean)).
-- **Internalized proof theory**: [Incomplete/Obj/](Incomplete/Obj) — typing and tactics ([Typing.lean](Incomplete/Obj/Typing.lean), [Core.lean](Incomplete/Obj/Core.lean), [Tactic.lean](Incomplete/Obj/Tactic.lean)), symbolic arithmetic and certificate checking ([Checker.lean](Incomplete/Obj/Checker.lean), [BChecker.lean](Incomplete/Obj/BChecker.lean)), internal Σ₁-completeness ([Sigma.lean](Incomplete/Obj/Sigma.lean)), second theorem ([Second.lean](Incomplete/Obj/Second.lean)), Löb and D1–D3 ([Loeb.lean](Incomplete/Obj/Loeb.lean), [Omega.lean](Incomplete/Obj/Omega.lean), [Derivability.lean](Incomplete/Obj/Derivability.lean), [GL.lean](Incomplete/Obj/GL.lean)), Solovay's walk ([Solovay.lean](Incomplete/Obj/Solovay.lean), [Letterless.lean](Incomplete/Obj/Letterless.lean)), and Chaitin's machine ([Obj/Chaitin.lean](Incomplete/Obj/Chaitin.lean), [Chaitin.lean](Incomplete/Chaitin.lean)).
+- **Internalized proof theory**: [Incomplete/Obj/](Incomplete/Obj) — typing and tactics ([Typing.lean](Incomplete/Obj/Typing.lean), [Core.lean](Incomplete/Obj/Core.lean), [Tactic.lean](Incomplete/Obj/Tactic.lean)), symbolic arithmetic and certificate checking ([Checker.lean](Incomplete/Obj/Checker.lean), [BChecker.lean](Incomplete/Obj/BChecker.lean)), internal Σ₁-completeness ([Sigma.lean](Incomplete/Obj/Sigma.lean)), second theorem ([Second.lean](Incomplete/Obj/Second.lean)), Löb and D1–D3 ([Loeb.lean](Incomplete/Obj/Loeb.lean), [Omega.lean](Incomplete/Obj/Omega.lean), [Derivability.lean](Incomplete/Obj/Derivability.lean), [GL.lean](Incomplete/Obj/GL.lean)), and Solovay's walk ([Solovay.lean](Incomplete/Obj/Solovay.lean), [Letterless.lean](Incomplete/Obj/Letterless.lean)).
+- **Universal machine and Chaitin's incompleteness**: [TracePR.lean](Incomplete/TracePR.lean), [UnivPR.lean](Incomplete/UnivPR.lean), [Chaitin.lean](Incomplete/Chaitin.lean).
 
 ## Dependency
 
@@ -365,6 +388,18 @@ open Incomplete
 #print axioms bprovable_iff_dec
 #print axioms btr_iff_lim
 #print axioms bcon_iterated
+#print axioms describes_unique
+#print axioms not_complex_length_lt
+#print axioms isComplex_eventually
+#print axioms uChk_spec
+#print axioms univM_outputs_iff
+#print axioms univM_optimal
+#print axioms complex_refute
+#print axioms complex_sound
+#print axioms complex_irrefutable
+#print axioms bcomplex_refute
+#print axioms bcomplex_sound
+#print axioms bcomplex_irrefutable
 #print axioms chaitin
 #print axioms chaitin_unconditional
 ```
