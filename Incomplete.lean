@@ -79,6 +79,8 @@ import Incomplete.Obj.SolovayLemmas
 import Incomplete.Obj.Solovay
 import Incomplete.Modal.Letterless
 import Incomplete.Obj.Letterless
+import Incomplete.Modal.FixedPoint
+import Incomplete.Obj.FixedPoint
 import Incomplete.ClEnv
 import Incomplete.BProvLogic
 import Incomplete.Obj.Chaitin
