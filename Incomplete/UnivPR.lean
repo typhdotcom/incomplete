@@ -46,8 +46,60 @@ theorem exists_least {P : Nat → Prop} (k : Nat) (hk : P k) : ∃ m, P m ∧ �
 /-- Packs machine index `e` and input `x` into a single natural number (bijective on `Nat × Nat`). -/
 def prog (e x : Nat) : Nat := 2 ^ e * (2 * x + 1) - 1
 
-/-- Bit-length of `p` under the dyadic bijection `List Bool ↔ Nat`: `bitLen p ≤ L ↔ p + 1 < 2^(L+1)`. -/
+/-- Bit-length of `p` under the dyadic bijection `bits : Nat ↔ List Bool`:
+`bitLen p = (bits p).length` and `bitLen p ≤ L ↔ p + 1 < 2^(L+1)`. -/
 def bitLen (p : Nat) : Nat := Nat.log2 (p + 1)
+
+/-- Dyadic bijection from binary programs `List Bool` to `Nat`. -/
+def ofBits : List Bool → Nat
+  | [] => 0
+  | b :: bs => 2 * ofBits bs + if b then 2 else 1
+
+/-- Inverse of `ofBits`: the binary program corresponding to `p : Nat`. -/
+def bits (p : Nat) : List Bool :=
+  if _h : p = 0 then []
+  else ((p + 1) % 2 == 1) :: bits ((p + 1) / 2 - 1)
+termination_by p
+decreasing_by omega
+
+private theorem ofBits_succ (b : Bool) (bs : List Bool) :
+    ofBits (b :: bs) + 1 = 2 * (ofBits bs + 1) + if b then 1 else 0 := by
+  cases b <;> simp [ofBits] <;> omega
+
+theorem ofBits_bits (p : Nat) : ofBits (bits p) = p := by
+  by_cases h : p = 0
+  · subst h; simp [bits, ofBits]
+  · rw [bits, dite_eq_right h, ofBits, ofBits_bits ((p + 1) / 2 - 1)]
+    cases hp : ((p + 1) % 2 == 1) <;> simp_all <;> omega
+termination_by p
+decreasing_by omega
+
+theorem bits_ofBits : ∀ bs : List Bool, bits (ofBits bs) = bs
+  | [] => by simp [ofBits, bits]
+  | b :: bs => by
+    have hne : ofBits (b :: bs) ≠ 0 := by cases b <;> simp [ofBits] <;> omega
+    rw [bits, dite_eq_right hne]
+    have hdiv : (ofBits (b :: bs) + 1) / 2 - 1 = ofBits bs := by
+      rw [ofBits_succ]; cases b <;> simp <;> omega
+    have hmod : ((ofBits (b :: bs) + 1) % 2 == 1) = b := by
+      rw [ofBits_succ]
+      cases b <;> simp <;> omega
+    rw [hdiv, hmod, bits_ofBits bs]
+
+theorem bits_length (p : Nat) : (bits p).length = bitLen p := by
+  by_cases h : p = 0
+  · subst h; simp [bits, bitLen]; decide
+  · rw [bits, dite_eq_right h, List.length_cons, bits_length ((p + 1) / 2 - 1), bitLen, bitLen]
+    have hge : 2 ≤ p + 1 := by omega
+    have hsub : (p + 1) / 2 - 1 + 1 = (p + 1) / 2 := by omega
+    rw [hsub]
+    conv => rhs; rw [Nat.log2_def]
+    simp [hge]
+termination_by p
+decreasing_by omega
+
+theorem bitLen_ofBits (bs : List Bool) : bitLen (ofBits bs) = bs.length := by
+  rw [← bits_length, bits_ofBits]
 
 theorem prog_succ (e x : Nat) : prog e x + 1 = 2 ^ e * (2 * x + 1) := by
   have h1 : 1 ≤ 2 ^ e := Nat.one_le_two_pow
@@ -143,6 +195,51 @@ theorem constM_outputs (n x : Nat) : (constM n).Outputs x n := by
 theorem describes_exists (n : Nat) : ∃ p, Describes p n :=
   ⟨prog (encPR (constM n)) 0, constM n, 0, rfl, constM_outputs n 0⟩
 
+private theorem exists_least_bitLen (n : Nat) :
+    ∃ L, (∃ p, bitLen p = L ∧ Describes p n) ∧ ∀ L' < L, ¬∃ p, bitLen p = L' ∧ Describes p n := by
+  obtain ⟨p, hp⟩ := describes_exists n
+  exact exists_least (P := fun L => ∃ p, bitLen p = L ∧ Describes p n) (bitLen p) ⟨p, rfl, hp⟩
+
+/-- **Kolmogorov complexity `K n`**: the shortest bit-length of a program describing `n`. -/
+noncomputable def K (n : Nat) : Nat := (exists_least_bitLen n).choose
+
+theorem K_spec (n : Nat) :
+    (∃ p, bitLen p = K n ∧ Describes p n) ∧ ∀ p, Describes p n → K n ≤ bitLen p := by
+  obtain ⟨hex, hmin⟩ := (exists_least_bitLen n).choose_spec
+  refine ⟨hex, fun p hp => Classical.byContradiction fun hlt => ?_⟩
+  exact hmin (bitLen p) (by unfold K at hlt; omega) ⟨p, rfl, hp⟩
+
+theorem isComplex_iff_lt_K (L n : Nat) : IsComplex L n ↔ L < K n := by
+  obtain ⟨⟨p₀, hp₀, hD₀⟩, hmin⟩ := K_spec n
+  constructor
+  · intro hC
+    exact Classical.byContradiction fun hle => hC p₀ (by omega) hD₀
+  · intro hlt p hp hD
+    have := hmin p hD
+    omega
+
+/-- **Invariance theorem (in terms of `K`).** Every `PR` machine `f` has a constant overhead `c`
+such that `K n ≤ bitLen x + c` whenever `f` outputs `n` on `x`. -/
+theorem K_le_of_outputs (f : PR) : ∃ c, ∀ x n, f.Outputs x n → K n ≤ bitLen x + c :=
+  ⟨encPR f + 1, fun x n ho =>
+    Nat.le_trans ((K_spec n).2 (prog (encPR f) x) ⟨f, x, rfl, ho⟩) (bitLen_prog_le _ _)⟩
+
+/-- The identity machine: halts on `x` at the least `k` with `unpair1 k = x`, outputting `x`. -/
+def idM : PR := eqz (fstC (var 0)) (var 1)
+
+theorem idM_outputs (x : Nat) : idM.Outputs x x := by
+  have h0 : idM.eval (val2 (PR.pair x 0) x) = 0 := by
+    simp [idM, eval_eqz, eval_fstC, eval_var, val2]
+  obtain ⟨k, hk, hmin⟩ := exists_least (P := fun k => idM.eval (val2 k x) = 0) _ h0
+  refine ⟨k, hk, hmin, ?_⟩
+  have := (eval_eqz _ _ _).1 hk
+  simpa [eval_fstC, eval_var, val2] using this
+
+/-- **Linear upper bound:** `K n ≤ bitLen n + c` for a fixed constant `c`. -/
+theorem K_le_bitLen : ∃ c, ∀ n, K n ≤ bitLen n + c := by
+  obtain ⟨c, hc⟩ := K_le_of_outputs idM
+  exact ⟨c, fun n => hc n n (idM_outputs n)⟩
+
 /-- **Fewer than `2^(L + 1)` numbers are not `L`-complex.** -/
 theorem not_complex_length_lt (L : Nat) (ns : List Nat) (hnd : ns.Nodup)
     (hns : ∀ n ∈ ns, ¬IsComplex L n) : ns.length < 2 ^ (L + 1) := by
@@ -194,6 +291,19 @@ theorem isComplex_eventually (L : Nat) : ∃ N, ∀ n, N ≤ n → IsComplex L n
       · exact hN n hn p hp hD
       · exact h ⟨n, hD⟩
 
+/-- **Counting bound in terms of `K`:** fewer than `2^(L + 1)` numbers have `K n ≤ L`. -/
+theorem K_le_length_lt (L : Nat) (ns : List Nat) (hnd : ns.Nodup)
+    (hns : ∀ n ∈ ns, K n ≤ L) : ns.length < 2 ^ (L + 1) :=
+  not_complex_length_lt L ns hnd fun n hn hC => by
+    have := (isComplex_iff_lt_K L n).1 hC
+    have := hns n hn
+    omega
+
+/-- **Cofinite complexity:** for every `L`, all sufficiently large `n` satisfy `L < K n`. -/
+theorem K_eventually (L : Nat) : ∃ N, ∀ n, N ≤ n → L < K n := by
+  obtain ⟨N, hN⟩ := isComplex_eventually L
+  exact ⟨N, fun n hn => (isComplex_iff_lt_K L n).1 (hN n hn)⟩
+
 /-! ### The universal verifier `uChk`, universal machine `univM`, and `cplxM` -/
 
 /-- Computes `2 ^ (ρ 0)`. -/
@@ -233,19 +343,19 @@ private theorem nzC_computes : Computes2 nzC fun k b => nzC.eval (val2 k b) := b
   omega
 
 /-- Verifies a description witness `w` (var `1`) for program `p` (var `0`) outputting `n` (var `2`).
-`w` packs `(e, x, k, tk, L)`: `p = prog e x`, `unpair1 k = n`, `tk` certifies `(decPR e)(x, k) = 0`,
-and `L` certifies `(decPR e)(x, j) ≠ 0` for all `j < k`. -/
+`w` packs `(e, x, k, tk, ts)`: `p = prog e x`, `unpair1 k = n`, `tk` certifies `(decPR e)(x, k) = 0`,
+and `ts` certifies `(decPR e)(x, j) ≠ 0` for all `j < k`. -/
 def uChk : PR :=
   let e := fldC 0 (var 1)
   let x := fldC 1 (var 1)
   let k := fldC 2 (var 1)
   let tk := fldC 3 (var 1)
-  let L := restC 4 (var 1)
+  let ts := restC 4 (var 1)
   andz (eqz (PR.succ (var 0)) (mulP (push e pow2C) (PR.succ (dblC x)))) <|
   andz (eqz (fstC k) (var 2)) <|
   andz (push tk traceC) <|
   andz (eqz (tjC tk) (tjudgC e (consC k (consC x (num 0))) (num 0))) <|
-  comp2 nzC k (cpair L (cpair e x))
+  comp2 nzC k (cpair ts (cpair e x))
 
 theorem uChk_eval (p w n : Nat) (ρ : Val) :
     uChk.eval (vcons p (vcons w (vcons n ρ))) = 0 ↔
@@ -253,12 +363,12 @@ theorem uChk_eval (p w n : Nat) (ρ : Val) :
       let x := fld 1 w
       let k := fld 2 w
       let tk := fld 3 w
-      let L := rest 4 w
+      let ts := rest 4 w
       p + 1 = 2 ^ e * (2 * x + 1) ∧
       unpair1 k = n ∧
       (decTrace tk).check = true ∧
       (decTrace tk).j = ⟨decPR e, [k, x], 0⟩ ∧
-      nzC.eval (val2 k (pair L (pair e x))) = 0 := by
+      nzC.eval (val2 k (pair ts (pair e x))) = 0 := by
   have hite : ∀ P : Prop, [Decidable P] → (if P then (0 : Nat) else 1) = 0 ↔ P := fun P _ => by
     split <;> simp_all
   simp only [uChk, eval_andz, hite, eval_eqz, eval_succ, eval_var, eval_mulP,
@@ -304,11 +414,11 @@ theorem uChk_spec (p n : Nat) : (∃ w, uChk.eval (val3 p w n) = 0) ↔ Describe
   · rintro ⟨f, x, hp, k, hk, hmin, hn⟩
     obtain ⟨tk, htk, hj⟩ := Trace.check_complete f [k, x]
     rw [listVal_pair, hk] at hj
-    obtain ⟨L, hL⟩ := nzC_complete f x k hmin
-    let w := pair (encPR f) (pair x (pair k (pair (encTrace tk) L)))
+    obtain ⟨ts, hts⟩ := nzC_complete f x k hmin
+    let w := pair (encPR f) (pair x (pair k (pair (encTrace tk) ts)))
     refine ⟨w, (uChk_eval p w n _).2 ?_⟩
     simp only [w, fld, rest, unpair1_pair, unpair2_pair, decPR_enc, decTrace_enc]
-    refine ⟨?_, hn, htk, hj, hL _⟩
+    refine ⟨?_, hn, htk, hj, hts _⟩
     rw [← hp, prog_succ]
 
 /-- **The universal machine** in `PR`: on input `p` and witness `k = ⟨n, w⟩`, runs `uChk(p, w, n)`. -/

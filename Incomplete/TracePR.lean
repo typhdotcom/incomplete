@@ -597,8 +597,8 @@ theorem eval_nzOneC (j t e x : PR) (ρ : Val) :
     · have := congrArg encPR hf; simpa [encPR_dec] using this
     · have := congrArg (encList id) hρ; simpa [encList_id_dec, encList2_eq] using this
 
-/-- Given `k` in var `0` and `pair L (pair e x)` in var `1`, returns `0` iff for every `j < k`
-the `j`th entry of `L` is a valid trace of `decPR e` on `[j, x]` with nonzero result. -/
+/-- Given `k` in var `0` and `pair ts (pair e x)` in var `1`, returns `0` iff for every `j < k`
+the `j`th entry of `ts` is a valid trace of `decPR e` on `[j, x]` with nonzero result. -/
 def nzC : PR :=
   prec (num 0)
     (andz (var 0)
@@ -617,13 +617,13 @@ theorem eval_nzC_succ (k b : Nat) (ρ : Val) :
         (restC 2 (var 2)))).eval (vcons (nzC.eval (vcons k (vcons b ρ))) (vcons k (vcons b ρ))) :=
   eval_prec_succ _ _ k (vcons b ρ)
 
-theorem eval_nzC (k L e x : Nat) (ρ : Val) :
-    nzC.eval (vcons k (vcons (pair L (pair e x)) ρ)) = 0 ↔
+theorem eval_nzC (k ts e x : Nat) (ρ : Val) :
+    nzC.eval (vcons k (vcons (pair ts (pair e x)) ρ)) = 0 ↔
       ∀ j < k,
-        (decTrace (nthN L j)).check = true ∧
-        (decTrace (nthN L j)).j.f = decPR e ∧
-        (decTrace (nthN L j)).j.ρ = [j, x] ∧
-        (decTrace (nthN L j)).j.v ≠ 0 := by
+        (decTrace (nthN ts j)).check = true ∧
+        (decTrace (nthN ts j)).j.f = decPR e ∧
+        (decTrace (nthN ts j)).j.ρ = [j, x] ∧
+        (decTrace (nthN ts j)).j.v ≠ 0 := by
   induction k with
   | zero =>
     rw [nzC, eval_prec_zero, eval_num]
@@ -643,31 +643,31 @@ theorem eval_nzC (k L e x : Nat) (ρ : Val) :
     · intro h
       exact ⟨fun j hj => h j (Nat.lt_succ_of_lt hj), h k (Nat.lt_succ_self k)⟩
 
-theorem nzC_sound {k L e x : Nat} {ρ : Val}
-    (h : nzC.eval (vcons k (vcons (pair L (pair e x)) ρ)) = 0) :
+theorem nzC_sound {k ts e x : Nat} {ρ : Val}
+    (h : nzC.eval (vcons k (vcons (pair ts (pair e x)) ρ)) = 0) :
     ∀ j < k, (decPR e).eval (val2 j x) ≠ 0 := by
   intro j hj
-  obtain ⟨hc, hf, hρ, hv⟩ := (eval_nzC k L e x ρ).1 h j hj
+  obtain ⟨hc, hf, hρ, hv⟩ := (eval_nzC k ts e x ρ).1 h j hj
   have hs := Trace.check_sound _ hc
   rw [hf, hρ, listVal_pair] at hs
   rw [hs]; exact hv
 
 theorem nzC_complete (f : PR) (x : Nat) :
     ∀ k, (∀ j < k, f.eval (val2 j x) ≠ 0) →
-      ∃ L : Nat, ∀ ρ : Val, nzC.eval (vcons k (vcons (pair L (pair (encPR f) x)) ρ)) = 0 := by
+      ∃ ts : Nat, ∀ ρ : Val, nzC.eval (vcons k (vcons (pair ts (pair (encPR f) x)) ρ)) = 0 := by
   intro k hnz
   have htr : ∀ j : Nat, ∃ t : Trace, t.check = true ∧ t.j = ⟨f, [j, x], f.eval (val2 j x)⟩ :=
     fun j => by
       obtain ⟨t, hc, hj⟩ := Trace.check_complete f [j, x]
       rw [listVal_pair] at hj
       exact ⟨t, hc, hj⟩
-  let ts : List Nat := (List.range k).map fun j => encTrace (htr j).choose
-  refine ⟨encList id ts, fun ρ => (eval_nzC k (encList id ts) (encPR f) x ρ).2 fun j hj => ?_⟩
+  let xs : List Nat := (List.range k).map fun j => encTrace (htr j).choose
+  refine ⟨encList id xs, fun ρ => (eval_nzC k (encList id xs) (encPR f) x ρ).2 fun j hj => ?_⟩
   rw [nthN_encList_id]
-  have hlen : j < ts.length := by simp [ts, hj]
-  have hget : ts.getD j 0 = encTrace (htr j).choose := by
+  have hlen : j < xs.length := by simp [xs, hj]
+  have hget : xs.getD j 0 = encTrace (htr j).choose := by
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlen, Option.getD_some]
-    simp [ts]
+    simp [xs]
   rw [hget, decTrace_enc, decPR_enc]
   obtain ⟨hc, hJ⟩ := (htr j).choose_spec
   rw [hJ]
