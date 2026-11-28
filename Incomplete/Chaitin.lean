@@ -15,13 +15,13 @@ negation `Complex L n → ⊥` is definitionally `halts cplxM (PR.pair L n)`.
 (`complex_irrefutable`) and unconditionally in `clEnv` (`bcomplex_irrefutable`).
 
 For any checker `T`, `chaitinM T` takes `L` as input and searches for a `T`-proof of `Complex L n`.
-At `L = 2 * (encPR (chaitinM T) + 1) + 2`, the program `prog (encPR (chaitinM T)) L` has
+For every `L ≥ 2 * encPR (chaitinM T) + 3`, the program `prog (encPR (chaitinM T)) L` has
 bit-length at most `L`, so any proof of `Complex L n` yields a shortest witness `⟨n₀, p₀⟩` whose
 output `n₀` is both provably `L`-complex and refutably not `L`-complex (`chaitin_core`). Hence in
-any consistent well-formed extension of `natEnv`, `Complex L n` is unprovable for every `n`, and
-under `HaltsSound` independent (neither provable nor refutable) for every `L`-complex `n`
-(`chaitin`). For the `{Prop, Type}` fragment of `clEnv`, full independence holds with no hypotheses
-(`chaitin_unconditional`).
+any consistent well-formed extension of `natEnv`, there is a threshold `c` above which `Complex L n`
+is unprovable for every `L ≥ c` and every `n`, and under `HaltsSound` independent (neither provable
+nor refutable) for every `L`-complex `n` (`chaitin`). For the `{Prop, Type}` fragment of `clEnv`,
+full independence above the threshold holds with no hypotheses (`chaitin_unconditional`).
 -/
 
 namespace Incomplete
@@ -106,16 +106,14 @@ theorem chaitinM_eval {T : PR} {Fc : Nat → Nat → Nat} (hT : Computes2 T Fc) 
   simp only [eval_sndC, eval_var, val2, vcons_zero]
 
 /-- **Chaitin's theorem, abstractly**, over a checker `T` computing `Fc` that accepts exactly the
-theorems of `Pr`: at `L = 2 * (encPR (chaitinM T) + 1) + 2`, no `Complex L n` satisfies `Pr`. -/
+theorems of `Pr`: for every `L ≥ 2 * encPR (chaitinM T) + 3`, no `Complex L n` satisfies `Pr`. -/
 theorem chaitin_core {Pr : VExpr → Prop} {T : PR} {Fc : Nat → Nat → Nat} (hT : Computes2 T Fc)
     (hsound : ∀ (P : VExpr) (p : Nat), Fc (encExpr P) p = 0 → Pr P)
     (hcomp : ∀ P : VExpr, Pr P → ∃ p, Fc (encExpr P) p = 0)
     (hsigma : ∀ L n, ¬IsComplex L n → Pr (halts cplxM (PR.pair L n)))
     (hcon : ∀ L n, Pr (halts cplxM (PR.pair L n)) → Pr (Complex L n) → False) :
-    ∀ n, ¬Pr (Complex (2 * (encPR (chaitinM T) + 1) + 2) n) := by
-  let c := encPR (chaitinM T) + 1
-  let L := 2 * c + 2
-  intro n h
+    ∀ L, 2 * encPR (chaitinM T) + 3 ≤ L → ∀ n, ¬Pr (Complex L n) := by
+  intro L hL n h
   obtain ⟨pf, hpf⟩ := hcomp _ h
   have hH : (chaitinM T).eval (val2 (PR.pair n pf) L) = 0 := by
     rw [chaitinM_eval hT, unpair1_pair, unpair2_pair]; exact hpf
@@ -123,10 +121,7 @@ theorem chaitin_core {Pr : VExpr → Prop} {T : PR} {Fc : Nat → Nat → Nat} (
   have hO : (chaitinM T).Outputs L (unpair1 k) := ⟨k, hk, hmin, rfl⟩
   have hD : Describes (prog (encPR (chaitinM T)) L) (unpair1 k) :=
     ⟨chaitinM T, L, rfl, hO⟩
-  have hlen : bitLen (prog (encPR (chaitinM T)) L) ≤ L := by
-    have h1 := bitLen_prog_le (encPR (chaitinM T)) L
-    have h2 : bitLen L ≤ c + 2 := bitLen_self_le c
-    omega
+  have hlen : bitLen (prog (encPR (chaitinM T)) L) ≤ L := bitLen_prog_self_le hL
   have hnotC : ¬IsComplex L (unpair1 k) := fun hC => hC _ hlen hD
   rw [chaitinM_eval hT] at hk
   exact hcon L (unpair1 k) (hsigma L (unpair1 k) hnotC) (hsound _ _ hk)
@@ -134,48 +129,50 @@ theorem chaitin_core {Pr : VExpr → Prop} {T : PR} {Fc : Nat → Nat → Nat} (
 /-! ### Chaitin's incompleteness theorem -/
 
 /-- **Chaitin's incompleteness theorem.** For every consistent well-formed extension of `natEnv`
-and tables `T` for it, there is a bit-length threshold `L` such that `Complex L n` is a closed
-proposition for every `n`, fewer than `2^(L + 1)` numbers fail `IsComplex L n` (so every `n` from
-some `N` on is `L`-complex), `Complex L n` is unprovable for every `n`, and under `HaltsSound` its
-negation `halts cplxM (PR.pair L n)` (definitionally `Complex L n → ⊥`) is also unprovable for
+and tables `T` for it, there is a threshold `c` such that for every `L ≥ c`: `Complex L n` is a
+closed proposition for every `n`, fewer than `2^(L + 1)` numbers fail `IsComplex L n` (so every `n`
+from some `N` on is `L`-complex), `Complex L n` is unprovable for every `n`, and under `HaltsSound`
+its negation `halts cplxM (PR.pair L n)` (definitionally `Complex L n → ⊥`) is also unprovable for
 every `L`-complex `n`. -/
 theorem chaitin (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env) {T : Tables}
     (hT : TablesFor env T) (hC : Consistent env) :
-    ∃ L, (∀ n, env.HasType 0 [] (Complex L n) (.sort .zero)) ∧
+    ∃ c, ∀ L, c ≤ L →
+      (∀ n, env.HasType 0 [] (Complex L n) (.sort .zero)) ∧
       (∀ ns : List Nat, ns.Nodup → (∀ n ∈ ns, ¬IsComplex L n) → ns.length < 2 ^ (L + 1)) ∧
       (∃ N, ∀ n, N ≤ n → IsComplex L n) ∧
       (∀ n, ¬Provable env (Complex L n)) ∧
       ∀ n, IsComplex L n → HaltsSound env → ¬Provable env (halts cplxM (PR.pair L n)) :=
-  ⟨2 * (encPR (chaitinM (chkT T)) + 1) + 2,
-    fun n => complex_ty env hwf hext _ n,
-    not_complex_length_lt _,
-    isComplex_eventually _,
-    chaitin_core (fun ρ => eval_chkT ρ)
-      (fun P k h => (chkNum_eq_zero hT P).1 ⟨k, h⟩)
-      (fun P h => (chkNum_eq_zero hT P).2 h)
-      (fun _ _ h => complex_refute env hwf hext h)
-      (fun _ _ h1 h2 => hC (refute h1 h2)),
-    fun _ h hS => complex_irrefutable env hS h⟩
+  ⟨2 * encPR (chaitinM (chkT T)) + 3, fun L hL =>
+    ⟨fun n => complex_ty env hwf hext L n,
+     not_complex_length_lt L,
+     isComplex_eventually L,
+     chaitin_core (fun ρ => eval_chkT ρ)
+       (fun P k h => (chkNum_eq_zero hT P).1 ⟨k, h⟩)
+       (fun P h => (chkNum_eq_zero hT P).2 h)
+       (fun _ _ h => complex_refute env hwf hext h)
+       (fun _ _ h1 h2 => hC (refute h1 h2)) L hL,
+     fun _ h hS => complex_irrefutable env hS h⟩⟩
 
 /-- **Chaitin's theorem for the `{Prop, Type}` fragment of `clEnv`**, with no hypotheses:
-`Complex L n` is unprovable for every `n`, and its negation `halts cplxM (PR.pair L n)`
-(definitionally `Complex L n → ⊥`) is unprovable for every `L`-complex `n`, giving exact
-independence for all sufficiently large `n`. -/
+above a fixed threshold `c`, for every `L ≥ c`, `Complex L n` is unprovable for every `n`, and its
+negation `halts cplxM (PR.pair L n)` (definitionally `Complex L n → ⊥`) is unprovable for every
+`L`-complex `n`, giving exact independence for all sufficiently large `n`. -/
 theorem chaitin_unconditional :
-    ∃ L, (∀ n, BDefEq clEnv [] (Complex L n) (Complex L n) (.sort .zero)) ∧
+    ∃ c, ∀ L, c ≤ L →
+      (∀ n, BDefEq clEnv [] (Complex L n) (Complex L n) (.sort .zero)) ∧
       (∀ ns : List Nat, ns.Nodup → (∀ n ∈ ns, ¬IsComplex L n) → ns.length < 2 ^ (L + 1)) ∧
       (∃ N, ∀ n, N ≤ n → IsComplex L n) ∧
       (∀ n, ¬BProvable clEnv (Complex L n)) ∧
       ∀ n, IsComplex L n → ¬BProvable clEnv (halts cplxM (PR.pair L n)) :=
-  ⟨2 * (encPR (chaitinM (bchkT clT)) + 1) + 2,
-    fun n => bcomplex_ty _ n,
-    not_complex_length_lt _,
-    isComplex_eventually _,
-    chaitin_core (bchkT_computes clT)
-      bchk_sound
-      (fun _ h => bchkNum_complete clEnv_tables h)
-      (fun _ _ h => bcomplex_refute h)
-      (fun _ _ h1 h2 => clEnv_bconsistent (brefute h1 h2)),
-    fun _ h => bcomplex_irrefutable h⟩
+  ⟨2 * encPR (chaitinM (bchkT clT)) + 3, fun L hL =>
+    ⟨fun n => bcomplex_ty L n,
+     not_complex_length_lt L,
+     isComplex_eventually L,
+     chaitin_core (bchkT_computes clT)
+       bchk_sound
+       (fun _ h => bchkNum_complete clEnv_tables h)
+       (fun _ _ h => bcomplex_refute h)
+       (fun _ _ h1 h2 => clEnv_bconsistent (brefute h1 h2)) L hL,
+     fun _ h => bcomplex_irrefutable h⟩⟩
 
 end Incomplete

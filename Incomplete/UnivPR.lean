@@ -98,14 +98,20 @@ theorem bitLen_prog_le (e x : Nat) : bitLen (prog e x) ≤ bitLen x + (e + 1) :=
       < 2 ^ e * 2 ^ (bitLen x + 2) := Nat.mul_lt_mul_of_pos_left h1 (Nat.two_pow_pos e)
     _ = 2 ^ (bitLen x + (e + 1) + 1) := by rw [← Nat.pow_add]; congr 1; omega
 
-theorem bitLen_self_le (L : Nat) : bitLen (2 * L + 2) ≤ L + 2 := by
+theorem bitLen_le_half (L : Nat) : bitLen L ≤ (L + 1) / 2 := by
   rw [bitLen_le_iff]
-  have hpow : ∀ n, 2 * n + 3 < 2 ^ (n + 3) := by
-    intro n
-    induction n with
+  have hpow : ∀ q, 2 * q + 1 < 2 ^ (q + 1) := by
+    intro q
+    induction q with
     | zero => decide
-    | succ n ih => rw [Nat.pow_succ]; omega
-  exact hpow L
+    | succ q ih => rw [Nat.pow_succ]; omega
+  have hq := hpow ((L + 1) / 2)
+  omega
+
+theorem bitLen_prog_self_le {e L : Nat} (hL : 2 * e + 3 ≤ L) : bitLen (prog e L) ≤ L := by
+  have h1 := bitLen_prog_le e L
+  have h2 := bitLen_le_half L
+  omega
 
 /-! ### Semantic complexity, uniqueness, and counting -/
 
