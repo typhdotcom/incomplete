@@ -360,6 +360,12 @@ theorem isFixedPoint_fixedPoint (hA : Modalized p A) : IsFixedPoint p A (fixedPo
   refine (M.toKripke.forces_iff).2 ?_
   exact (hfix M.toKripke M.trans M.wf w).trans (M.toKripke.forces_subst A w).symm
 
+/-- The fixed point equation, split into implications. -/
+theorem IsFixedPoint.split (hH : IsFixedPoint p A H) :
+    GL (imp H (subst p H A)) ∧ GL (imp (subst p H A) H) :=
+  ⟨GL_iff.2 fun _ M w => ((M.toKripke.forces_iff).1 (M.GL_sound hH.2 w)).1,
+    GL_iff.2 fun _ M w => ((M.toKripke.forces_iff).1 (M.GL_sound hH.2 w)).2⟩
+
 /-- A formula that solves `p ↔ A` at a world and above it has the fixed point's value there. -/
 theorem Kripke.forces_unique {α : Type} (M : Kripke α)
     (trans : ∀ {a b c}, M.R a b → M.R b c → M.R a c) (wf : WellFounded fun a b => M.R b a)

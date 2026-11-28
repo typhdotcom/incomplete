@@ -6,7 +6,8 @@ import Incomplete.Obj.GL
 
 In a well-formed extension of `natEnv` that proves `dneS`, a closed proposition `S` that the
 theory proves equivalent to `A` realized with `p` as `S` is provably equivalent to the realization
-of any fixed point of `A` (`fixedPoint_arith`): how `S` was built does not matter. So every
+of any fixed point of `A` (`fixedPoint_arith`): how `S` was built does not matter. That
+realization is itself such an `S` (`fixedPoint_arith_exists`). So every
 sentence equivalent to its own unprovability is equivalent to consistency (`godel_iff_con`).
 -/
 
@@ -21,6 +22,33 @@ theorem Modal.real_congr {T : Tables} {σ σ' : Nat → VExpr} :
     rw [Modal.real, Modal.real, real_congr fun n hn => h n (Or.inl hn),
       real_congr fun n hn => h n (Or.inr hn)]
   | .box A, h => by rw [Modal.real, Modal.real, real_congr (A := A) h]
+
+theorem Modal.real_subst {T : Tables} {σ : Nat → VExpr} {p : Nat} {H : Modal} :
+    ∀ A : Modal, (Modal.subst p H A).real T σ =
+      A.real T fun n => if n = p then H.real T σ else σ n
+  | .var n => by by_cases hn : n = p <;> simp [Modal.subst, Modal.real, hn]
+  | .bot => rfl
+  | .imp A B => by rw [Modal.subst, Modal.real, Modal.real, real_subst A, real_subst B]
+  | .box A => by rw [Modal.subst, Modal.real, Modal.real, real_subst A]
+
+/-- **The modal fixed point is an arithmetical one.** The realization `S` of a fixed point of `A`
+has `S ↔ A[S/p]` provable. -/
+theorem fixedPoint_arith_exists (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env) {T : Tables}
+    (hT : TablesFor env T) (hdne : Provable env dneS) {σ : Nat → VExpr}
+    (hσ : ∀ n, env.HasType 0 [] (σ n) (.sort .zero)) {p : Nat} {A H : Modal}
+    (hH : Modal.IsFixedPoint p A H) :
+    Provable env (H.real T σ ↔ₒ A.real T fun n => if n = p then H.real T σ else σ n) := by
+  have : ObjEnv env := .full (hasNat_natEnv.mono hext) hwf.ordered
+  have tyH := Modal.realTy' (env := env) (T := T) hσ H
+  have tyA := Modal.realTy' (env := env) (T := T) hσ (Modal.subst p H A)
+  have g1 := GL_sound env hwf hext hT hdne hσ hH.split.1
+  have g2 := GL_sound env hwf hext hT hdne hσ hH.split.2
+  rw [← Modal.real_subst]
+  have t1 : Thm env [] (Obj.imp (H.real T σ) ((Modal.subst p H A).real T σ)) := by
+    rw [imp_eq_forallE (closedN_of_ty (env := env) tyA)]; exact g1
+  have t2 : Thm env [] (Obj.imp ((Modal.subst p H A).real T σ) (H.real T σ)) := by
+    rw [imp_eq_forallE (closedN_of_ty (env := env) tyH)]; exact g2
+  exact (Thm.iffI (env := env) tyH tyA t1 t2).provable
 
 /-- **The arithmetical fixed point is the modal one.** If `p` is modalized in `A` and `H` is a
 fixed point of `A`, then a closed proposition `S` with `S ↔ A[S/p]` provable has `S ↔ H`
