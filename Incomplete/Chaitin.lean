@@ -38,9 +38,13 @@ def Complex (L n : Nat) : VExpr := notHalts cplxM (PR.pair L n)
 theorem complex_true_iff (L n : Nat) : ¬cplxM.Halts (PR.pair L n) ↔ L < K n := by
   rw [cplxM_halts_iff, Classical.not_not, isComplex_iff_lt_K]
 
+theorem complex_ty_of_hasNat {env : VEnv} (H : HasNat env) (henv : env.Ordered) (L n : Nat) :
+    env.HasType 0 [] (Complex L n) (.sort .zero) :=
+  notHalts_prop H henv cplxM (PR.pair L n)
+
 theorem complex_ty (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env) (L n : Nat) :
     env.HasType 0 [] (Complex L n) (.sort .zero) :=
-  notHalts_prop (hasNat_natEnv.mono hext) hwf.ordered cplxM (PR.pair L n)
+  complex_ty_of_hasNat (hasNat_natEnv.mono hext) hwf.ordered L n
 
 theorem bcomplex_ty (L n : Nat) : BDefEq clEnv [] (Complex L n) (Complex L n) (.sort .zero) := by
   have h := bnotHaltsT hasNat_clEnv clEnv_ordered cplxM (PR.pair L n)
@@ -52,15 +56,23 @@ theorem bcomplex_ty (L n : Nat) : BDefEq clEnv [] (Complex L n) (Complex L n) (.
 /-! ### Adequacy (for all `L` and `n`) -/
 
 /-- Every `n` with `K n ≤ L` has `¬Complex L n` provable. -/
-theorem complex_refute (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env) {L n : Nat}
+theorem complex_refute_of_hasNat {env : VEnv} (H : HasNat env) (henv : env.Ordered) {L n : Nat}
     (h : K n ≤ L) : Provable env (halts cplxM (PR.pair L n)) :=
-  halts_provable (hasNat_natEnv.mono hext) hwf.ordered
+  halts_provable H henv
     ((cplxM_halts_iff L n).2 fun hC => by have := (isComplex_iff_lt_K L n).1 hC; omega)
 
+theorem complex_refute (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env) {L n : Nat}
+    (h : K n ≤ L) : Provable env (halts cplxM (PR.pair L n)) :=
+  complex_refute_of_hasNat (hasNat_natEnv.mono hext) hwf.ordered h
+
 /-- In a consistent theory, a provable `Complex L n` is true (`L < K n`). -/
+theorem complex_sound_of_hasNat {env : VEnv} (H : HasNat env) (henv : env.Ordered)
+    (hC : Consistent env) {L n : Nat} (h : Provable env (Complex L n)) : L < K n :=
+  Classical.byContradiction fun hn => hC (refute (complex_refute_of_hasNat H henv (by omega)) h)
+
 theorem complex_sound (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env) (hC : Consistent env)
     {L n : Nat} (h : Provable env (Complex L n)) : L < K n :=
-  Classical.byContradiction fun hn => hC (refute (complex_refute env hwf hext (by omega)) h)
+  complex_sound_of_hasNat (hasNat_natEnv.mono hext) hwf.ordered hC h
 
 /-- Under `HaltsSound`, a true `Complex L n` (`L < K n`) is not refutable. -/
 theorem complex_irrefutable (env : VEnv) (hS : HaltsSound env) {L n : Nat} (h : L < K n) :
@@ -132,29 +144,42 @@ theorem chaitin_core {Pr : VExpr → Prop} {T : PR} {Fc : Nat → Nat → Nat} (
 
 /-! ### Chaitin's incompleteness theorem -/
 
-/-- **Chaitin's incompleteness theorem.** For every consistent well-formed extension of `natEnv`
+/-- **Chaitin's incompleteness theorem.** For every consistent ordered environment with `Nat`
 and tables `T` for it, there is a threshold `c` such that `Complex L n` (`L < K n`) is unprovable
 for every `L ≥ c` and every `n`. (Typing, the `< 2^(L + 1)` counting bound, cofinite truth, and
 adequacy hold for every `L` independently of `c`.) -/
-theorem chaitin (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env) {T : Tables}
+theorem chaitin_of_hasNat {env : VEnv} (H : HasNat env) (henv : env.Ordered) {T : Tables}
     (hT : TablesFor env T) (hC : Consistent env) :
     ∃ c, ∀ L, c ≤ L → ∀ n, ¬Provable env (Complex L n) :=
   ⟨2 * encPR (chaitinM (chkT T)) + 3,
     chaitin_core (fun ρ => eval_chkT ρ)
       (fun P k h => (chkNum_eq_zero hT P).1 ⟨k, h⟩)
       (fun P h => (chkNum_eq_zero hT P).2 h)
-      (fun _ _ h => complex_refute env hwf hext h)
+      (fun _ _ h => complex_refute_of_hasNat H henv h)
       (fun _ _ h1 h2 => hC (refute h1 h2))⟩
+
+/-- **Chaitin's incompleteness theorem** for a consistent well-formed extension of `natEnv`. -/
+theorem chaitin (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env) {T : Tables}
+    (hT : TablesFor env T) (hC : Consistent env) :
+    ∃ c, ∀ L, c ≤ L → ∀ n, ¬Provable env (Complex L n) :=
+  chaitin_of_hasNat (hasNat_natEnv.mono hext) hwf.ordered hT hC
 
 /-- **Chaitin independence.** Under `HaltsSound`, above a threshold `c`, `Complex L n` (`L < K n`)
 is neither provable nor refutable (its negation `Complex L n → ⊥` is definitionally
 `halts cplxM (PR.pair L n)`) for every `L ≥ c` and every `n` with `L < K n`. -/
+theorem chaitin_independent_of_hasNat {env : VEnv} (H : HasNat env) (henv : env.Ordered)
+    {T : Tables} (hT : TablesFor env T) (hS : HaltsSound env) :
+    ∃ c, ∀ L, c ≤ L → ∀ n, L < K n →
+      ¬Provable env (Complex L n) ∧ ¬Provable env (halts cplxM (PR.pair L n)) := by
+  obtain ⟨c, hc⟩ := chaitin_of_hasNat H henv hT (HaltsSound.consistent_of_hasNat H henv hS)
+  exact ⟨c, fun L hL n hK => ⟨hc L hL n, complex_irrefutable env hS hK⟩⟩
+
+/-- **Chaitin independence** for a well-formed extension of `natEnv`. -/
 theorem chaitin_independent (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env) {T : Tables}
     (hT : TablesFor env T) (hS : HaltsSound env) :
     ∃ c, ∀ L, c ≤ L → ∀ n, L < K n →
-      ¬Provable env (Complex L n) ∧ ¬Provable env (halts cplxM (PR.pair L n)) := by
-  obtain ⟨c, hc⟩ := chaitin env hwf hext hT (HaltsSound.consistent hwf hext hS)
-  exact ⟨c, fun L hL n hK => ⟨hc L hL n, complex_irrefutable env hS hK⟩⟩
+      ¬Provable env (Complex L n) ∧ ¬Provable env (halts cplxM (PR.pair L n)) :=
+  chaitin_independent_of_hasNat (hasNat_natEnv.mono hext) hwf.ordered hT hS
 
 /-- **Chaitin's theorem for the `{Prop, Type}` fragment of `clEnv`**, with no hypotheses:
 above a threshold `c`, `Complex L n` (`L < K n`) is unprovable for every `L ≥ c` and every `n`, and

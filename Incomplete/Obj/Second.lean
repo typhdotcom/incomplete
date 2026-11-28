@@ -174,9 +174,9 @@ theorem sigma_dg [ObjEnv env] (hT : TablesFor env T) :
   sigma_of (env := env) (IsChecker.full hT) (f := dg T) (d := (dg T).code) (A := G0 T) fun hk => fn_dg_code hk
 
 /-- **`Con T → G0 T` inside the theory.** -/
-theorem con_imp_G0_provable (hwf : env.WF) (hext : natEnv ≤ env) (hT : TablesFor env T) :
-    Provable env (.forallE (Con T) (G0 T)) := by
-  have : ObjEnv env := .full (hasNat_natEnv.mono hext) hwf.ordered
+theorem con_imp_G0_provable_of_hasNat (H : HasNat env) (henv : env.Ordered)
+    (hT : TablesFor env T) : Provable env (.forallE (Con T) (G0 T)) := by
+  have : ObjEnv env := .full H henv
   obtain ⟨σ, hσ⟩ := sigma_dg hT
   have h := (con_imp_G0 hσ).provable
   have e : imp (Con T) (G0 T) = .forallE (Con T) (G0 T) := by
@@ -184,15 +184,36 @@ theorem con_imp_G0_provable (hwf : env.WF) (hext : natEnv ≤ env) (hT : TablesF
     rw [(G0_closed (env := env) T).liftN_eq (Nat.zero_le _)]
   rwa [e] at h
 
+/-- `con_imp_G0_provable_of_hasNat` for a well-formed extension of `natEnv`. -/
+theorem con_imp_G0_provable (hwf : env.WF) (hext : natEnv ≤ env) (hT : TablesFor env T) :
+    Provable env (.forallE (Con T) (G0 T)) :=
+  con_imp_G0_provable_of_hasNat (hasNat_natEnv.mono hext) hwf.ordered hT
+
 end
+
+/-- **The second incompleteness theorem.** A consistent ordered environment with `Nat` does not
+prove its consistency sentence `Con T`, for any tables `T` of the environment. -/
+theorem con_unprovable_of_hasNat {env : VEnv} (H : HasNat env) (henv : env.Ordered) {T : Tables}
+    (hT : TablesFor env T) (hC : Consistent env) : ¬Provable env (Con T) := by
+  have : ObjEnv env := .full H henv
+  obtain ⟨σ, hσ⟩ := sigma_dg hT
+  exact second_of_sigma hT hσ hC
 
 /-- **The second incompleteness theorem.** A consistent well-formed extension of `natEnv` does
 not prove its consistency sentence `Con T`, for any tables `T` of the environment. -/
 theorem con_unprovable (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env) {T : Tables}
-    (hT : TablesFor env T) (hC : Consistent env) : ¬Provable env (Con T) := by
-  have : ObjEnv env := .full (hasNat_natEnv.mono hext) hwf.ordered
-  obtain ⟨σ, hσ⟩ := sigma_dg hT
-  exact second_of_sigma hT hσ hC
+    (hT : TablesFor env T) (hC : Consistent env) : ¬Provable env (Con T) :=
+  con_unprovable_of_hasNat (hasNat_natEnv.mono hext) hwf.ordered hT hC
+
+/-- **The second incompleteness theorem**, with the consistency sentence: every consistent
+well-formed environment with `Nat` has tables `T` whose closed proposition `Con T` is true exactly
+when the theory is consistent, and does not prove it. -/
+theorem second_incompleteness_of_hasNat {env : VEnv} (hwf : env.WF) (H : HasNat env)
+    (hC : Consistent env) :
+    ∃ T, TablesFor env T ∧ env.HasType 0 [] (Con T) (.sort .zero) ∧
+      (¬(conM T).Halts 0 ↔ Consistent env) ∧ ¬Provable env (Con T) := by
+  obtain ⟨T, hT⟩ := hwf.checkable.tables
+  exact ⟨T, hT, ConT H hwf.ordered, con_true_iff hT, con_unprovable_of_hasNat H hwf.ordered hT hC⟩
 
 /-- **The second incompleteness theorem**, with the consistency sentence: every consistent
 well-formed extension of `natEnv` has tables `T` whose closed proposition `Con T` is true exactly
@@ -200,10 +221,8 @@ when the theory is consistent, and does not prove it. -/
 theorem second_incompleteness (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env)
     (hC : Consistent env) :
     ∃ T, TablesFor env T ∧ env.HasType 0 [] (Con T) (.sort .zero) ∧
-      (¬(conM T).Halts 0 ↔ Consistent env) ∧ ¬Provable env (Con T) := by
-  obtain ⟨T, hT⟩ := hwf.checkable.tables
-  exact ⟨T, hT, ConT (hasNat_natEnv.mono hext) hwf.ordered, con_true_iff hT,
-    con_unprovable env hwf hext hT hC⟩
+      (¬(conM T).Halts 0 ↔ Consistent env) ∧ ¬Provable env (Con T) :=
+  second_incompleteness_of_hasNat hwf (hasNat_natEnv.mono hext) hC
 
 /-- `second_incompleteness` for any consistent environment built from well-formed declarations,
 one of which is `Nat`. -/

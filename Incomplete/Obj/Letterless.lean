@@ -48,14 +48,18 @@ def tr (env : VEnv) (T : Tables) : Modal → Prop
 end Modal
 
 /-- `halts`-soundness gives consistency: `PR.succ .zero` never halts. -/
-theorem HaltsSound.consistent {env : VEnv} (hwf : env.WF) (hext : natEnv ≤ env)
+theorem HaltsSound.consistent_of_hasNat {env : VEnv} (H : HasNat env) (henv : env.Ordered)
     (hS : HaltsSound env) : Consistent env := by
   intro hF
-  have : ObjEnv env := .full (hasNat_natEnv.mono hext) hwf.ordered
+  have : ObjEnv env := .full H henv
   have hty : Typing.HasType env [] (halts (.succ .zero) 0) (.sort .zero) := by
     rw [halts_eq]; exact impTy (notHalts_prop this.hasNat this.ordered _ _) falseT
   obtain ⟨k, hk⟩ := hS _ _ (Thm.exfalso (Thm.ofProvable hF) hty).provable
   exact Nat.succ_ne_zero _ hk
+
+theorem HaltsSound.consistent {env : VEnv} (hwf : env.WF) (hext : natEnv ≤ env)
+    (hS : HaltsSound env) : Consistent env :=
+  HaltsSound.consistent_of_hasNat (hasNat_natEnv.mono hext) hwf.ordered hS
 
 /-- **Levels give provability.** If the theory proves `dneS`, a letterless formula that holds
 at every level has a provable realization. -/
