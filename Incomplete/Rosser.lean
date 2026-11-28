@@ -347,32 +347,36 @@ end
 theorem encExpr_halts (f : PR) (n : Nat) :
     encExpr (halts f n) = 7 * pair (encExpr (notHalts f n)) (encExpr falseS) + 5 := rfl
 
-/-- **Rosser's theorem**, from consistency and the checkability of proofs: the non-halting
-sentence `notHalts d ⌜d⌝` of the Rosser machine `d` on its own number is a closed proposition,
-true of the machine, and neither provable nor refutable. -/
-theorem rosser_of_check {env : VEnv} (H : HasNat env) (henv : env.Ordered)
-    (hG : CheckDecidable env) (hC : Consistent env) :
+/-- **Rosser's theorem for a provability predicate.** Let `Pr` hold of every theorem of `env`,
+have certificates checked by a code, and never hold of both `halts f n` and `notHalts f n`. Then
+the non-halting sentence `notHalts d ⌜d⌝` of the Rosser machine `d` on its own number is a closed
+proposition, true of the machine, and neither it nor `halts d ⌜d⌝` satisfies `Pr`. -/
+theorem rosser_of_pred {env : VEnv} (H : HasNat env) (henv : env.Ordered) {Pr : VExpr → Prop}
+    (hG : ∃ G : PR, (∀ Q k ρ, G.eval (vcons (encExpr Q) (vcons k ρ)) = 0 → Pr Q) ∧
+      ∀ Q, Pr Q → ∃ k, ∀ ρ, G.eval (vcons (encExpr Q) (vcons k ρ)) = 0)
+    (hw : ∀ Q, Provable env Q → Pr Q)
+    (hC : ∀ (f : PR) (n : Nat), Pr (halts f n) → Pr (notHalts f n) → False) :
     ∃ d : PR, env.HasType 0 [] (notHalts d d.code) (.sort .zero) ∧ ¬d.Halts d.code ∧
-      ¬Provable env (notHalts d d.code) ∧ ¬Provable env (halts d d.code) := by
+      ¬Pr (notHalts d d.code) ∧ ¬Pr (halts d d.code) := by
   obtain ⟨G, hG1, hG2⟩ := hG
   -- what the two checks say
   have hN : ∀ ν : Val, ν 1 = (rosserC G).code → (chkNC G).eval ν = 0 →
-      Provable env (notHalts (rosserC G) (rosserC G).code) := by
+      Pr (notHalts (rosserC G) (rosserC G).code) := by
     intro ν h1 h
     rw [eval_chkNC, h1, diagNum_code] at h
     exact hG1 _ _ _ h
   have hH : ∀ ν : Val, ν 1 = (rosserC G).code → (chkHC G).eval ν = 0 →
-      Provable env (halts (rosserC G) (rosserC G).code) := by
+      Pr (halts (rosserC G) (rosserC G).code) := by
     intro ν h1 h
     rw [eval_chkHC, h1, diagNum_code, ← encExpr_halts] at h
     exact hG1 _ _ _ h
-  have hHc : Provable env (halts (rosserC G) (rosserC G).code) → ∃ q, ∀ ν : Val, ν 0 = q →
+  have hHc : Pr (halts (rosserC G) (rosserC G).code) → ∃ q, ∀ ν : Val, ν 0 = q →
       ν 1 = (rosserC G).code → (chkHC G).eval ν = 0 := by
     intro hp
     obtain ⟨q, hq⟩ := hG2 _ hp
     exact ⟨q, fun ν h0 h1 => by rw [eval_chkHC, h1, diagNum_code, ← encExpr_halts, h0]; exact hq _⟩
   -- the state stays `0` without a proof of `halts`, and is nonzero after one
-  have state0 : ¬Provable env (halts (rosserC G) (rosserC G).code) →
+  have state0 : ¬Pr (halts (rosserC G) (rosserC G).code) →
       ∀ k (ν : Val), ν 0 = (rosserC G).code → (stateC G).eval (vcons k ν) = 0 := by
     intro hn k ν hν
     have hf : ∀ ν' : Val, ν' 1 = (rosserC G).code → (foundC G).eval ν' = 0 := fun ν' h1 => by
@@ -382,7 +386,7 @@ theorem rosser_of_check {env : VEnv} (H : HasNat env) (henv : env.Ordered)
     | succ k ih =>
       obtain ⟨ν', _, h1, h⟩ := eval_stateC_succ G ν k
       rw [h, ih]; exact hf ν' (h1.trans hν)
-  have stateq : Provable env (halts (rosserC G) (rosserC G).code) →
+  have stateq : Pr (halts (rosserC G) (rosserC G).code) →
       ∃ q, (stateC G).eval (val2 q (rosserC G).code) ≠ 0 := by
     intro hp
     obtain ⟨q, hq⟩ := hHc hp
@@ -399,15 +403,15 @@ theorem rosser_of_check {env : VEnv} (H : HasNat env) (henv : env.Ordered)
       cases (stateC G).eval (vcons k (vcons (rosserC G).code fun _ => 0)) with
       | zero => rw [recNat, hf ν' h0 h1]; omega
       | succ => simp [recNat]
-  have hNP : ¬Provable env (notHalts (rosserC G) (rosserC G).code) := by
+  have hNP : ¬Pr (notHalts (rosserC G) (rosserC G).code) := by
     intro hp
-    have hn : ¬Provable env (halts (rosserC G) (rosserC G).code) := fun hh => hC (refute hh hp)
+    have hn : ¬Pr (halts (rosserC G) (rosserC G).code) := fun hh => hC _ _ hh hp
     obtain ⟨k, hk⟩ := hG2 _ hp
-    refine hn (halts_provable H henv ⟨k, ?_⟩)
+    refine hn (hw _ (halts_provable H henv ⟨k, ?_⟩))
     rw [eval_rosserC, val2, state0 hn k _ rfl, recNat, eval_chkNC]
     simp only [vcons_succ, vcons_zero, tl_vcons, diagNum_code]
     exact hk _
-  have hHP : ¬Provable env (halts (rosserC G) (rosserC G).code) := by
+  have hHP : ¬Pr (halts (rosserC G) (rosserC G).code) := by
     intro hh
     have hR : ∀ j, (rosserC G).eval (val2 j (rosserC G).code) ≠ 0 := by
       intro j
@@ -416,7 +420,7 @@ theorem rosser_of_check {env : VEnv} (H : HasNat env) (henv : env.Ordered)
       | zero => exact fun h => hNP (hN _ rfl h)
       | succ => simp [recNat]
     obtain ⟨q, hq⟩ := stateq hh
-    exact hC (refute hh (provable_notHalts_rosser H henv G _ hR q hq))
+    exact hC _ _ hh (hw _ (provable_notHalts_rosser H henv G _ hR q hq))
   refine ⟨rosserC G, ?_, ?_, hNP, hHP⟩
   · exact forallE_prop H.natT (nonzeroT H (fn_app_T H henv _ _ (.bvar .zero)))
   · rintro ⟨k, hk⟩
@@ -425,6 +429,15 @@ theorem rosser_of_check {env : VEnv} (H : HasNat env) (henv : env.Ordered)
     cases (stateC G).eval (val2 k (rosserC G).code) with
     | zero => exact fun h => hNP (hN _ rfl h)
     | succ => simp [recNat]
+
+/-- **Rosser's theorem**, from consistency and the checkability of proofs: the non-halting
+sentence `notHalts d ⌜d⌝` of the Rosser machine `d` on its own number is a closed proposition,
+true of the machine, and neither provable nor refutable. -/
+theorem rosser_of_check {env : VEnv} (H : HasNat env) (henv : env.Ordered)
+    (hG : CheckDecidable env) (hC : Consistent env) :
+    ∃ d : PR, env.HasType 0 [] (notHalts d d.code) (.sort .zero) ∧ ¬d.Halts d.code ∧
+      ¬Provable env (notHalts d d.code) ∧ ¬Provable env (halts d d.code) :=
+  rosser_of_pred H henv hG (fun _ h => h) fun _ _ h1 h2 => hC (refute h1 h2)
 
 /-- **Rosser's incompleteness theorem.** A consistent well-formed extension of `natEnv` neither
 proves nor refutes the true non-halting sentence of some machine on its own number. -/
