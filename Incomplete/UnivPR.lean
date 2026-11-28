@@ -3,16 +3,17 @@ import Incomplete.TracePR
 /-!
 # Universal machine, bit-length complexity, and the invariance theorem
 
-Every binary string of length `bitLen p = Nat.log2 (p + 1)` corresponds bijectively to `p : Nat`,
-and `prog e x = 2^e * (2*x + 1) - 1` pairs a machine index `e` and an input `x` bijectively with
-`Nat` at additive length overhead `e + 1`. A number `p` describes `n` (`Describes p n`) when
-`p = prog (encPR f) x` for a machine `f` whose least zero on `x` has first component `n`
-(`PR.Outputs`).
+Binary programs `List Bool` correspond bijectively to `Nat` (`bits`, `ofBits`), with
+`(bits p).length = bitLen p = Nat.log2 (p + 1)`. `prog e x = 2^e * (2*x + 1) - 1` pairs a machine
+index `e` and an input `x` bijectively with `Nat`, as `e` `false` bits followed by the delimited
+input (`bits_prog`), at additive length overhead `e + 1`. A number `p` describes `n`
+(`Describes p n`) when `p = prog (encPR f) x` for a machine `f` whose least zero on `x` has first
+component `n` (`PR.Outputs`); `K n` is the least bit-length of a program describing `n`.
 
 Using the trace checker of `TracePR.lean`, `uChk : PR` verifies witnesses for `Describes`
 (`uChk_spec`), `univM : PR` is a universal machine in `PR` itself (`univM_outputs_iff`) that is
-additively optimal over all `PR` machines (`univM_optimal`), and `cplxM : PR` halts on `⟨L, n⟩`
-exactly when `n` is not `L`-complex (`cplxM_halts_iff`).
+additively optimal over all `PR` machines (`univM_optimal`, `K_le_of_outputs`, `K_le_bitLen`), and
+`cplxM : PR` halts on `⟨L, n⟩` exactly when `K n ≤ L` (`cplxM_halts_iff`, `isComplex_iff_lt_K`).
 -/
 
 namespace Incomplete
@@ -83,7 +84,11 @@ theorem bits_ofBits : ∀ bs : List Bool, bits (ofBits bs) = bs
       rw [ofBits_succ]; cases b <;> simp <;> omega
     have hmod : ((ofBits (b :: bs) + 1) % 2 == 1) = b := by
       rw [ofBits_succ]
-      cases b <;> simp <;> omega
+      cases b
+      · have h0 : (2 * (ofBits bs + 1) + 0) % 2 = 0 := by omega
+        rw [ite_eq_right Bool.false_ne_true, h0]; rfl
+      · have h1 : (2 * (ofBits bs + 1) + 1) % 2 = 1 := by omega
+        rw [ite_eq_left rfl, h1]; rfl
     rw [hdiv, hmod, bits_ofBits bs]
 
 theorem bits_length (p : Nat) : (bits p).length = bitLen p := by
@@ -107,6 +112,31 @@ theorem prog_succ (e x : Nat) : prog e x + 1 = 2 ^ e * (2 * x + 1) := by
     calc 1 = 1 * 1 := rfl
       _ ≤ 2 ^ e * (2 * x + 1) := Nat.mul_le_mul h1 (by omega)
   unfold prog; omega
+
+/-- `prog e x` as a binary program: `e` leading `false` bits followed by `[]` (when `x = 0`) or
+the delimiter `true` and `bits (x - 1)`. -/
+theorem bits_prog (e : Nat) : ∀ x, bits (prog e x) =
+    List.replicate e false ++ match x with | 0 => [] | x + 1 => true :: bits x := by
+  intro x
+  let tail : List Bool := match x with | 0 => [] | y + 1 => true :: bits y
+  suffices h : ofBits (List.replicate e false ++ tail) = prog e x by
+    rw [← h, bits_ofBits]
+  have hsucc : ∀ n bs, ofBits (List.replicate n false ++ bs) + 1 = 2 ^ n * (ofBits bs + 1) := by
+    intro n bs
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [List.replicate_succ, List.cons_append, ofBits_succ, ite_eq_right Bool.false_ne_true,
+        Nat.add_zero, ih, Nat.pow_succ, Nat.mul_comm (2 ^ n) 2, Nat.mul_assoc]
+  have hbase : ofBits tail + 1 = 2 * x + 1 := by
+    cases x with
+    | zero => rfl
+    | succ y =>
+      dsimp only [tail]
+      rw [ofBits_succ, ite_eq_left rfl, ofBits_bits]
+  have := hsucc e tail
+  rw [hbase, ← prog_succ] at this
+  omega
 
 theorem prog_inj {e₁ x₁ e₂ x₂ : Nat} (h : prog e₁ x₁ = prog e₂ x₂) : e₁ = e₂ ∧ x₁ = x₂ := by
   have heq : 2 ^ e₁ * (2 * x₁ + 1) = 2 ^ e₂ * (2 * x₂ + 1) := by
