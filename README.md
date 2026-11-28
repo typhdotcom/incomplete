@@ -233,6 +233,8 @@ theorem boxBot_succ_imp_unprovable (env : VEnv) (hwf : env.WF) (hext : natEnv �
 
 A variable `p` is modalized in `A` when it occurs only under `□`. Then [`Modal.fixedPoint`](Incomplete/Modal/FixedPoint.lean#L84) builds a formula `H` without `p` with `GL ⊢ H ↔ A[H/p]` ([`Modal.isFixedPoint_fixedPoint`](Incomplete/Modal/FixedPoint.lean#L361)), and any such `H` is the only solution: `GL ⊢ □(C ↔ A[C/p]) → (C ↔ A[C/p]) → (C ↔ H)` ([`Modal.IsFixedPoint.unique`](Incomplete/Modal/FixedPoint.lean#L388-L389), [`Modal.GL_solution_unique`](Incomplete/Modal/FixedPoint.lean#L415-L417)). Both are proved in Kripke models, where a solution is determined by recursion along the relation ([`Modal.Kripke.setV_unique`](Incomplete/Modal/FixedPoint.lean#L276-L278)). Arithmetically, the realization `S` of `H` has `S ↔ A[S/p]` provable ([`fixedPoint_arith_exists`](Incomplete/Obj/FixedPoint.lean#L64-L68)), and conversely a closed proposition `S` with `S ↔ A[S/p]` provable has `S ↔ H` provable ([`fixedPoint_arith`](Incomplete/Obj/FixedPoint.lean#L84-L90)), so every sentence provably equivalent to its own unprovability is provably equivalent to `¬Prov ⊥` ([`godel_iff_con`](Incomplete/Obj/FixedPoint.lean#L127-L130)). A system of equations `n ↔ sys n` over variables `ps`, each modalized in every equation, is solved one variable at a time ([`Modal.solve`](Incomplete/Modal/FixedPoint.lean#L445), [`Modal.IsSolution.solve`](Incomplete/Modal/FixedPoint.lean#L578-L579)); the solution is unique ([`Modal.IsSolution.unique_var`](Incomplete/Modal/FixedPoint.lean#L669-L672)), its realizations solve the system in the theory ([`solution_arith_exists`](Incomplete/Obj/FixedPoint.lean#L141-L145)), and closed propositions that provably solve it are provably equivalent to them ([`solution_arith`](Incomplete/Obj/FixedPoint.lean#L162-L168)).
 
+The Solovay sentences behind arithmetical completeness are available for any finite model ([`solovay_atlas`](Incomplete/Obj/Atlas.lean#L20-L34)): for a finite transitive irreflexive model `M` there are closed propositions `S 0, …, S (n + 1)`, one per world and one for a root below them, and a realization `σ`, such that the theory refutes any two of them together and proves whatever all of them imply; `S (w + 1)` implies the realization of `B` when `w` forces `B` and its negation otherwise; `S a` implies that `¬S b` is unprovable when `a` sees `b`; and, in a `halts`-sound theory, none is refuted.
+
 ### 4. Chaitin's incompleteness theorem
 
 A number `c` describes `n` when `c` is the numeric Gödel code `f.code` of a machine `f` that, run on `c`, has `n` as the first projection of its least halting witness ([Obj/Chaitin.lean](Incomplete/Obj/Chaitin.lean), [Chaitin.lean](Incomplete/Chaitin.lean)):
@@ -308,6 +310,7 @@ open Incomplete
 #print axioms rosser_of_pred
 #print axioms rosser_under
 #print axioms race
+#print axioms solovay_atlas
 #print axioms incomplete_rosser'
 #print axioms incomplete_of_wf
 #print axioms incomplete_of_wf'

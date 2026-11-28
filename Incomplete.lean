@@ -83,6 +83,7 @@ import Incomplete.Modal.FixedPoint
 import Incomplete.Obj.FixedPoint
 import Incomplete.Obj.RosserUnder
 import Incomplete.Race
+import Incomplete.Obj.Atlas
 import Incomplete.ClEnv
 import Incomplete.BProvLogic
 import Incomplete.Obj.Chaitin
