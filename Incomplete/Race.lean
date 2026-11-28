@@ -1,12 +1,12 @@
 import Incomplete.Rosser
-import Incomplete.CheckPR
+import Incomplete.Second
 
 /-!
 # Racing two sentences
 
 `race`: for sentences `P` and `Q` of a well-formed extension of `natEnv` there are machines `a`
 and `b`, each ignoring its input, with `a` halting when a proof of `P` comes before every proof
-of `Q` and `b` the reverse. So `a` halts only if `P` is provable, and does if `P` is provable and
+of `Q` and `b` the reverse. They are `raceC T P Q` and `raceC T Q P` (`race_spec`). So `a` halts only if `P` is provable, and does if `P` is provable and
 `Q` is not; and whenever one of them halts the theory proves that the other never does.
 
 Both are Rosser machines `rosserC`, for a checker `raceG` that reads the certificate against `P`
@@ -99,7 +99,45 @@ theorem rosserC_raceG (G : PR) (p q : Nat) (k n : Nat) :
 
 end PR
 
+/-- The machine that halts when a proof of `P` comes before every proof of `Q`. -/
+noncomputable def raceC (T : Tables) (P Q : VExpr) : PR :=
+  PR.rosserC (PR.raceG (chkT T) (encExpr P) (encExpr Q))
+
 open PR in
+/-- **Racing two sentences, explicitly.** `raceC T P Q` ignores its input, halts only if `P` is
+provable and does if `P` is and `Q` is not; and when it halts the theory proves that
+`raceC T Q P` never does. -/
+theorem race_spec (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env) {T : Tables}
+    (hT : TablesFor env T) (P Q : VExpr) :
+    (∀ n, env.HasType 0 [] (notHalts (raceC T P Q) n) (.sort .zero)) ∧
+    (∀ n, (raceC T P Q).Halts n → Provable env P) ∧
+    (∀ n, Provable env P → ¬Provable env Q → (raceC T P Q).Halts n) ∧
+    (∀ n m, (raceC T P Q).Halts n → Provable env (notHalts (raceC T Q P) m)) := by
+  have H := hasNat_natEnv.mono hext
+  have henv := hwf.ordered
+  have acc : ∀ X k, PR.Acc (chkT T) (encExpr X) k ↔
+      chkNumFor T (fun _ => true) (encExpr X) k = 0 := fun X k => by
+    unfold PR.Acc; rw [eval_chkT]; rfl
+  have sound : ∀ X k, PR.Acc (chkT T) (encExpr X) k → Provable env X := fun X k h =>
+    (chkNum_eq_zero hT X).1 ⟨k, (acc X k).1 h⟩
+  have comp : ∀ X, Provable env X → ∃ k, PR.Acc (chkT T) (encExpr X) k := fun X h =>
+    let ⟨k, hk⟩ := (chkNum_eq_zero hT X).2 h
+    ⟨k, (acc X k).2 hk⟩
+  refine ⟨fun n => forallE_prop H.natT (nonzeroT H (fn_app_T H henv _ _ (.bvar .zero))), ?_, ?_, ?_⟩
+  · rintro n ⟨k, hk⟩
+    exact sound P k ((rosserC_raceG _ _ _ k n).1 hk).1
+  · intro n hP hQ
+    obtain ⟨k, hk⟩ := comp P hP
+    exact ⟨k, (rosserC_raceG _ _ _ k n).2 ⟨hk, fun j _ h => hQ (sound Q j h)⟩⟩
+  · rintro n m ⟨k, hk⟩
+    obtain ⟨hp, hq⟩ := (rosserC_raceG _ _ _ k n).1 hk
+    refine provable_notHalts_rosser H henv _ m (fun j hj => ?_) k fun hs => ?_
+    · obtain ⟨hqj, hpj⟩ := (rosserC_raceG _ _ _ j m).1 hj
+      rcases Nat.le_total j k with h | h
+      · exact hq j h hqj
+      · exact hpj k h hp
+    · exact (stateC_raceG _ _ _ (vcons m fun _ => 0) k).1 hs k (Nat.le_refl _) hp
+
 /-- **Racing two sentences.** Machines `a` and `b`, ignoring their inputs: `a` halts only if `P`
 is provable and does if `P` is and `Q` is not, `b` likewise with `P` and `Q` exchanged, and when
 either halts the theory proves that the other never does. -/
@@ -112,36 +150,9 @@ theorem race (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env) (P Q : VExpr) :
       (∀ n, Provable env Q → ¬Provable env P → b.Halts n) ∧
       (∀ n m, a.Halts n → Provable env (notHalts b m)) ∧
       (∀ n m, b.Halts n → Provable env (notHalts a m)) := by
-  have H := hasNat_natEnv.mono hext
-  have henv := hwf.ordered
   obtain ⟨T, hT⟩ := hwf.checkable.tables
-  obtain ⟨G, hG1, hG2⟩ := checkDecidable_of_tables hT
-  have sound : ∀ X k, Acc G (encExpr X) k → Provable env X := fun X k h => hG1 X k _ h
-  have comp : ∀ X, Provable env X → ∃ k, Acc G (encExpr X) k := fun X h =>
-    let ⟨k, hk⟩ := hG2 X h
-    ⟨k, hk _⟩
-  have ty : ∀ (d : PR) (n : Nat), env.HasType 0 [] (notHalts d n) (.sort .zero) := fun d n =>
-    forallE_prop H.natT (nonzeroT H (fn_app_T H henv _ _ (.bvar .zero)))
-  have key : ∀ (p q : Nat) (n m : Nat), (rosserC (raceG G p q)).Halts n →
-      Provable env (notHalts (rosserC (raceG G q p)) m) := by
-    rintro p q n m ⟨k, hk⟩
-    obtain ⟨hp, hq⟩ := (rosserC_raceG G p q k n).1 hk
-    refine provable_notHalts_rosser H henv _ m (fun j hj => ?_) k fun hs => ?_
-    · obtain ⟨hqj, hpj⟩ := (rosserC_raceG G q p j m).1 hj
-      rcases Nat.le_total j k with h | h
-      · exact hq j h hqj
-      · exact hpj k h hp
-    · exact (stateC_raceG G q p (vcons m fun _ => 0) k).1 hs k (Nat.le_refl _) hp
-  have halts : ∀ (X Y : VExpr) (n : Nat), Provable env X → ¬Provable env Y →
-      (rosserC (raceG G (encExpr X) (encExpr Y))).Halts n := by
-    intro X Y n hX hY
-    obtain ⟨k, hk⟩ := comp X hX
-    exact ⟨k, (rosserC_raceG G _ _ k n).2 ⟨hk, fun j _ h => hY (sound Y j h)⟩⟩
-  refine ⟨rosserC (raceG G (encExpr P) (encExpr Q)), rosserC (raceG G (encExpr Q) (encExpr P)),
-    ty _, ty _, ?_, ?_, fun n => halts P Q n, fun n => halts Q P n, key _ _, key _ _⟩
-  · rintro n ⟨k, hk⟩
-    exact sound P k ((rosserC_raceG G _ _ k n).1 hk).1
-  · rintro n ⟨k, hk⟩
-    exact sound Q k ((rosserC_raceG G _ _ k n).1 hk).1
+  obtain ⟨a1, a2, a3, a4⟩ := race_spec env hwf hext hT P Q
+  obtain ⟨b1, b2, b3, b4⟩ := race_spec env hwf hext hT Q P
+  exact ⟨raceC T P Q, raceC T Q P, a1, b1, a2, b2, a3, b3, a4, b4⟩
 
 end Incomplete

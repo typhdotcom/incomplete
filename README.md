@@ -124,7 +124,7 @@ The second theorem rests on proving `Con T → G0 T` inside the object theory ([
 
 Rosser's argument uses provability only through three facts, so it holds for any predicate that has them ([`rosser_of_pred`](Incomplete/Rosser.lean#L354-L360)): it holds of every theorem, its certificates are checked by a code, and it never holds of both `halts f n` and `notHalts f n`. At the predicate "`A → Q` is provable" this is Rosser's theorem under a hypothesis ([`rosser_under`](Incomplete/Obj/RosserUnder.lean#L19-L23)): a closed proposition `A` consistent with the theory leaves some `notHalts d ⌜d⌝` undecided, neither it nor its negation following from `A`.
 
-The Rosser machine also races any two sentences ([`race`](Incomplete/Race.lean#L106-L114)): for `P` and `Q` there are machines `a` and `b`, ignoring their inputs, with `a` halting when a proof of `P` comes before every proof of `Q` and `b` the reverse. So `a` halts only if `P` is provable and does if `P` is and `Q` is not, and when either halts the theory proves that the other never does.
+The Rosser machine also races any two sentences ([`race`](Incomplete/Race.lean#L144-L152)), by the explicit machines [`raceC`](Incomplete/Race.lean#L103) ([`race_spec`](Incomplete/Race.lean#L110-L115)): for `P` and `Q` there are machines `a` and `b`, ignoring their inputs, with `a` halting when a proof of `P` comes before every proof of `Q` and `b` the reverse. So `a` halts only if `P` is provable and does if `P` is and `Q` is not, and when either halts the theory proves that the other never does.
 
 ### 3. Löb's theorem, derivability conditions, and Solovay completeness
 
