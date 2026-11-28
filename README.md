@@ -124,6 +124,8 @@ The second theorem rests on proving `Con T → G0 T` inside the object theory ([
 
 Rosser's argument uses provability only through three facts, so it holds for any predicate that has them ([`rosser_of_pred`](Incomplete/Rosser.lean#L354-L360)): it holds of every theorem, its certificates are checked by a code, and it never holds of both `halts f n` and `notHalts f n`. At the predicate "`A → Q` is provable" this is Rosser's theorem under a hypothesis ([`rosser_under`](Incomplete/Obj/RosserUnder.lean#L19-L23)): a closed proposition `A` consistent with the theory leaves some `notHalts d ⌜d⌝` undecided, neither it nor its negation following from `A`.
 
+The Rosser machine also races any two sentences ([`race`](Incomplete/Race.lean#L106-L114)): for `P` and `Q` there are machines `a` and `b`, ignoring their inputs, with `a` halting when a proof of `P` comes before every proof of `Q` and `b` the reverse. So `a` halts only if `P` is provable and does if `P` is and `Q` is not, and when either halts the theory proves that the other never does.
+
 ### 3. Löb's theorem, derivability conditions, and Solovay completeness
 
 Because the object logic is intuitionistic, Löb's theorem, the Hilbert–Bernays–Löb conditions D1–D3 ([`prov_of_provable`](Incomplete/Obj/Loeb.lean#L325-L326), [`prov_mp_provable`](Incomplete/Obj/Derivability.lean#L140-L142), [`prov_prov_provable`](Incomplete/Obj/Derivability.lean#L153-L155)), formalized Löb, and intuitionistic **iGL** soundness require neither consistency nor `dneS`. Classical **GL** soundness adds `Provable env dneS`, and Solovay's arithmetical completeness adds `HaltsSound env` ([Obj/Loeb.lean](Incomplete/Obj/Loeb.lean), [Obj/Derivability.lean](Incomplete/Obj/Derivability.lean), [Obj/GL.lean](Incomplete/Obj/GL.lean), [Obj/Solovay.lean](Incomplete/Obj/Solovay.lean)):
@@ -305,6 +307,7 @@ open Incomplete
 #print axioms incomplete_rosser
 #print axioms rosser_of_pred
 #print axioms rosser_under
+#print axioms race
 #print axioms incomplete_rosser'
 #print axioms incomplete_of_wf
 #print axioms incomplete_of_wf'
