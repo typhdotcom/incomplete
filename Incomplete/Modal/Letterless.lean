@@ -177,15 +177,18 @@ theorem isHeight : IsHeight M.toKripke.R M.height where
     intro k hk
     rcases foldr_max_mem (fun v => if M.R w v = true then M.height v + 1 else 0)
       (List.finRange n) with h | ⟨v, -, e⟩
-    · rw [← height_eq] at h; omega
+    · rw [← height_eq] at h
+      exact False.elim (Nat.not_lt_zero k (h ▸ hk))
     · rw [← height_eq] at e
       split at e
       · rename_i hv
         if hk' : k = M.height v then exact ⟨v, hv, hk'.symm⟩
         else
-          obtain ⟨u, hu, rfl⟩ := ih v hv k (by omega)
+          have hks : k < M.height v + 1 := e ▸ hk
+          have hlt : k < M.height v := Nat.lt_of_le_of_ne (Nat.le_of_lt_succ hks) hk'
+          obtain ⟨u, hu, rfl⟩ := ih v hv k hlt
           exact ⟨u, M.trans hv hu, rfl⟩
-      · omega
+      · exact False.elim (Nat.not_lt_zero k (e ▸ hk))
 
 /-- **Height lemma** for finite models. -/
 theorem forces_iff_lvl {A : Modal} (hA : Letterless A) (w : Fin n) :
@@ -207,6 +210,40 @@ def chain (n : Nat) : FinModel n where
 theorem chain_isHeight (n : Nat) : IsHeight (chain n).toKripke.R Fin.val where
   lt _ _ h := by simpa [toKripke, chain, Fin.lt_def] using h
   surj w k hk := ⟨⟨k, by omega⟩, by simpa [toKripke, chain, Fin.lt_def] using hk, rfl⟩
+
+/-- The reversed chain `0 > 1 > … > n - 1`: world `0` sits at height `n - 1`. -/
+def revChain (n : Nat) : FinModel n where
+  R a b := decide (a < b)
+  V _ _ := false
+  trans h1 h2 := by
+    simp only [decide_eq_true_eq] at *
+    exact Nat.lt_trans h1 h2
+  irrefl a := by simp
+
+theorem revChain_isHeight (n : Nat) :
+    IsHeight (revChain n).toKripke.R (fun w => n - 1 - w.val) where
+  lt a b h := by
+    simp only [toKripke, revChain, decide_eq_true_eq, Fin.lt_def] at h
+    have hb : b.val ≤ n - 1 := Nat.le_sub_one_of_lt b.isLt
+    have ha : a.val < n - 1 := Nat.lt_of_lt_of_le h hb
+    have h1 : n - 1 - b.val + b.val = n - 1 := Nat.sub_add_cancel hb
+    have h2 : n - 1 - a.val + a.val = n - 1 := Nat.sub_add_cancel (Nat.le_of_lt ha)
+    have hlt : n - 1 - b.val + a.val < n - 1 - a.val + a.val :=
+      Nat.lt_of_lt_of_eq (Nat.add_lt_add_left h (n - 1 - b.val)) (h1.trans h2.symm)
+    exact Nat.lt_of_add_lt_add_right hlt
+  surj w k hk := by
+    have hw : w.val ≤ n - 1 := Nat.le_sub_one_of_lt w.isLt
+    have hk_le : k ≤ n - 1 := Nat.le_of_lt (Nat.lt_of_lt_of_le hk (Nat.sub_le (n - 1) w.val))
+    have hidx : n - 1 - k < n := by
+      have hpos : 0 < n := Nat.lt_of_le_of_lt (Nat.zero_le w.val) w.isLt
+      exact Nat.lt_of_le_of_lt (Nat.sub_le (n - 1) k) (Nat.sub_lt hpos Nat.zero_lt_one)
+    refine ⟨⟨n - 1 - k, hidx⟩, ?_, ?_⟩
+    · simp only [toKripke, revChain, decide_eq_true_eq, Fin.lt_def]
+      have h1 : w.val + k < w.val + (n - 1 - w.val) := Nat.add_lt_add_left hk w.val
+      rw [Nat.add_comm w.val (n - 1 - w.val), Nat.sub_add_cancel hw] at h1
+      have h2 : w.val + k < (n - 1 - k) + k := by rwa [Nat.sub_add_cancel hk_le]
+      exact Nat.lt_of_add_lt_add_right h2
+    · exact Nat.sub_sub_self hk_le
 
 end FinModel
 

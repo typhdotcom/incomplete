@@ -149,7 +149,8 @@ theorem not_mem_succL_self (a : Nat) : a ∉ K.succL a := by
   rw [mem_succL, K.irrefl]; exact Bool.false_ne_true
 
 theorem mem_worlds {a : Nat} : a ∈ K.worlds ↔ a ≤ K.N := by
-  simp only [worlds, List.mem_range]; omega
+  simp only [worlds, List.mem_range]
+  exact Nat.lt_succ_iff
 
 end SFrame
 

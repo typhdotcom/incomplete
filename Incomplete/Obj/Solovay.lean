@@ -33,9 +33,9 @@ theorem solR_zero {b : Nat} (h1 : 1 ≤ b) (h2 : b ≤ n + 1) : M.solR 0 b = tru
   simp [solR, h1, h2]
 
 theorem solR_succ (w v : Fin (n + 1)) : M.solR (w.val + 1) (v.val + 1) = M.R w v := by
-  have := v.isLt; have := w.isLt
   simp only [solR, Nat.add_sub_cancel]
-  rw [dite_eq_left (by omega), ite_eq_right (by omega), dite_eq_left (by omega)]
+  rw [dite_eq_left ⟨Nat.succ_le_succ (Nat.zero_le _), Nat.succ_le_of_lt v.isLt⟩,
+    ite_eq_right (Nat.succ_ne_zero _), dite_eq_left (Nat.succ_le_of_lt w.isLt)]
 
 theorem solR_spec {a b : Nat} (h : M.solR a b = true) :
     1 ≤ b ∧ b ≤ n + 1 ∧ a ≤ n + 1 ∧ (a ≠ 0 → ∃ (w v : Fin (n + 1)), a = w.val + 1 ∧
@@ -267,17 +267,14 @@ theorem no_refuted (hF : PR.Computes2 T F)
 termination_by a => (K.succL a).length
 decreasing_by exact succL_lt hb
 
-/-- **Arithmetical completeness of GL** for a checker `T` of `env` that computes `F` and accepts
-only theorems of `env`, in a `halts`-sound theory that proves double-negation elimination: every
-modal formula that `GL` does not prove has a realization by closed propositions, with `□` read as
-`ProvC T`, that the theory does not prove. -/
-theorem arith_complete (hT : IsChecker env T) (hF : PR.Computes2 T F)
+/-- **Solovay realization from an explicit finite countermodel**: any finite transitive irreflexive
+model refuting `A` at world `0` yields a realization of `A` that the theory does not prove. -/
+theorem arith_complete_of_model (hT : IsChecker env T) (hF : PR.Computes2 T F)
     (hsound : ∀ (P : VExpr) (k : Nat), F (encExpr P) k = 0 → Thm env [] P)
-    (hdne : Thm env [] dneS) (hS : ∀ f n, Thm env [] (halts f n) → f.Halts n) {A : Modal}
-    (h : ¬Modal.GL A) :
+    (hdne : Thm env [] dneS) (hS : ∀ f n, Thm env [] (halts f n) → f.Halts n)
+    {n : Nat} (M : Modal.FinModel (n + 1)) {A : Modal} (hM0 : ¬M.Forces 0 A) :
     ∃ σ : Nat → VExpr, (∀ n, env.HasType [] (σ n) (.sort .zero)) ∧
       ¬Thm env [] (A.realC T σ) := by
-  obtain ⟨n, M, -, -, hM0⟩ := Modal.GL_complete h
   refine ⟨solσ (hM T M.solFrame) (hM T M.solFrame).code M, fun p => solσTy p, fun hA => ?_⟩
   generalize hd : (hM T M.solFrame).code = d at hA
   have hσ : ∀ p, env.HasType [] (solσ (hM T M.solFrame) d M p) (.sort .zero) := solσTy
@@ -295,6 +292,19 @@ theorem arith_complete (hT : IsChecker env T) (hF : PR.Computes2 T F)
       (M.solR_zero (b := (0 : Fin (n + 1)).val + 1) (by simp) (by simp)) (cl_hyp (SsTy 0))
       (cl_weak (ProvTy T _) hp1))
   exact no_refuted hF hsound hS hd.symm 0 0 (hN_zero d) hn0
+
+/-- **Arithmetical completeness of GL** for a checker `T` of `env` that computes `F` and accepts
+only theorems of `env`, in a `halts`-sound theory that proves double-negation elimination: every
+modal formula that `GL` does not prove has a realization by closed propositions, with `□` read as
+`ProvC T`, that the theory does not prove. -/
+theorem arith_complete (hT : IsChecker env T) (hF : PR.Computes2 T F)
+    (hsound : ∀ (P : VExpr) (k : Nat), F (encExpr P) k = 0 → Thm env [] P)
+    (hdne : Thm env [] dneS) (hS : ∀ f n, Thm env [] (halts f n) → f.Halts n) {A : Modal}
+    (h : ¬Modal.GL A) :
+    ∃ σ : Nat → VExpr, (∀ n, env.HasType [] (σ n) (.sort .zero)) ∧
+      ¬Thm env [] (A.realC T σ) := by
+  obtain ⟨_, M, -, -, hM0⟩ := Modal.GL_complete h
+  exact arith_complete_of_model hT hF hsound hdne hS M hM0
 
 end
 

@@ -108,13 +108,26 @@ theorem bcon_iterated (σ : Nat → VExpr) (n : Nat) :
     ¬BProvable clEnv ((Modal.boxBot n).breal σ) ∧
       (Modal.imp (Modal.boxBot (n + 1)) (Modal.boxBot n)).btr ∧
       ¬BProvable clEnv ((Modal.imp (Modal.boxBot (n + 1)) (Modal.boxBot n)).breal σ) := by
-  have hl : (Modal.imp (Modal.boxBot (n + 1)) (Modal.boxBot n)).Letterless :=
-    ⟨Modal.boxBot_letterless (n + 1), Modal.boxBot_letterless n⟩
-  obtain ⟨hlim, hGL⟩ := Modal.boxBot_succ_imp n
-  refine ⟨fun h => ?_, (btr_iff_lim hl).2 hlim, fun h => hGL ?_⟩
-  · have := (bprovable_iff_lvl (Modal.boxBot_letterless n) σ).1 h n
-    rw [Modal.lvl_boxBot] at this
-    simp at this
-  · exact (Modal.GL_iff_lvl hl).2 ((bprovable_iff_lvl hl σ).1 h)
+  let M := Modal.FinModel.revChain (n + 1)
+  have hH := Modal.FinModel.revChain_isHeight (n + 1)
+  have hunprov : ∀ {A : Modal}, A.Letterless → ¬M.Forces 0 A → ¬BProvable clEnv (A.breal σ) := by
+    intro A hA hM0 hprov
+    obtain ⟨σ', -, hn'⟩ := arith_complete_of_model (env := bounded clEnv) bchk_isChecker
+      (bchkT_computes clT) bchk_sound clEnv_dne (fun _ _ h => clEnv_bhaltsSound h) M hM0
+    exact hn' (Modal.realC_letterless hA ▸ hprov)
+  have h0 : ¬M.Forces 0 (Modal.boxBot n) := by
+    intro h
+    have := (M.toKripke.forces_iff_lvl hH (Modal.boxBot_letterless n) 0).1 h
+    simp [Modal.lvl_boxBot] at this
+  have h0_imp : ¬M.Forces 0 (Modal.imp (Modal.boxBot (n + 1)) (Modal.boxBot n)) := by
+    intro h
+    have hl : (Modal.imp (Modal.boxBot (n + 1)) (Modal.boxBot n)).Letterless :=
+      ⟨Modal.boxBot_letterless (n + 1), Modal.boxBot_letterless n⟩
+    have := (M.toKripke.forces_iff_lvl hH hl 0).1 h
+    simp [Modal.lvl_imp, Modal.lvl_boxBot] at this
+  have hn : ¬BProvable clEnv ((Modal.boxBot n).breal σ) :=
+    hunprov (Modal.boxBot_letterless n) h0
+  refine ⟨hn, fun h => ?_, hunprov ⟨Modal.boxBot_letterless (n + 1), Modal.boxBot_letterless n⟩ h0_imp⟩
+  exact False.elim (hn (Modal.breal_letterless (Modal.boxBot_letterless n) ▸ h))
 
 end Incomplete
