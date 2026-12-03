@@ -37,46 +37,46 @@ own-checker containment question remains unresolved.
 Status: open
 
 Defined the classical realization and translation
-([`IModal.brealC`](Incomplete/Int/ElimDNE.lean#L643),
-[`IModal.toModal`](Incomplete/Int/ElimDNE.lean#L646)) and the three explicit modal
+([`IModal.brealC`](Incomplete/Int/ElimDNE.lean#L646),
+[`IModal.toModal`](Incomplete/Int/ElimDNE.lean#L649)) and the three explicit modal
 validity classes in [ElimDNE.lean](Incomplete/Int/ElimDNE.lean):
 
-- [`PL_nat`](Incomplete/Int/ElimDNE.lean#L656): own-checker validity in
+- [`PL_nat`](Incomplete/Int/ElimDNE.lean#L659): own-checker validity in
   `BProvable natEnv` (`bchkT natT`, closed `natEnv`-valuations).
-- [`PL_cl_natBox`](Incomplete/Int/ElimDNE.lean#L662): fixed-checker validity of
+- [`PL_cl_natBox`](Incomplete/Int/ElimDNE.lean#L665): fixed-checker validity of
   `bchkT natT` inside ambient `BProvable clEnv` (closed `natEnv`-valuations).
-- [`PL_cl`](Incomplete/Int/ElimDNE.lean#L668): own-checker validity in
+- [`PL_cl`](Incomplete/Int/ElimDNE.lean#L671): own-checker validity in
   `BProvable clEnv` (`bchkT clT`, closed `clEnv`-valuations).
 
 Proved universal containment, exact characterization, and strict separation
 theorems quantifying over arbitrary `IModal` formulas and exposing the checker
 on every side:
 
-- [`PL_cl_iff_GL`](Incomplete/Int/ElimDNE.lean#L882): `PL_cl A ↔ Modal.GL A.toModal`.
-- [`strict_fixed_checker_hierarchy`](Incomplete/Int/ElimDNE.lean#L909-L911):
+- [`PL_cl_iff_GL`](Incomplete/Int/ElimDNE.lean#L885): `PL_cl A ↔ Modal.GL A.toModal`.
+- [`strict_fixed_checker_hierarchy`](Incomplete/Int/ElimDNE.lean#L912-L914):
   `iGL ⊊ PL_nat ⊊ PL_cl_natBox` (universal inclusions
-  [`iGL_subset_PL_nat`](Incomplete/Int/ElimDNE.lean#L893) and
-  [`PL_nat_subset_PL_cl_natBox`](Incomplete/Int/ElimDNE.lean#L902), with strictness
+  [`iGL_subset_PL_nat`](Incomplete/Int/ElimDNE.lean#L896) and
+  [`PL_nat_subset_PL_cl_natBox`](Incomplete/Int/ElimDNE.lean#L905), with strictness
   witnessed by `□(¬¬□⊥) → □□⊥` and `¬¬□⊥ → □⊥`, keeping `bchkT natT` fixed).
-- [`own_checker_separation`](Incomplete/Int/ElimDNE.lean#L942-L947): combines
-  [`PL_cl_iff_GL`](Incomplete/Int/ElimDNE.lean#L882), `iGL ⊊ PL_nat`, `iGL ⊊ PL_cl`
-  ([`iGL_subset_PL_cl`](Incomplete/Int/ElimDNE.lean#L897)), `PL_cl ⊄ PL_nat`
-  ([`not_PL_cl_subset_PL_nat`](Incomplete/Int/ElimDNE.lean#L920), at `¬¬□⊥ → □⊥`
+- [`own_checker_separation`](Incomplete/Int/ElimDNE.lean#L946-L951): combines
+  [`PL_cl_iff_GL`](Incomplete/Int/ElimDNE.lean#L885), `iGL ⊊ PL_nat`, `iGL ⊊ PL_cl`
+  ([`iGL_subset_PL_cl`](Incomplete/Int/ElimDNE.lean#L900)), `PL_cl ⊄ PL_nat`
+  ([`not_PL_cl_subset_PL_nat`](Incomplete/Int/ElimDNE.lean#L923), at `¬¬□⊥ → □⊥`
   with `bchkT clT` vs `bchkT natT`), and `PL_cl ⊄ PL_cl_natBox`
-  ([`not_PL_cl_subset_PL_cl_natBox`](Incomplete/Int/ElimDNE.lean#L929), at the
+  ([`not_PL_cl_subset_PL_cl_natBox`](Incomplete/Int/ElimDNE.lean#L932), at the
   letterless formula `□(□⊥ ∨ ¬□⊥)` — proving that `natEnv ≤ clEnv` does not
   justify swapping checkers under boxes).
 - Concrete non-`PL_cl` witnesses for the open reverse own-checker comparison
   `PL_nat ⊆ PL_cl`:
-  [`not_PL_cl_leivant`](Incomplete/Int/ElimDNE.lean#L962-L963) (`¬PL_cl (□(p ∨ q) → □(□p ∨ □q))`,
+  [`not_PL_cl_leivant`](Incomplete/Int/ElimDNE.lean#L966-L967) (`¬PL_cl (□(p ∨ q) → □(□p ∨ □q))`,
   via a 4-world `FinModel`) and
-  [`not_PL_cl_lem_imp_box2Bot`](Incomplete/Int/ElimDNE.lean#L969-L970)
+  [`not_PL_cl_lem_imp_box2Bot`](Incomplete/Int/ElimDNE.lean#L973-L974)
   (`¬PL_cl (□(□⊥ ∨ ¬□⊥) → □□⊥)`). Mirroring `PL(HA) ⊄ GL`, deciding whether
   either lies in `PL_nat` remains unresolved. An internalized
   sconing/Aczel-slash certificate compiler is a proposed approach, not an
   established necessary condition for resolving the question.
 
-Preserved [`strict_modal_separation`](Incomplete/Int/ElimDNE.lean#L981-L982) with its
+Preserved [`strict_modal_separation`](Incomplete/Int/ElimDNE.lean#L1008-L1009) with its
 checked signature intact and updated its docstring, [README.md](README.md),
 and [ElimDNEPrefix.lean](Incomplete/Int/ElimDNEPrefix.lean) to match these
 exact statements without claiming `PL_nat ⊆ PL_cl`.

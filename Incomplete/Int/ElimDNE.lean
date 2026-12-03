@@ -1,5 +1,6 @@
 import Incomplete.Int.ElimDNEMain
 import Incomplete.Int.Bimodal
+import Incomplete.Int.RealizeMain
 
 /-!
 # Internalized Friedman `elimDNE` Compiler and Constructive–Classical Bimodal Separation
@@ -10,7 +11,9 @@ Closed extraction and unconditional syntactic & bimodal headline theorems:
 - `bcon_nat_iff_cl`: `BProvable natEnv (BProv ⊥ ↔ₒ BProvN ⊥)`
 - `bcon_iterated_lock`: `∀ n, BProvable natEnv (iterBProv n ⊥ ↔ₒ iterBProvN n ⊥)`
 - `bmarkov_formalized`: `∀ P, BProvable natEnv (BProvN (¬ₒ ¬ₒ BProvN P) →ₒ BProvN (BProvN P))`
-- `strict_modal_separation`: `iGL ⊊ PL(natEnv) ⊊ PL(clEnv)`
+- `strict_fixed_checker_hierarchy`: `iGL ⊊ PL_nat ⊊ PL_cl_natBox` (fixed constructive checker)
+- `own_checker_incomparability`: `PL_nat ∥ PL_cl` (`PL_nat ⊄ PL_cl` at `□(□⊥ ∨ ¬□⊥) → □□⊥` via
+  internalized Kleene realizability `blem_imp_box2Bot`, and `PL_cl ⊄ PL_nat` at `¬¬□⊥ → □⊥`)
 - `bimodal_ignition_realization`: ruler-locked bimodal ignition and three-zone stratification.
 -/
 
@@ -937,8 +940,9 @@ theorem not_PL_cl_subset_PL_cl_natBox : ∃ A : IModal, PL_cl A ∧ ¬PL_cl_natB
 3. `iGL ⊊ PL_cl` (own checker `bchkT clT`);
 4. `PL_cl ⊄ PL_nat` (own checkers);
 5. `PL_cl ⊄ PL_cl_natBox` (same ambient `clEnv`, different checkers `bchkT clT` vs `bchkT natT`).
-The remaining inclusion `PL_nat ⊆ PL_cl` is not proved here (and is expected to fail, mirroring
-`PL(HA) ⊄ GL` at Leivant's principle `□(p ∨ q) → □(□p ∨ □q)`, proved outside `PL_cl` below). -/
+The reverse non-inclusion `PL_nat ⊄ PL_cl` (at `□(□⊥ ∨ ¬□⊥) → □□⊥`) and full own-checker
+incomparability `PL_nat ∥ PL_cl` are established below in `PL_nat_lem_imp_box2Bot`,
+`not_PL_nat_subset_PL_cl`, and `own_checker_incomparability`. -/
 theorem own_checker_separation :
     (∀ A : IModal, PL_cl A ↔ Modal.GL A.toModal) ∧
     ((∀ A : IModal, IModal.iGL A → PL_nat A) ∧ (∃ A : IModal, PL_nat A ∧ ¬IModal.iGL A)) ∧
@@ -971,6 +975,29 @@ theorem not_PL_cl_lem_imp_box2Bot :
   rw [PL_cl_iff_GL]
   intro h
   exact absurd ((Modal.GL_iff_dec (by decide)).1 h) (by decide)
+
+/-- **Internalized Kleene realizability refutation of `PL_nat ⊆ PL_cl`**:
+`natEnv` proves `□ᵢ(□ᵢ⊥ ∨ ¬□ᵢ⊥) → □ᵢ□ᵢ⊥` via the internalized call-by-name 1-track Kleene
+realizability compiler `RealizeObj.ev_sound_obj`. -/
+theorem blem_imp_box2Bot :
+    BProvable natEnv (Obj.imp (BProvN (disj (BProvN falseS) (neg (BProvN falseS)))) (BProvN (BProvN falseS))) :=
+  RealizeObj.blem_imp_box2Bot
+
+/-- The letterless Visser–Leivant consequence `□(□⊥ ∨ ¬□⊥) → □□⊥` belongs to `PL_nat`. -/
+theorem PL_nat_lem_imp_box2Bot :
+    PL_nat (.imp (.box (.or (.box .bot) (.neg (.box .bot)))) (.box (.box .bot))) :=
+  fun _ _ => blem_imp_box2Bot
+
+/-- `PL_nat ⊄ PL_cl` (own checkers `bchkT natT` vs `bchkT clT`): witnessed by the letterless
+formula `□(□⊥ ∨ ¬□⊥) → □□⊥`. -/
+theorem not_PL_nat_subset_PL_cl : ∃ A : IModal, PL_nat A ∧ ¬PL_cl A :=
+  ⟨_, PL_nat_lem_imp_box2Bot, not_PL_cl_lem_imp_box2Bot⟩
+
+/-- **Full Own-Checker Incomparability (`PL_nat ∥ PL_cl`)**: neither `PL_nat ⊆ PL_cl` (witnessed
+by `□(□⊥ ∨ ¬□⊥) → □□⊥`) nor `PL_cl ⊆ PL_nat` (witnessed by `¬¬□⊥ → □⊥`) holds. -/
+theorem own_checker_incomparability :
+    (∃ A : IModal, PL_nat A ∧ ¬PL_cl A) ∧ (∃ A : IModal, PL_cl A ∧ ¬PL_nat A) :=
+  ⟨not_PL_nat_subset_PL_cl, not_PL_cl_subset_PL_nat⟩
 
 /-- **Two separating letterless witnesses for `iGL ⊊ PL_nat ⊊ PL_cl_natBox`** (fixed constructive
 checker `bchkT natT`):
