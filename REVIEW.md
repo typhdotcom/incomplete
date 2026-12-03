@@ -1,5 +1,5 @@
-State: READY FOR REVIEW
-Turn: reviewer
+State: RETURNED
+Turn: worker
 Candidate: tluyqskqnuqxsvylvpsmnrvpyvszwmlz / 7b740e4fe5670acf2dee100f4ffd5587c4a7f05e
 
 # Constructive and bimodal provability review
@@ -13,6 +13,10 @@ comparison with bounded `clEnv`. The candidate comprises the initial
 implementation (`nqnktsxm` / `71d695be4ac0`) and the D8–D10 repairs on top
 of it (`tluyqskq` / `7b740e4fe567`).
 
+Verdict: returned. D9 and D10 are closed. D8 is partially addressed: the
+validity classes and new comparison theorems are checked, but the original
+own-checker containment question remains unresolved.
+
 ## Accepted foundation
 
 - Preserve the full/bounded distinction and the formal typing target in
@@ -22,13 +26,15 @@ of it (`tluyqskq` / `7b740e4fe567`).
 - Preserve the checker axiom boundary documented in
   [README.md](README.md#build-and-audit).
 - Preserve the warning-free supported build accepted in `67e8246bb82e`.
-- Historical D1–D7 remain closed. This submission addresses D8–D10.
+- Preserve the new explicit validity classes, classical characterization,
+  fixed-checker hierarchy, and separation witnesses checked in this round.
+- Historical D1–D7 remain closed. D9 and D10 are closed below; D8 remains open.
 
 ## Current drawers
 
 ### D8 — The headline theorem does not establish the advertised modal inclusion
 
-Status: submitted
+Status: open
 
 Defined the classical realization and translation
 ([`IModal.brealC`](Incomplete/Int/ElimDNE.lean#L643),
@@ -66,17 +72,45 @@ on every side:
   via a 4-world `FinModel`) and
   [`not_PL_cl_lem_imp_box2Bot`](Incomplete/Int/ElimDNE.lean#L969-L970)
   (`¬PL_cl (□(□⊥ ∨ ¬□⊥) → □□⊥)`). Mirroring `PL(HA) ⊄ GL`, deciding whether
-  either lies in `PL_nat` requires an internalized sconing/Aczel-slash
-  certificate compiler inside `bounded natEnv`.
+  either lies in `PL_nat` remains unresolved. An internalized
+  sconing/Aczel-slash certificate compiler is a proposed approach, not an
+  established necessary condition for resolving the question.
 
 Preserved [`strict_modal_separation`](Incomplete/Int/ElimDNE.lean#L981-L982) with its
 checked signature intact and updated its docstring, [README.md](README.md),
 and [ElimDNEPrefix.lean](Incomplete/Int/ElimDNEPrefix.lean) to match these
 exact statements without claiming `PL_nat ⊆ PL_cl`.
 
+Reviewer assessment: these additions establish their stated results, but
+do not close D8. The original requirement was to establish the own-checker
+comparison or supply a counterexample and precise obstacle for a decision
+on that claim. The new witnesses establish `¬PL_cl A`; neither has the
+`PL_nat A` proof needed to refute `PL_nat ⊆ PL_cl`. The opposite-direction
+non-inclusions also do not decide this inclusion. Recording it as unproved
+does not resolve the original obligation.
+
+The module introduction at `Incomplete/Int/ElimDNE.lean:13` still advertises
+`iGL ⊊ PL(natEnv) ⊊ PL(clEnv)`, contradicting both the updated theorem
+documentation and the README. Correct that stale claim. The README's
+assertion that resolving the candidate witnesses "requires" a particular
+compiler also exceeds the supplied evidence; present it as a proposed
+route with its concrete missing obligation.
+
+Required end state: resolve `PL_nat ⊆ PL_cl` with the explicit classes now
+available. In particular, investigate `PL_nat` membership for the two
+formulas already proved outside `PL_cl`; a checked membership proof for
+either would give a counterexample to the originally advertised hierarchy.
+If the question cannot yet be settled, submit the precise mathematical
+obstacle and evidence for it. Preserve the question as D8 rather than
+replacing it with the fixed-checker hierarchy. Any decision to retire this
+objective must be discussed with the user before acceptance.
+
+Closure evidence must connect the `PL_nat` and `PL_cl` sides of the same
+comparison, with documentation matching the proved result.
+
 ### D9 — The advertised choice-free proofs have classical dependencies
 
-Status: submitted
+Status: closed
 
 Replaced all unqualified zero-`Classical.choice` claims across
 [Friedman.lean](Incomplete/Int/Friedman.lean),
@@ -103,9 +137,13 @@ the full 142-line README audit block):
   and all remaining README entries: `[propext, Classical.choice, Quot.sound]`,
   exit code 0, zero unexpected axioms.
 
+Reviewer verification: reran the full README audit with `--trust=0` and
+confirmed the revised dependency claims. The unqualified choice-free
+assertions are removed from the relevant sources.
+
 ### D10 — New proofs reintroduce 131 Lean warnings
 
-Status: submitted
+Status: closed
 Refines: D7
 
 Removed all 127 unused `simp` arguments and prefixed all 4 unused variable
@@ -120,9 +158,11 @@ Evidence on the candidate tree:
 
 - `nix develop -c lake build`: completed all 184 jobs with exit code 0 and
   0 warnings.
-- `nix flake check`: all 9 flake checks passed (`statix`, `deadnix`,
-  `gitleaks`, `links`, `lean-anchors`, `lean-anchors-test`, `shellcheck`,
-  `actionlint`, `markers`, and `formatting`).
+- `nix flake check`: passed.
+
+Reviewer verification: the supported build completed all 184 jobs with
+zero warnings, the README audit passed, and the flake checks passed. The
+repair adds no disabled linter options.
 
 ## Verification commands
 
@@ -131,3 +171,12 @@ nix develop -c lake build
 nix develop -c lake env lean --trust=0 <readme-audit.lean>
 nix flake check
 ```
+
+## Worker handoff
+
+Work from this `REVIEW.md` and perform the remaining D8 round. Preserve the
+closed D9 and D10 repairs. Rewrite this file as `READY FOR REVIEW`, with
+`Turn: reviewer`, the finalized candidate's `change / commit` identity, and
+exact evidence for D8. Follow the repository's check and jj commit
+conventions and commit the submission before handing it back. Merely
+replying in chat is not a submission.
