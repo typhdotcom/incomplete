@@ -8,7 +8,8 @@ Formalizes **Theorem B (`friedman_main_obj`)** inside any `ObjEnv env` (in parti
 `bounded natEnv`), lifting every bounded `clT`-derivation into a constructive `natT`-proof of
 its Friedman $A$-translation `El A (er A [] T)`.
 
-Purely syntactic headline theorems (zero `ZFSet`, zero `Classical.choice`, zero `sorry`):
+Purely syntactic headline theorems (`ZFSet`-free, constructive object-level output; ambient Lean
+proofs inherit `Classical.choice` only transitively through core `String`/`Char`/encoding lemmas):
 - `bprov_cl_imp_nat_false`: `BProvable natEnv (BProv ⊥ →ₒ BProvN ⊥)`
 - `bprov_cl_imp_nat_provC`: `BProvable natEnv (BProv (ProvC T P) →ₒ BProvN (ProvC T P))`
 - `bcon_nat_iff_cl`: `BProvable natEnv (BProv ⊥ ↔ₒ BProvN ⊥)`
@@ -16,8 +17,9 @@ Purely syntactic headline theorems (zero `ZFSet`, zero `Classical.choice`, zero 
 - `bmarkov_formalized`: `∀ P, BProvable natEnv (BProvN (¬ₒ ¬ₒ BProvN P) →ₒ BProvN (BProvN P))`
 
 Combined with the Artin gluing model (`Gluing.lean`) and finite Heyting modal countermodels
-(`Modal/Int.lean`), establishes:
-- **Strict double separation `iGL ⊊ PL(natEnv) ⊊ PL(clEnv)`** (`strict_modal_separation`)
+(`Modal/Int.lean`), `ElimDNE.lean` establishes:
+- **Fixed-checker hierarchy `iGL ⊊ PL_nat ⊊ PL_cl_natBox`** (`strict_fixed_checker_hierarchy`)
+- **Own-checker comparison `PL_nat` vs `PL_cl = GL`** (`PL_cl_iff_GL`, `own_checker_separation`)
 - **Arithmetical realization of ruler-locked bimodal ignition and three-zone stratification**
   inside `(natEnv, clEnv)` (`bimodal_ignition_realization`).
 -/

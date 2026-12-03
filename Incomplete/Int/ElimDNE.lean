@@ -393,7 +393,7 @@ theorem er_ex_eqN_imp {a b : VExpr}
   exact Friedman.El_elim_A hA h2
 
 set_option maxHeartbeats 400000 in
-/-- **Master Internalized Conservativity Theorem (zero `ZFSet`, zero `Classical.choice`)**:
+/-- **Master Internalized Conservativity Theorem** (purely syntactic, `ZFSet`-free):
 for any closed `natEnv`-proposition `A` with `Friedman.flevel [] A = 1` and a closed `natEnv`
 extractor `El A (er A [] A) → A`, `natEnv` proves `BProv A → BProvN A`! -/
 theorem bprov_cl_imp_nat_of_extractor {A : VExpr}
@@ -490,14 +490,14 @@ end Incomplete.ElimDNE
 namespace Incomplete
 open Lean4Lean Obj PR ElimDNE
 
-/-- **Internalized equiconsistency (forward direction, zero `ZFSet`, zero `Classical.choice`)**:
+/-- **Internalized equiconsistency (forward direction, purely syntactic, `ZFSet`-free)**:
 `BProvable natEnv (BProv ⊥ →ₒ BProvN ⊥)`. -/
 theorem bprov_cl_imp_nat_false : BProvable natEnv (imp (BProv falseS) (BProvN falseS)) :=
   bprov_cl_imp_nat_of_extractor (falseTy (env := bounded natEnv))
     (by simp [falseS, Friedman.flevel, VLevel.eval]) er_falseS_imp
 
 /-- **Internalized $\Sigma_1$-conservativity for any checker `ProvC T P`**
-(zero `ZFSet`, zero `Classical.choice`):
+(purely syntactic, `ZFSet`-free):
 `BProvable natEnv (BProv (ProvC T P) →ₒ BProvN (ProvC T P))`. -/
 theorem bprov_cl_imp_nat_provC (T : PR) (P : VExpr) :
     BProvable natEnv (imp (BProv (ProvC T P)) (BProvN (ProvC T P))) := by
@@ -521,18 +521,18 @@ theorem bprov_cl_imp_nat_provC (T : PR) (P : VExpr) :
   exact bprov_cl_imp_nat_of_extractor hA hflA
     (er_ex_eqN_imp ha hb hev.1 hev.2 (by simp [zero, Friedman.flevel]) (by simp [zero, Friedman.er, Friedman.flevel]))
 
-/-- **Internalized $\Sigma_1$-conservativity for `BProvN P`** (zero `ZFSet`, zero `Classical.choice`). -/
+/-- **Internalized $\Sigma_1$-conservativity for `BProvN P`** (purely syntactic, `ZFSet`-free). -/
 theorem bprov_cl_imp_nat_bprovN (P : VExpr) :
     BProvable natEnv (imp (BProv (BProvN P)) (BProvN (BProvN P))) :=
   bprov_cl_imp_nat_provC (bchkT natT) P
 
-/-- **Internalized $\Sigma_1$-conservativity for `BProv P`** (zero `ZFSet`, zero `Classical.choice`). -/
+/-- **Internalized $\Sigma_1$-conservativity for `BProv P`** (purely syntactic, `ZFSet`-free). -/
 theorem bprov_cl_imp_nat_bprov (P : VExpr) :
     BProvable natEnv (imp (BProv (BProv P)) (BProvN (BProv P))) :=
   bprov_cl_imp_nat_provC (bchkT clT) P
 
 /-- **Internalized Equiconsistency (`□_c ⊥ ↔ □ᵢ ⊥`)** inside `BProvable natEnv`
-(zero `ZFSet`, zero `Classical.choice`). -/
+(purely syntactic, `ZFSet`-free). -/
 theorem bcon_nat_iff_cl : BProvable natEnv (iff (BProv falseS) (BProvN falseS)) :=
   Thm.iffI (env := bounded natEnv) (ProvTy (env := bounded natEnv) (bchkT clT) falseS)
     (ProvTy (env := bounded natEnv) (bchkT natT) falseS)
@@ -581,7 +581,7 @@ private theorem bprov_imp_of_nat {A B : VExpr}
   exact hmp.mp hbox
 
 /-- **Iterated Consistency Ruler Lock (`∀ n, natEnv ⊢ □_c^n ⊥ ↔ □ᵢ^n ⊥`)**
-(zero `ZFSet`, zero `Classical.choice`). -/
+(purely syntactic, `ZFSet`-free). -/
 theorem bcon_iterated_lock : ∀ n : Nat, BProvable natEnv (iff (iterBProv n falseS) (iterBProvN n falseS))
   | 0 =>
     have hf : (bounded natEnv).HasType [] falseS (.sort .zero) := falseTy (env := bounded natEnv)
@@ -615,7 +615,7 @@ theorem bcon_iterated_lock : ∀ n : Nat, BProvable natEnv (iff (iterBProv n fal
     exact Thm.iffI (env := bounded natEnv) hC1 hN1 hfwd hbwd
 
 /-- **Formalized Boxed Markov's Principle inside `BProvable natEnv`**
-(zero `ZFSet`, zero `Classical.choice`):
+(purely syntactic, `ZFSet`-free):
 `BProvable natEnv (BProvN (¬ₒ ¬ₒ BProvN P) →ₒ BProvN (BProvN P))`. -/
 theorem bmarkov_formalized (P : VExpr) :
     BProvable natEnv (imp (BProvN (neg (neg (BProvN P)))) (BProvN (BProvN P))) := by
@@ -637,13 +637,347 @@ theorem bmarkov_formalized (P : VExpr) :
     (imp_trans (env := bounded natEnv) (ProvTy (env := bounded natEnv) (bchkT natT) _)
       (ProvTy (env := bounded natEnv) (bchkT clT) _) h1 h2) h3
 
-/-! ### Section 5: Strict Modal Separation & Arithmetical Realization of Bimodal Ignition -/
+/-! ### Section 5: Modal Validity Classes, Fixed-Checker & Own-Checker Separation, and Bimodal Ignition -/
 
-/-- **Strict Double Separation `iGL ⊊ PL(natEnv) ⊊ PL(clEnv)`**:
-1. The letterless boxed Markov formula `M_boxed := □(¬¬□⊥) → □□⊥` is unprovable in `iGL`,
-   yet its arithmetical realization is provable in `BProvable natEnv` (for every valuation `σ`).
-2. The letterless unboxed Markov formula `M_unboxed := ¬¬□⊥ → □⊥` is unprovable in `BProvable natEnv`,
-   yet provable in `BProvable clEnv` (for every valuation `σ`). -/
+/-- Classical realization of `IModal` in `BProvable clEnv`, reading `□` as `BProv := ProvC (bchkT clT)`. -/
+noncomputable def IModal.brealC (σ : Nat → VExpr) (A : IModal) : VExpr := A.realC (bchkT clT) σ
+
+/-- Classical translation of `IModal` into `Modal`, encoding `∧` and `∨` via `→` and `⊥`. -/
+def IModal.toModal : IModal → Modal
+  | .var n => .var n
+  | .bot => .bot
+  | .and A B => Modal.and A.toModal B.toModal
+  | .or A B => Modal.or A.toModal B.toModal
+  | .imp A B => .imp A.toModal B.toModal
+  | .box A => .box A.toModal
+
+/-- **Own-checker provability logic of `BProvable natEnv`**: `□` realized by `natEnv`'s own
+bounded checker `bchkT natT` (`BProvN`), over closed `natEnv`-propositions. -/
+def PL_nat (A : IModal) : Prop :=
+  ∀ σ : Nat → VExpr, (∀ n, BDefEq natEnv [] (σ n) (σ n) (.sort .zero)) →
+    BProvable natEnv (A.brealN σ)
+
+/-- **Fixed-checker validity of `BProvN` in ambient `clEnv`**: `□` still realized by `bchkT natT`
+(`BProvN`), evaluated in `BProvable clEnv` over closed `natEnv`-propositions. -/
+def PL_cl_natBox (A : IModal) : Prop :=
+  ∀ σ : Nat → VExpr, (∀ n, BDefEq natEnv [] (σ n) (σ n) (.sort .zero)) →
+    BProvable clEnv (A.brealN σ)
+
+/-- **Own-checker provability logic of `BProvable clEnv`**: `□` realized by `clEnv`'s own
+bounded checker `bchkT clT` (`BProv`), over closed `clEnv`-propositions. -/
+def PL_cl (A : IModal) : Prop :=
+  ∀ σ : Nat → VExpr, (∀ n, BDefEq clEnv [] (σ n) (σ n) (.sort .zero)) →
+    BProvable clEnv (A.brealC σ)
+
+private theorem cl_iff_refl {X : VExpr} (hX : (bounded clEnv).HasType [] X (.sort .zero)) :
+    Thm (bounded clEnv) [] (iff X X) :=
+  Thm.iffI hX hX (Thm.introH hX fun h => h) (Thm.introH hX fun h => h)
+
+private theorem cl_imp_congr {X₁ X₂ Y₁ Y₂ : VExpr}
+    (hX₁ : (bounded clEnv).HasType [] X₁ (.sort .zero))
+    (hX₂ : (bounded clEnv).HasType [] X₂ (.sort .zero))
+    (hY₁ : (bounded clEnv).HasType [] Y₁ (.sort .zero))
+    (hY₂ : (bounded clEnv).HasType [] Y₂ (.sort .zero))
+    (hX : Thm (bounded clEnv) [] (iff X₁ X₂))
+    (hY : Thm (bounded clEnv) [] (iff Y₁ Y₂)) :
+    Thm (bounded clEnv) [] (iff (imp X₁ Y₁) (imp X₂ Y₂)) := by
+  have h12 : Thm (bounded clEnv) [] (imp X₁ X₂) := Thm.iffE1 hX₁ hX₂ hX
+  have h21 : Thm (bounded clEnv) [] (imp X₂ X₁) := Thm.iffE2 hX₁ hX₂ hX
+  have k12 : Thm (bounded clEnv) [] (imp Y₁ Y₂) := Thm.iffE1 hY₁ hY₂ hY
+  have k21 : Thm (bounded clEnv) [] (imp Y₂ Y₁) := Thm.iffE2 hY₁ hY₂ hY
+  have hX₁c := closedN_of_ty hX₁; have hX₂c := closedN_of_ty hX₂
+  have hY₁c := closedN_of_ty hY₁; have hY₂c := closedN_of_ty hY₂
+  have fwd : Thm (bounded clEnv) [] (imp (imp X₁ Y₁) (imp X₂ Y₂)) := by
+    refine Thm.intro (impTy hX₁ hY₁) ?_
+    rw [(closedN_of_ty (impTy hX₂ hY₂)).lift_eq]
+    refine Thm.intro (closedTy hX₂) ?_
+    rw [hY₂c.lift_eq]
+    have hf : Thm (bounded clEnv) [X₂, imp X₁ Y₁] (imp X₁ Y₁) :=
+      Thm.hyp (lookup_closed (closedN_of_ty (impTy hX₁ hY₁)) (i := 1) rfl)
+    have hx₂ : Thm (bounded clEnv) [X₂, imp X₁ Y₁] X₂ :=
+      Thm.hyp (lookup_closed hX₂c (i := 0) rfl)
+    exact (k12.weak0.weak0).mp (hf.mp ((h21.weak0.weak0).mp hx₂))
+  have bwd : Thm (bounded clEnv) [] (imp (imp X₂ Y₂) (imp X₁ Y₁)) := by
+    refine Thm.intro (impTy hX₂ hY₂) ?_
+    rw [(closedN_of_ty (impTy hX₁ hY₁)).lift_eq]
+    refine Thm.intro (closedTy hX₁) ?_
+    rw [hY₁c.lift_eq]
+    have hf : Thm (bounded clEnv) [X₁, imp X₂ Y₂] (imp X₂ Y₂) :=
+      Thm.hyp (lookup_closed (closedN_of_ty (impTy hX₂ hY₂)) (i := 1) rfl)
+    have hx₁ : Thm (bounded clEnv) [X₁, imp X₂ Y₂] X₁ :=
+      Thm.hyp (lookup_closed hX₁c (i := 0) rfl)
+    exact (k21.weak0.weak0).mp (hf.mp ((h12.weak0.weak0).mp hx₁))
+  exact Thm.iffI (impTy hX₁ hY₁) (impTy hX₂ hY₂) fwd bwd
+
+private theorem cl_conj_iff_cl_and {X Y : VExpr}
+    (hX : (bounded clEnv).HasType [] X (.sort .zero))
+    (hY : (bounded clEnv).HasType [] Y (.sort .zero)) :
+    Thm (bounded clEnv) [] (iff (conj X Y) (neg (imp X (neg Y)))) := by
+  have hXc := closedN_of_ty hX; have hYc := closedN_of_ty hY
+  have hNY := negTy hY; have hXNY := impTy hX hNY
+  have hC := conjTy hX hY; have hA := negTy hXNY
+  have fwd : Thm (bounded clEnv) [] (imp (conj X Y) (neg (imp X (neg Y)))) := by
+    refine Thm.intro hC ?_
+    rw [(closedN_of_ty hA).lift_eq]
+    refine Thm.intro (closedTy hXNY) ?_
+    have hc : Thm (bounded clEnv) [imp X (neg Y), conj X Y] (conj X Y) :=
+      Thm.hyp (lookup_closed (closedN_of_ty hC) (i := 1) rfl)
+    have hf : Thm (bounded clEnv) [imp X (neg Y), conj X Y] (imp X (neg Y)) :=
+      Thm.hyp (lookup_closed (closedN_of_ty hXNY) (i := 0) rfl)
+    have hx : Thm (bounded clEnv) [imp X (neg Y), conj X Y] X :=
+      Thm.conjE1 (closedTy hX) (closedTy hY) hc
+    have hy : Thm (bounded clEnv) [imp X (neg Y), conj X Y] Y :=
+      Thm.conjE2 (closedTy hX) (closedTy hY) hc
+    exact (hf.mp hx).mp hy
+  have bwd : Thm (bounded clEnv) [] (imp (neg (imp X (neg Y))) (conj X Y)) := by
+    refine Thm.intro hA ?_
+    rw [(closedN_of_ty hC).lift_eq]
+    have ha : Thm (bounded clEnv) [neg (imp X (neg Y))] (neg (imp X (neg Y))) :=
+      Thm.hyp (lookup_closed (closedN_of_ty hA) (i := 0) rfl)
+    have hnnX : Thm (bounded clEnv) [neg (imp X (neg Y))] (neg (neg X)) := by
+      refine Thm.intro (closedTy (negTy hX)) ?_
+      have hnx : Thm (bounded clEnv) [neg X, neg (imp X (neg Y))] (neg X) :=
+        Thm.hyp (lookup_closed (closedN_of_ty (negTy hX)) (i := 0) rfl)
+      have ha' : Thm (bounded clEnv) [neg X, neg (imp X (neg Y))] (neg (imp X (neg Y))) :=
+        Thm.hyp (lookup_closed (closedN_of_ty hA) (i := 1) rfl)
+      have hfn : Thm (bounded clEnv) [neg X, neg (imp X (neg Y))] (imp X (neg Y)) := by
+        refine Thm.intro (closedTy hX) ?_
+        rw [(closedN_of_ty hNY).lift_eq]
+        refine Thm.intro (closedTy hY) ?_
+        have hx : Thm (bounded clEnv) [Y, X, neg X, neg (imp X (neg Y))] X :=
+          Thm.hyp (lookup_closed hXc (i := 1) rfl)
+        have hnx' : Thm (bounded clEnv) [Y, X, neg X, neg (imp X (neg Y))] (neg X) :=
+          Thm.hyp (lookup_closed (closedN_of_ty (negTy hX)) (i := 2) rfl)
+        exact hnx'.mp hx
+      exact ha'.mp hfn
+    have hnnY : Thm (bounded clEnv) [neg (imp X (neg Y))] (neg (neg Y)) := by
+      refine Thm.intro (closedTy hNY) ?_
+      have hny : Thm (bounded clEnv) [neg Y, neg (imp X (neg Y))] (neg Y) :=
+        Thm.hyp (lookup_closed (closedN_of_ty hNY) (i := 0) rfl)
+      have ha' : Thm (bounded clEnv) [neg Y, neg (imp X (neg Y))] (neg (imp X (neg Y))) :=
+        Thm.hyp (lookup_closed (closedN_of_ty hA) (i := 1) rfl)
+      have hfn : Thm (bounded clEnv) [neg Y, neg (imp X (neg Y))] (imp X (neg Y)) := by
+        refine Thm.intro (closedTy hX) ?_
+        rw [(closedN_of_ty hNY).lift_eq]
+        exact Thm.hyp (lookup_closed (closedN_of_ty hNY) (i := 1) rfl)
+      exact ha'.mp hfn
+    have hx : Thm (bounded clEnv) [neg (imp X (neg Y))] X :=
+      (imp_dne (env := bounded clEnv) hX clEnv_dne).weak0.mp hnnX
+    have hy : Thm (bounded clEnv) [neg (imp X (neg Y))] Y :=
+      (imp_dne (env := bounded clEnv) hY clEnv_dne).weak0.mp hnnY
+    exact Thm.conjI (closedTy hX) (closedTy hY) hx hy
+  exact Thm.iffI hC hA fwd bwd
+
+private theorem cl_disj_iff_cl_or {X Y : VExpr}
+    (hX : (bounded clEnv).HasType [] X (.sort .zero))
+    (hY : (bounded clEnv).HasType [] Y (.sort .zero)) :
+    Thm (bounded clEnv) [] (iff (disj X Y) (imp (neg X) Y)) := by
+  have hXc := closedN_of_ty hX; have hYc := closedN_of_ty hY
+  have hNX := negTy hX; have hD := disjTy hX hY; have hO := impTy hNX hY
+  have fwd : Thm (bounded clEnv) [] (imp (disj X Y) (imp (neg X) Y)) := by
+    refine Thm.intro hD ?_
+    rw [(closedN_of_ty hO).lift_eq]
+    refine Thm.intro (closedTy hNX) ?_
+    rw [hYc.lift_eq]
+    have hd : Thm (bounded clEnv) [neg X, disj X Y] (disj X Y) :=
+      Thm.hyp (lookup_closed (closedN_of_ty hD) (i := 1) rfl)
+    refine Thm.disjE (closedTy hX) (closedTy hY) (closedTy hY) hd ?_ ?_
+    · rw [hYc.lift_eq]
+      have hx : Thm (bounded clEnv) [X, neg X, disj X Y] X :=
+        Thm.hyp (lookup_closed hXc (i := 0) rfl)
+      have hnx : Thm (bounded clEnv) [X, neg X, disj X Y] (neg X) :=
+        Thm.hyp (lookup_closed (closedN_of_ty hNX) (i := 1) rfl)
+      exact Thm.exfalso (hnx.mp hx) (closedTy hY)
+    · rw [hYc.lift_eq]
+      exact Thm.hyp (lookup_closed hYc (i := 0) rfl)
+  have bwd : Thm (bounded clEnv) [] (imp (imp (neg X) Y) (disj X Y)) := by
+    refine Thm.intro hO ?_
+    rw [(closedN_of_ty hD).lift_eq]
+    have hnnD : Thm (bounded clEnv) [imp (neg X) Y] (neg (neg (disj X Y))) := by
+      refine Thm.intro (closedTy (negTy hD)) ?_
+      have hnd : Thm (bounded clEnv) [neg (disj X Y), imp (neg X) Y] (neg (disj X Y)) :=
+        Thm.hyp (lookup_closed (closedN_of_ty (negTy hD)) (i := 0) rfl)
+      have hf : Thm (bounded clEnv) [neg (disj X Y), imp (neg X) Y] (imp (neg X) Y) :=
+        Thm.hyp (lookup_closed (closedN_of_ty hO) (i := 1) rfl)
+      have hnx : Thm (bounded clEnv) [neg (disj X Y), imp (neg X) Y] (neg X) := by
+        refine Thm.intro (closedTy hX) ?_
+        have hx : Thm (bounded clEnv) [X, neg (disj X Y), imp (neg X) Y] X :=
+          Thm.hyp (lookup_closed hXc (i := 0) rfl)
+        have hnd' : Thm (bounded clEnv) [X, neg (disj X Y), imp (neg X) Y] (neg (disj X Y)) :=
+          Thm.hyp (lookup_closed (closedN_of_ty (negTy hD)) (i := 1) rfl)
+        exact hnd'.mp (Thm.disjI1 (closedTy hX) (closedTy hY) hx)
+      exact hnd.mp (Thm.disjI2 (closedTy hX) (closedTy hY) (hf.mp hnx))
+    exact (imp_dne (env := bounded clEnv) hD clEnv_dne).weak0.mp hnnD
+  exact Thm.iffI hD hO fwd bwd
+
+private theorem cl_iff_trans {X Y Z : VExpr}
+    (hX : (bounded clEnv).HasType [] X (.sort .zero))
+    (hY : (bounded clEnv).HasType [] Y (.sort .zero))
+    (hZ : (bounded clEnv).HasType [] Z (.sort .zero))
+    (h1 : Thm (bounded clEnv) [] (iff X Y)) (h2 : Thm (bounded clEnv) [] (iff Y Z)) :
+    Thm (bounded clEnv) [] (iff X Z) :=
+  Thm.iffI hX hZ
+    (imp_trans hX hZ (Thm.iffE1 hX hY h1) (Thm.iffE1 hY hZ h2))
+    (imp_trans hZ hX (Thm.iffE2 hY hZ h2) (Thm.iffE2 hX hY h1))
+
+private theorem brealC_iff_toModal_breal {σ : Nat → VExpr}
+    (hσ : ∀ n, BDefEq clEnv [] (σ n) (σ n) (.sort .zero)) :
+    ∀ A : IModal, Thm (bounded clEnv) [] (iff (A.brealC σ) (A.toModal.breal σ))
+  | .var n => cl_iff_refl (hσ n)
+  | .bot => cl_iff_refl (falseTy (env := bounded clEnv))
+  | .imp A B => by
+    have hA₁ := IModal.realTy (env := bounded clEnv) (T := bchkT clT) hσ A
+    have hB₁ := IModal.realTy (env := bounded clEnv) (T := bchkT clT) hσ B
+    have hA₂ := Modal.realTy (env := bounded clEnv) (T := bchkT clT) hσ A.toModal
+    have hB₂ := Modal.realTy (env := bounded clEnv) (T := bchkT clT) hσ B.toModal
+    have h := cl_imp_congr hA₁ hA₂ hB₁ hB₂
+      (brealC_iff_toModal_breal hσ A) (brealC_iff_toModal_breal hσ B)
+    show Thm (bounded clEnv) [] (iff (imp (A.brealC σ) (B.brealC σ))
+      (.forallE (Modal.realC (bchkT clT) σ A.toModal) (Modal.realC (bchkT clT) σ B.toModal)))
+    rwa [← imp_eq_forallE (closedN_of_ty hB₂)]
+  | .and A B => by
+    have hA₁ := IModal.realTy (env := bounded clEnv) (T := bchkT clT) hσ A
+    have hB₁ := IModal.realTy (env := bounded clEnv) (T := bchkT clT) hσ B
+    have hA₂ := Modal.realTy (env := bounded clEnv) (T := bchkT clT) hσ A.toModal
+    have hB₂ := Modal.realTy (env := bounded clEnv) (T := bchkT clT) hσ B.toModal
+    have h1 := cl_conj_iff_cl_and hA₁ hB₁
+    have hNegB := cl_imp_congr hB₁ hB₂ (falseTy (env := bounded clEnv)) (falseTy (env := bounded clEnv))
+      (brealC_iff_toModal_breal hσ B) (cl_iff_refl (falseTy (env := bounded clEnv)))
+    have hImp := cl_imp_congr hA₁ hA₂ (negTy hB₁) (negTy hB₂) (brealC_iff_toModal_breal hσ A) hNegB
+    have h2 := cl_imp_congr (impTy hA₁ (negTy hB₁)) (impTy hA₂ (negTy hB₂))
+      (falseTy (env := bounded clEnv)) (falseTy (env := bounded clEnv)) hImp
+      (cl_iff_refl (falseTy (env := bounded clEnv)))
+    have h := cl_iff_trans (conjTy hA₁ hB₁) (negTy (impTy hA₁ (negTy hB₁))) (negTy (impTy hA₂ (negTy hB₂))) h1 h2
+    have heq : (IModal.and A B).toModal.breal σ = neg (imp (A.toModal.breal σ) (neg (B.toModal.breal σ))) := by
+      simp only [IModal.toModal, Modal.and, Modal.neg, Modal.breal, Modal.realC, Obj.neg]
+      rw [imp_eq_forallE (closedN_of_ty (falseTy (env := bounded clEnv))),
+        imp_eq_forallE (closedN_of_ty (impTy hB₂ (falseTy (env := bounded clEnv)))),
+        imp_eq_forallE (closedN_of_ty (falseTy (env := bounded clEnv)))]
+    rw [heq]; exact h
+  | .or A B => by
+    have hA₁ := IModal.realTy (env := bounded clEnv) (T := bchkT clT) hσ A
+    have hB₁ := IModal.realTy (env := bounded clEnv) (T := bchkT clT) hσ B
+    have hA₂ := Modal.realTy (env := bounded clEnv) (T := bchkT clT) hσ A.toModal
+    have hB₂ := Modal.realTy (env := bounded clEnv) (T := bchkT clT) hσ B.toModal
+    have h1 := cl_disj_iff_cl_or hA₁ hB₁
+    have hNegA := cl_imp_congr hA₁ hA₂ (falseTy (env := bounded clEnv)) (falseTy (env := bounded clEnv))
+      (brealC_iff_toModal_breal hσ A) (cl_iff_refl (falseTy (env := bounded clEnv)))
+    have h2 := cl_imp_congr (negTy hA₁) (negTy hA₂) hB₁ hB₂ hNegA (brealC_iff_toModal_breal hσ B)
+    have h := cl_iff_trans (disjTy hA₁ hB₁) (impTy (negTy hA₁) hB₁) (impTy (negTy hA₂) hB₂) h1 h2
+    have heq : (IModal.or A B).toModal.breal σ = imp (neg (A.toModal.breal σ)) (B.toModal.breal σ) := by
+      simp only [IModal.toModal, Modal.or, Modal.neg, Modal.breal, Modal.realC, Obj.neg]
+      rw [imp_eq_forallE (closedN_of_ty hB₂),
+        imp_eq_forallE (closedN_of_ty (falseTy (env := bounded clEnv)))]
+    rw [heq]; exact h
+  | .box A => by
+    have hA₁ := IModal.realTy (env := bounded clEnv) (T := bchkT clT) hσ A
+    have hA₂ := Modal.realTy (env := bounded clEnv) (T := bchkT clT) hσ A.toModal
+    have ih := brealC_iff_toModal_breal hσ A
+    exact Thm.iffI (ProvTy (bchkT clT) _) (ProvTy (bchkT clT) _)
+      (prov_imp bchk_isChecker (closedN_of_ty hA₂) (Thm.iffE1 hA₁ hA₂ ih))
+      (prov_imp bchk_isChecker (closedN_of_ty hA₁) (Thm.iffE2 hA₁ hA₂ ih))
+
+/-- **Exact characterization of `PL_cl`**: own-checker validity in `BProvable clEnv` coincides
+with classical `GL` on the classical translation `A.toModal`. -/
+theorem PL_cl_iff_GL (A : IModal) : PL_cl A ↔ Modal.GL A.toModal := by
+  rw [GL_iff_bprovable]
+  refine ⟨fun h σ hσ => ?_, fun h σ hσ => ?_⟩
+  · have h1 := IModal.realTy (env := bounded clEnv) (T := bchkT clT) hσ A
+    have h2 := Modal.realTy (env := bounded clEnv) (T := bchkT clT) hσ A.toModal
+    exact (Thm.iffE1 h1 h2 (brealC_iff_toModal_breal hσ A)).mp (h σ hσ)
+  · have h1 := IModal.realTy (env := bounded clEnv) (T := bchkT clT) hσ A
+    have h2 := Modal.realTy (env := bounded clEnv) (T := bchkT clT) hσ A.toModal
+    exact (Thm.iffE2 h1 h2 (brealC_iff_toModal_breal hσ A)).mp (h σ hσ)
+
+/-- Universal inclusion `iGL ⊆ PL_nat` (own checker `bchkT natT`). -/
+theorem iGL_subset_PL_nat : ∀ A : IModal, IModal.iGL A → PL_nat A :=
+  fun _ h _ hσ => IModal.iGL_bsound hσ h
+
+/-- Universal inclusion `iGL ⊆ PL_cl` (own checker `bchkT clT`). -/
+theorem iGL_subset_PL_cl : ∀ A : IModal, IModal.iGL A → PL_cl A :=
+  fun _ h _ hσ => IModal.iGL_sound_core (env := bounded clEnv) bchk_isChecker hσ h
+
+/-- Universal inclusion `PL_nat ⊆ PL_cl_natBox` (fixed constructive checker `bchkT natT`,
+ambient theory extended from `natEnv` to `clEnv`). -/
+theorem PL_nat_subset_PL_cl_natBox : ∀ A : IModal, PL_nat A → PL_cl_natBox A :=
+  fun _ h σ hσ => let ⟨e, he⟩ := h σ hσ; ⟨e, Friedman.bdefeq_mono natEnv_le_clEnv he⟩
+
+/-- **Strict Fixed-Checker Hierarchy `iGL ⊊ PL_nat ⊊ PL_cl_natBox`**:
+both universal containments hold over all `IModal` formulas, and both inclusions are strict
+(witnessed by boxed Markov `□(¬¬□⊥) → □□⊥` and unboxed Markov `¬¬□⊥ → □⊥`, keeping `bchkT natT`
+fixed throughout). -/
+theorem strict_fixed_checker_hierarchy :
+    ((∀ A : IModal, IModal.iGL A → PL_nat A) ∧ (∃ A : IModal, PL_nat A ∧ ¬IModal.iGL A)) ∧
+    ((∀ A : IModal, PL_nat A → PL_cl_natBox A) ∧ (∃ A : IModal, PL_cl_natBox A ∧ ¬PL_nat A)) := by
+  refine ⟨⟨iGL_subset_PL_nat, .imp (.box (.neg (.neg (.box .bot)))) (.box (.box .bot)),
+    fun _ _ => bmarkov_formalized falseS, IModal.not_iGL_markov_boxBot⟩,
+    ⟨PL_nat_subset_PL_cl_natBox, .imp (.neg (.neg (.box .bot))) (.box .bot),
+      fun _ _ => imp_dne (env := bounded clEnv) (ProvTy (env := bounded clEnv) (bchkT natT) falseS) clEnv_dne,
+      fun h => bnot_dne_boxBot (h (fun _ => falseS) (fun _ => falseTy (env := bounded natEnv)))⟩⟩
+
+/-- **Own-checker non-inclusion `PL_cl ⊄ PL_nat`**: `¬¬□⊥ → □⊥` lies in `PL_cl` (with checker
+`bchkT clT`) and outside `PL_nat` (with checker `bchkT natT`). -/
+theorem not_PL_cl_subset_PL_nat : ∃ A : IModal, PL_cl A ∧ ¬PL_nat A :=
+  ⟨.imp (.neg (.neg (.box .bot))) (.box .bot),
+    fun _ _ => imp_dne (env := bounded clEnv) (ProvTy (env := bounded clEnv) (bchkT clT) falseS) clEnv_dne,
+    fun h => bnot_dne_boxBot (h (fun _ => falseS) (fun _ => falseTy (env := bounded natEnv)))⟩
+
+/-- **Checker-sensitivity in ambient `clEnv` (`PL_cl ⊄ PL_cl_natBox`)**: the letterless formula
+`□(□⊥ ∨ ¬□⊥)` lies in `PL_cl` (checker `bchkT clT`) yet outside `PL_cl_natBox` (checker
+`bchkT natT`), showing that extending `natEnv ≤ clEnv` does not justify swapping `bchkT natT`
+for `bchkT clT` under boxes. -/
+theorem not_PL_cl_subset_PL_cl_natBox : ∃ A : IModal, PL_cl A ∧ ¬PL_cl_natBox A := by
+  let A : IModal := .box (.or (.box .bot) (.neg (.box .bot)))
+  refine ⟨A, (PL_cl_iff_GL A).2 ((Modal.GL_iff_dec (A := A.toModal) (by decide)).2 (by decide)), fun h => ?_⟩
+  exact bnot_lem (bprovN_cl_sound_ext (h (fun _ => falseS) (fun _ => falseTy (env := bounded natEnv))))
+
+/-- **Own-Checker Comparison (`iGL`, `PL_nat`, `PL_cl = GL`, `PL_cl_natBox`)**:
+1. `PL_cl` coincides with `GL` via `A.toModal`;
+2. `iGL ⊊ PL_nat` (own checker `bchkT natT`);
+3. `iGL ⊊ PL_cl` (own checker `bchkT clT`);
+4. `PL_cl ⊄ PL_nat` (own checkers);
+5. `PL_cl ⊄ PL_cl_natBox` (same ambient `clEnv`, different checkers `bchkT clT` vs `bchkT natT`).
+The remaining inclusion `PL_nat ⊆ PL_cl` is not proved here (and is expected to fail, mirroring
+`PL(HA) ⊄ GL` at Leivant's principle `□(p ∨ q) → □(□p ∨ □q)`, proved outside `PL_cl` below). -/
+theorem own_checker_separation :
+    (∀ A : IModal, PL_cl A ↔ Modal.GL A.toModal) ∧
+    ((∀ A : IModal, IModal.iGL A → PL_nat A) ∧ (∃ A : IModal, PL_nat A ∧ ¬IModal.iGL A)) ∧
+    ((∀ A : IModal, IModal.iGL A → PL_cl A) ∧ (∃ A : IModal, PL_cl A ∧ ¬IModal.iGL A)) ∧
+    (∃ A : IModal, PL_cl A ∧ ¬PL_nat A) ∧
+    (∃ A : IModal, PL_cl A ∧ ¬PL_cl_natBox A) :=
+  ⟨PL_cl_iff_GL, strict_fixed_checker_hierarchy.1,
+    ⟨iGL_subset_PL_cl, .imp (.neg (.neg (.box .bot))) (.box .bot),
+      fun _ _ => imp_dne (env := bounded clEnv) (ProvTy (env := bounded clEnv) (bchkT clT) falseS) clEnv_dne,
+      IModal.not_iGL_dne_boxBot⟩,
+    not_PL_cl_subset_PL_nat, not_PL_cl_subset_PL_cl_natBox⟩
+
+private def leivantFinModel : Modal.FinModel 4 where
+  R a b := decide ((a.val == 0 && b.val > 0) || (a.val == 1 && b.val > 1))
+  V a k := (a.val == 1 && k == 0) || (a.val == 2 && k == 0) || (a.val == 3 && k == 1)
+  trans := by decide
+  irrefl := by decide
+
+/-- Leivant's principle `□(p ∨ q) → □(□p ∨ □q)` lies outside `PL_cl` (= `GL`), refuted on the
+4-world transitive irreflexive Kripke model `0 → 1 → {2, 3}`, `0 → {2, 3}`. -/
+theorem not_PL_cl_leivant :
+    ¬PL_cl (.imp (.box (.or (.var 0) (.var 1))) (.box (.or (.box (.var 0)) (.box (.var 1))))) := by
+  rw [PL_cl_iff_GL]
+  intro h
+  exact absurd ((leivantFinModel.eval_iff 0 _).2 (leivantFinModel.GL_sound h 0)) (by decide)
+
+/-- The letterless Visser–Leivant consequence `□(□⊥ ∨ ¬□⊥) → □□⊥` lies outside `PL_cl` (= `GL`). -/
+theorem not_PL_cl_lem_imp_box2Bot :
+    ¬PL_cl (.imp (.box (.or (.box .bot) (.neg (.box .bot)))) (.box (.box .bot))) := by
+  rw [PL_cl_iff_GL]
+  intro h
+  exact absurd ((Modal.GL_iff_dec (by decide)).1 h) (by decide)
+
+/-- **Two separating letterless witnesses for `iGL ⊊ PL_nat ⊊ PL_cl_natBox`** (fixed constructive
+checker `bchkT natT`):
+1. `M_boxed := □(¬¬□⊥) → □□⊥` is unprovable in `iGL` and provable in `BProvable natEnv`;
+2. `M_unboxed := ¬¬□⊥ → □⊥` is unprovable in `BProvable natEnv` and provable in `BProvable clEnv`.
+See `strict_fixed_checker_hierarchy` and `own_checker_separation` for the full modal validity
+classes and universal containments. -/
 theorem strict_modal_separation :
     let M_boxed : IModal := .imp (.box (.neg (.neg (.box .bot)))) (.box (.box .bot))
     let M_unboxed : IModal := .imp (.neg (.neg (.box .bot))) (.box .bot)

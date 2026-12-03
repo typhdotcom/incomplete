@@ -182,7 +182,7 @@ private theorem liftN_inst_ge_s : ∀ (e a : VExpr) (m k j : Nat), j ≤ k →
         have h3 : ¬ (i < j) := by omega
         have h4 : ¬ (m + i < i + m) := by omega
         have h5 : m + i = i + m := by omega
-        simp only [h1, h3, h4, h5, ite_true, ite_false]
+        simp only [h1, h3, h5, ite_true, ite_false]
         have h6 := liftN_liftN_ge_s a i m 0 j (Nat.zero_le j) (by omega)
         simpa [Nat.add_comm] using h6
       · have h3 : ¬ (i < j) := by omega
@@ -264,13 +264,13 @@ theorem natRecU_ty {u : VLevel} {A z s n : VExpr} (hI : Inert A)
   rw [e1] at h1
   have h2 := HasType.app h1 ((motive_appU hI hA Obj.zeroT).symm.defeq hz)
   simp only [VExpr.inst, (Inert.motive hI).inst, instVar, Nat.reduceAdd, Nat.reduceLT,
-    Nat.reduceEqDiff, Nat.reduceSub, reduceIte, ite_true, ite_false] at h2
+    Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false] at h2
   have h3 := HasType.app h2 ((succMinor_convU hI huW huE hA).defeq hs)
   simp only [VExpr.inst, (Inert.motive hI).inst, instVar, Nat.reduceAdd, Nat.reduceLT,
-    Nat.reduceEqDiff, Nat.reduceSub, reduceIte, ite_true, ite_false] at h3
+    Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false] at h3
   have h4 := HasType.app h3 hn
-  simp only [VExpr.inst, instVar, (Inert.motive hI).inst, VExpr.liftN_zero, Nat.reduceAdd,
-    Nat.reduceLT, Nat.reduceEqDiff, Nat.reduceSub, reduceIte, ite_true, ite_false] at h4
+  simp only [VExpr.inst, instVar, (Inert.motive hI).inst, VExpr.liftN_zero, 
+    Nat.reduceLT, Nat.reduceSub, ite_true, ite_false] at h4
   exact (motive_appU hI hA hn).defeq h4
 
 /-- `Nat.rec.{u} (fun _ => A) z s zero ≡ z` for any `u` with `u.WF 0` and `u.eval [] ≤ 1`. -/
@@ -461,7 +461,7 @@ theorem natRecU_succ {u : VLevel} {A z s n : VExpr} (hI : Inert A)
           (Lookup.succ (Lookup.zero (Γ := Incomplete.zeroTy :: motiveTyU u :: Γ) (ty := succTy)))
       exact .bvar this
     have a1 := HasType.app hRec hM
-    simp [motiveTy, Incomplete.zeroTy, succTy, VExpr.instL, VExpr.inst, instVar, VLevel.inst,
+    simp [Incomplete.zeroTy, succTy, VExpr.instL, VExpr.inst, instVar, 
       nat_instL, zero_instL, succ_instL, nat_inst, zero_inst, succ_inst, VExpr.liftN, liftVar] at a1
     have a2 := HasType.app a1 hZ
     simp [VExpr.inst, instVar, nat_inst, succ_inst] at a2
@@ -869,7 +869,7 @@ theorem iterFn_stable {step : VExpr} (hI : Inert step)
       have s1 := Thm.allE ih1 (by otype : Tm env Δ1 (.bvar 2))
       simp only [imp_inst, all_inst, EqN_inst, VExpr.inst, instVar, iterFn_inst hI, srecFn_inst hI,
         sub_inst_eq, zero_inst, S_inst_eq, VExpr.liftN_zero, Nat.reduceAdd, Nat.reduceSub,
-        Nat.reduceLT, Nat.reduceEqDiff, reduceIte, ite_true, ite_false] at s1
+        Nat.reduceLT, Nat.reduceEqDiff, ite_true, ite_false] at s1
       have s2 := s1.mp he'lt'
       have hb2i : ∀ u, (((VExpr.bvar 2).liftN 2 0).inst u 1).inst (.bvar 0) 0 = .bvar 2 := fun u => by
         rw [inst_liftN_hi_eq_s (.bvar 2) u 1 0 1 (by omega) (by omega), inst_lift]
@@ -877,8 +877,8 @@ theorem iterFn_stable {step : VExpr} (hI : Inert step)
           srecFn step (.bvar 2) (.bvar 0)) := by
         have a1 := Thm.allE s2 (by otype : Tm env Δ1 (sub (.bvar 5) (lit 1)))
         simp only [imp_inst, all_inst, EqN_inst, VExpr.inst, instVar, iterFn_inst hI, srecFn_inst hI,
-          sub_inst_eq, zero_inst, S_inst_eq, lit_inst, VExpr.liftN_zero, Nat.reduceAdd,
-          Nat.reduceSub, Nat.reduceLT, Nat.reduceEqDiff, reduceIte, ite_true, ite_false] at a1
+          sub_inst_eq, zero_inst, S_inst_eq, VExpr.liftN_zero, Nat.reduceAdd,
+          Nat.reduceSub, Nat.reduceLT, Nat.reduceEqDiff, ite_true, ite_false] at a1
         have a2 := Thm.allE (a1.mp he'm) (by otype : Tm env Δ1 (.bvar 0))
         have hs1 : ((sub (.bvar 5) (lit 1)).liftN 1 0).inst (.bvar 0) 0 = sub (.bvar 5) (lit 1) := inst_lift _ _
         simpa only [EqN_inst, VExpr.inst, instVar, iterFn_inst hI, srecFn_inst hI, VExpr.liftN_zero,
@@ -889,7 +889,7 @@ theorem iterFn_stable {step : VExpr} (hI : Inert step)
         have a1 := Thm.allE s2 (by otype : Tm env Δ1 (.bvar 7))
         simp only [imp_inst, all_inst, EqN_inst, VExpr.inst, instVar, iterFn_inst hI, srecFn_inst hI,
           sub_inst_eq, zero_inst, S_inst_eq, VExpr.liftN_zero, Nat.reduceAdd, Nat.reduceSub,
-          Nat.reduceLT, Nat.reduceEqDiff, reduceIte, ite_true, ite_false] at a1
+          Nat.reduceLT, Nat.reduceEqDiff, ite_true, ite_false] at a1
         have a2 := Thm.allE (a1.mp he'lt') (by otype : Tm env Δ1 (.bvar 0))
         have hb7 : ((VExpr.bvar 7).liftN 1 0).inst (.bvar 0) 0 = .bvar 7 := inst_lift _ _
         simpa only [EqN_inst, VExpr.inst, instVar, iterFn_inst hI, srecFn_inst hI, VExpr.liftN_zero,
@@ -968,14 +968,14 @@ theorem srecFn_unfold {step e γ : VExpr} (hI : Inert step)
       imp_inst, EqN_inst, VExpr.inst, instVar, iterFn_liftN hI, srecFn_liftN hI, iterFn_inst hI,
       srecFn_inst hI, sub_liftN_eq, zero_liftN, S_liftN_eq, sub_inst_eq, zero_inst, S_inst_eq,
       VExpr.liftN, liftVar, Nat.reduceAdd, Nat.reduceSub, Nat.reduceLT, Nat.reduceEqDiff,
-      reduceIte, ite_true, ite_false] at s1
+      ite_true, ite_false] at s1
     have he3 : Tm env Δ1 (e.liftN 3 0) := by
       have := weakNat (B := nat) (weakNat (B := .bvar 0 <ₒ e.lift) (weakNat (B := nat) he))
       simpa only [Δ1, VExpr.lift, VExpr.liftN_liftN] using this
     have s2 := Thm.allE s1 he3
     simp only [all_inst, imp_inst, EqN_inst, VExpr.inst, instVar, iterFn_inst hI, srecFn_inst hI,
       sub_inst_eq, zero_inst, S_inst_eq, Nat.reduceAdd, Nat.reduceSub, Nat.reduceLT,
-      Nat.reduceEqDiff, reduceIte, ite_true, ite_false, VExpr.liftN_zero] at s2
+      Nat.reduceEqDiff, ite_true, ite_false, VExpr.liftN_zero] at s2
     have s3 := Thm.allE (s2.mp hlt') (by otype : Tm env Δ1 (.bvar 0))
     have hL : Thm env Δ1 (.app (.app (iterFn step (e.liftN 3 0)) (.bvar 2)) (.bvar 0) =ₒ
         srecFn step (.bvar 2) (.bvar 0)) := by
@@ -988,8 +988,8 @@ theorem srecFn_unfold {step e γ : VExpr} (hI : Inert step)
       have hbody1 : env.HasType (nat :: Δ1) (.lam nat (srecFn step (.bvar 1) (.bvar 0))) fn1Ty :=
         .lam Obj.natT (srecFn_ty hstep (.bvar (.succ .zero)) (.bvar .zero))
       have hb1 := IsDefEq.beta hbody1 (by otype : Tm env Δ1 (.bvar 2))
-      simp only [VExpr.inst, inert_fn1Ty.inst, srecFn_inst hI, instVar, Nat.reduceLT,
-        Nat.reduceEqDiff, Nat.reduceSub, reduceIte, ite_true, ite_false, VExpr.liftN_zero] at hb1
+      simp only [VExpr.inst, inert_fn1Ty.inst, srecFn_inst hI, instVar, 
+        Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false] at hb1
       have hbody2 : env.HasType (nat :: Δ1) (srecFn step (.bvar 3) (.bvar 0)) nat :=
         srecFn_ty hstep (.bvar (.succ (.succ (.succ .zero)))) (.bvar .zero)
       have hb2 := IsDefEq.beta hbody2 (by otype : Tm env Δ1 (.bvar 0))
@@ -1388,13 +1388,13 @@ theorem srecProp_unfold {step e a b : VExpr} (hI : Inert step)
           (.forallE nat (.sort .zero)) :=
         .lam Obj.natT (srecProp_ty hstep (by otype) (by otype) (by otype))
       have hb2 := IsDefEq.beta hbody2 (by otype : Tm env Δ1 (.bvar 1))
-      simp only [VExpr.inst, nat_inst, srecProp_inst hI, instVar, Nat.reduceLT,
-        Nat.reduceEqDiff, Nat.reduceSub, reduceIte, ite_true, ite_false, VExpr.liftN_zero] at hb2
+      simp only [VExpr.inst, nat_inst, srecProp_inst hI, instVar, 
+        Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false] at hb2
       have hbody3 : env.HasType (nat :: Δ1) (srecProp step (.bvar 4) (.bvar 2) (.bvar 0)) (.sort .zero) :=
         srecProp_ty hstep (by otype) (by otype) (by otype)
       have hb3 := IsDefEq.beta hbody3 (by otype : Tm env Δ1 (.bvar 0))
       simp only [VExpr.inst, srecProp_inst hI, instVar, Nat.reduceLT, Nat.reduceEqDiff,
-        Nat.reduceSub, reduceIte, ite_true, ite_false, VExpr.liftN_zero] at hb3
+        Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero] at hb3
       have h2 := (IsDefEq.appDF hb1 (by otype : Tm env Δ1 (.bvar 1))).trans hb2
       have h3 := (IsDefEq.appDF h2 (by otype : Tm env Δ1 (.bvar 0))).trans hb3
       have tL := app3_rel_ty (srecPropLam_ty hstep (Γ := Δ1))

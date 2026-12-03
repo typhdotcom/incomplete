@@ -297,7 +297,7 @@ noncomputable def TyOKT (encA : Nat) (e g γ : VExpr) : VExpr := srecProp (tyOKS
 private theorem inert_tyOKStep (encA : Nat) : Inert (tyOKStep encA) :=
   inert_of_lift1_eq_t (by
     simp only [tyOKStep, VExpr.liftN, inert_rel3Ty.liftN, nat_liftN, disp7P_liftN, EqN_liftN,
-      conj_liftN, imp_liftN, zero_liftN, div, mod, flevelT_liftN, sub_liftN, lit_liftN,
+      conj_liftN, imp_liftN, zero_liftN, div, mod, flevelT_liftN, lit_liftN,
       S_liftN_nr, app2_liftN, fn_liftN, BDeriv_liftN, fCtxT_liftN, erT_liftN, liftVar,
       Nat.reduceLT, Nat.reduceAdd, ite_true])
 
@@ -367,12 +367,12 @@ private theorem beta_srecProp {body f e g γ : VExpr}
     Thm env Γ (.app (.app (.app (.app (.lam rel3Ty (.lam nat (.lam nat (.lam nat body)))) f) e) g) γ ↔ₒ
       (((body.inst f 3).inst e 2).inst g 1).inst γ 0) := by
   have h1 := IsDefEq.beta (.lam Obj.natT (.lam Obj.natT (.lam Obj.natT hb))) hf
-  simp only [VExpr.inst, inert_rel3Ty.inst, inert_rel2Ty.inst, nat_inst] at h1
+  simp only [VExpr.inst, nat_inst] at h1
   have hb1 : env.HasType (nat :: nat :: nat :: Γ) (body.inst f 3) (.sort .zero) := by
     have := HasType.instN (.succ (.succ (.succ .zero))) hb hf
     simpa only [VExpr.inst, nat_inst] using this
   have h2 := (IsDefEq.appDF h1 he).trans (IsDefEq.beta (.lam Obj.natT (.lam Obj.natT hb1)) he)
-  simp only [VExpr.inst, inert_rel2Ty.inst, nat_inst] at h2
+  simp only [VExpr.inst, nat_inst] at h2
   have hb2 : env.HasType (nat :: nat :: Γ) ((body.inst f 3).inst e 2) (.sort .zero) := by
     have := HasType.instN (.succ (.succ .zero)) hb1 he
     simpa only [VExpr.inst, nat_inst] using this
@@ -437,7 +437,7 @@ private theorem tyOKStep_inst_red {encA : Nat} {h e g γ : VExpr} :
       inst_liftN_hi_eq_t e g 1 0 1 (Nat.zero_le _) (by omega)
     rw [h1]; exact inst_lift e γ
   simp only [disp7P_inst, EqN_inst, conj_inst, imp_inst, zero_inst, div, mod,
-    flevelT_inst, sub_inst, lit_inst, S_inst_nr, app2_inst, fn_inst, BDeriv_inst, fCtxT_inst,
+    flevelT_inst, lit_inst, S_inst_nr, app2_inst, fn_inst, BDeriv_inst, fCtxT_inst,
     erT_inst, VExpr.inst, instVar, Nat.reduceLT, Nat.reduceEqDiff, Nat.reduceSub, ite_true,
     ite_false, VExpr.liftN_zero, inst_lift, hi, he_i]
 
@@ -533,11 +533,11 @@ theorem TyOKT_unfold {encA : Nat} {e g γ : VExpr} (he : Tm env Γ e) (hg : Tm e
           Thm env Δ1 (.app (.app (.app f1' a) b) c ↔ₒ .app (.app (.app f2' a) b) c) :=
         fun _ _ _ ha hb hc hagg hlt => by
           have s1 := Thm.allE hagg ha
-          simp only [VExpr_lift_nr, obj_simp, inst_lift_succ, liftN_lift_succ, inst_lift] at s1
+          simp only [VExpr_lift_nr, obj_simp, inst_lift_succ, inst_lift] at s1
           have s2 := Thm.allE (s1.mp hlt) hb
-          simp only [VExpr_lift_nr, obj_simp, inst_lift_succ, liftN_lift_succ, inst_lift] at s2
+          simp only [obj_simp, inst_lift_succ, inst_lift] at s2
           have s3 := Thm.allE s2 hc
-          simp only [VExpr_lift_nr, obj_simp, inst_lift] at s3
+          simp only [obj_simp, inst_lift] at s3
           exact s3
       have branch : ∀ (t : Nat) (ht : 1 ≤ t) (ht7 : t < 7) {P1 P2 : VExpr},
           env.HasType Δ P1 (.sort .zero) → env.HasType Δ P2 (.sort .zero) →
@@ -1140,13 +1140,13 @@ theorem TyOKT_lift1_zero {A : VExpr} (hAc : A.ClosedN 0) {e X kx g γ : VExpr}
     Thm env Γ (TyOKT (encExpr A) (liftT (lit 1) e zero) (S (pair X g)) (S (pair kx γ))) := by
   have h := (TyOKT_lift1 (env := env) hAc).weak0 (Γ := Γ)
   have s := Thm.allE (Thm.allE (Thm.allE (Thm.allE (Thm.allE (Thm.allE h he) hX) hkx) Obj.zeroTy) hg) hγ
-  simp only [VExpr_lift_nr, obj_simp] at s
+  simp only [obj_simp] at s
   have hres := ((s.mp hlen).mp (zero_le (by otype))).mp hok
   orw_ [insCtxT_zero hX hg, insLvlT_zero hkx hγ] at hres
   exact hres
 
 /-- Context conversion for `TyOKT` at arbitrary depth `j` via `replaceCtxT`. -/
-theorem TyOKT_ctx_conv {A : VExpr} (hAc : A.ClosedN 0) :
+theorem TyOKT_ctx_conv {A : VExpr} (_hAc : A.ClosedN 0) :
     Thm env [] (∀ₒ e, ∀ₒ X1, ∀ₒ X2, ∀ₒ u, ∀ₒ j, ∀ₒ g, ∀ₒ γ,
       lenListT g =ₒ lenListT γ →ₒ j <ₒ lenListT g →ₒ
       BDeriv natT (fCtxT (encExpr A) (dropLvlT (S j) g) (dropLvlT (S j) γ))
@@ -1190,7 +1190,7 @@ theorem TyOKT_ctx_conv {A : VExpr} (hAc : A.ClosedN 0) :
     have sD := Thm.allE (Thm.allE (Thm.allE (Thm.allE (Thm.allE (Thm.allE ihD (by otype : Tm env _ (.bvar 9))) (by otype : Tm env _ (.bvar 8))) (by otype : Tm env _ (.bvar 7))) (by otype : Tm env _ (.bvar 6))) (by otype : Tm env _ (.bvar 5))) (by otype : Tm env _ (.bvar 4))
     have sb := Thm.allE (Thm.allE (Thm.allE (Thm.allE (Thm.allE (Thm.allE ihb (by otype : Tm env _ (.bvar 9))) (by otype : Tm env _ (.bvar 8))) (by otype : Tm env _ (.bvar 7))) (by otype : Tm env _ (S (.bvar 6))))
       (by otype : Tm env _ (S (pair (.bvar 13) (.bvar 5))))) (by otype : Tm env _ (S (pair (sub (flevelT (.bvar 13) (.bvar 4)) (lit 1)) (.bvar 4))))
-    simp only [VExpr_lift_nr, obj_simp] at sD sb
+    simp only [obj_simp] at sD sb
     let Γc := (fun {Γ} (_ : Thm env Γ _) => Γ) hok
     have hlen' : Thm env Γc (lenListT (S (pair (.bvar 13) (.bvar 5))) =ₒ lenListT (S (pair (sub (flevelT (.bvar 13) (.bvar 4)) (lit 1)) (.bvar 4)))) := by
       orw_ [lenListT_cons, lenListT_cons, hlen]
@@ -1232,7 +1232,7 @@ theorem TyOKT_ctx_conv {A : VExpr} (hAc : A.ClosedN 0) :
     have sD := Thm.allE (Thm.allE (Thm.allE (Thm.allE (Thm.allE (Thm.allE ihD (by otype : Tm env _ (.bvar 9))) (by otype : Tm env _ (.bvar 8))) (by otype : Tm env _ (.bvar 7))) (by otype : Tm env _ (.bvar 6))) (by otype : Tm env _ (.bvar 5))) (by otype : Tm env _ (.bvar 4))
     have sB := Thm.allE (Thm.allE (Thm.allE (Thm.allE (Thm.allE (Thm.allE ihB (by otype : Tm env _ (.bvar 9))) (by otype : Tm env _ (.bvar 8))) (by otype : Tm env _ (.bvar 7))) (by otype : Tm env _ (S (.bvar 6))))
       (by otype : Tm env _ (S (pair (.bvar 13) (.bvar 5))))) (by otype : Tm env _ (S (pair (sub (flevelT (.bvar 13) (.bvar 4)) (lit 1)) (.bvar 4))))
-    simp only [VExpr_lift_nr, obj_simp] at sD sB
+    simp only [obj_simp] at sD sB
     let Γc := (fun {Γ} (_ : Thm env Γ _) => Γ) hok
     have hlen' : Thm env Γc (lenListT (S (pair (.bvar 13) (.bvar 5))) =ₒ lenListT (S (pair (sub (flevelT (.bvar 13) (.bvar 4)) (lit 1)) (.bvar 4)))) := by
       orw_ [lenListT_cons, lenListT_cons, hlen]
@@ -1276,13 +1276,13 @@ theorem TyOKT_ctx_conv {A : VExpr} (hAc : A.ClosedN 0) :
       have hfr1 := (fCtxT_replaceCtxT (env := env) (encExpr A)).weak0 (Γ := Γc)
       have sfr1 := Thm.allE (Thm.allE (Thm.allE (Thm.allE hfr1 (by otype : Tm env Γc (S (.bvar 7)))) (by otype : Tm env Γc (.bvar 10)))
         (by otype : Tm env Γc (S (pair (.bvar 14) (.bvar 6))))) (by otype : Tm env Γc (S (pair (sub (flevelT (.bvar 14) (.bvar 5)) (lit 1)) (.bvar 5))))
-      simp only [VExpr_lift_nr, obj_simp] at sfr1
+      simp only [obj_simp] at sfr1
       have hfr1' := (sfr1.mp hlen').mp hlt'
       orw_ [replaceCtxT_cons_succ] at hfr1'
       have hfr2 := (fCtxT_replaceCtxT (env := env) (encExpr A)).weak0 (Γ := Γc)
       have sfr2 := Thm.allE (Thm.allE (Thm.allE (Thm.allE hfr2 (by otype : Tm env Γc (S (.bvar 7)))) (by otype : Tm env Γc (.bvar 9)))
         (by otype : Tm env Γc (S (pair (.bvar 14) (.bvar 6))))) (by otype : Tm env Γc (S (pair (sub (flevelT (.bvar 14) (.bvar 5)) (lit 1)) (.bvar 5))))
-      simp only [VExpr_lift_nr, obj_simp] at sfr2
+      simp only [obj_simp] at sfr2
       have hfr2' := (sfr2.mp hlen').mp hlt'
       orw_ [replaceCtxT_cons_succ] at hfr2'
       have hbd1 := bcongr_ctx hfr1' hbd
@@ -1308,7 +1308,7 @@ theorem TyOKT_ctx_conv {A : VExpr} (hAc : A.ClosedN 0) :
     olift_c ihe; olift_c hlen; olift_c hlt; olift_c hXeq
     have he := (Thm.iffE1 (by otype) (by otype) (TyOKT_proj_iff (by otype) (by otype) (by otype) (by otype) (by otype))).mp hok
     have se := Thm.allE (Thm.allE (Thm.allE (Thm.allE (Thm.allE (Thm.allE ihe (by otype : Tm env _ (.bvar 9))) (by otype : Tm env _ (.bvar 8))) (by otype : Tm env _ (.bvar 7))) (by otype : Tm env _ (.bvar 6))) (by otype : Tm env _ (.bvar 5))) (by otype : Tm env _ (.bvar 4))
-    simp only [VExpr_lift_nr, obj_simp] at se
+    simp only [obj_simp] at se
     exact (Thm.iffE2 (by otype) (by otype) (TyOKT_proj_iff (by otype) (by otype) (by otype) (by otype) (by otype))).mp
       ((((se.mp hlen).mp hlt).mp hXeq).mp he)
 
@@ -1325,7 +1325,7 @@ theorem TyOKT_ctx_conv_zero {A : VExpr} (hAc : A.ClosedN 0) {e X1 X2 kx u g γ :
   have h := (TyOKT_ctx_conv (env := env) hAc).weak0 (Γ := Γ)
   have s := Thm.allE (Thm.allE (Thm.allE (Thm.allE (Thm.allE (Thm.allE (Thm.allE h he) hX1) hX2) hu) Obj.zeroTy)
     (by otype : Tm env Γ (S (pair X1 g)))) (by otype : Tm env Γ (S (pair kx γ)))
-  simp only [VExpr_lift_nr, obj_simp] at s
+  simp only [obj_simp] at s
   have hlen' : Thm env Γ (lenListT (S (pair X1 g)) =ₒ lenListT (S (pair kx γ))) := by
     orw_ [lenListT_cons hX1 hg, lenListT_cons hkx hγ, hlen]
   have hlt' : Thm env Γ (zero <ₒ lenListT (S (pair X1 g))) := by
@@ -1486,7 +1486,7 @@ theorem TyOKT_lift_delCtxT {A : VExpr} (hAc : A.ClosedN 0) :
         have hlt_t := le_of_succ_le_succ (by otype) (by otype) hlt
         orw_ [hgp, hγp, dropLvlT_succ_cons, dropLvlT_succ_cons] at hok
         have s := Thm.allE (Thm.allE (Thm.allE ih (by otype : Tm env _ (.bvar 9))) (by otype : Tm env _ (snd (.bvar 3)))) (by otype : Tm env _ (snd (.bvar 1)))
-        simp only [VExpr_lift_nr, obj_simp] at s
+        simp only [obj_simp] at s
         have hprev := ((s.mp hlen_t).mp hlt_t).mp hok
         let Γc := (fun {Γ} (_ : Thm env Γ _) => Γ) hγS
         have hlen_del : Thm env Γc (lenListT (delCtxT (.bvar 9) (snd (.bvar 3)) (.bvar 11)) =ₒ lenListT (delLvlT (.bvar 11) (snd (.bvar 1)))) := by
@@ -1526,7 +1526,7 @@ private theorem fCtx_inst1_liftInv {g D a k : VExpr}
     have hlk3 : Thm env Γ3 (lookT (S (pair (D.liftN 3 0) (g.liftN 3 0))) (S (k.liftN 3 0)) =ₒ S (.bvar 2)) :=
       (hlk'.weak (A := _)).cast (by simp only [VExpr_lift_nr, obj_simp]; try simp only [VExpr.liftN_liftN, Nat.reduceAdd])
     have hz3 : Thm env Γ3 (lookT (g.liftN 3 0) (k.liftN 3 0) =ₒ zero) :=
-      hz.cast (by simp only [VExpr_lift_nr, obj_simp]; try simp only [VExpr.liftN_liftN, Nat.reduceAdd])
+      hz.cast (by simp only [obj_simp]; try simp only [VExpr.liftN_liftN, Nat.reduceAdd])
     have hD3 : Tm env Γ3 (D.liftN 3 0) := by
       simpa only [Γ3, VExpr.lift, VExpr.liftN_liftN] using weakNat (B := lookT (g.lift.lift) (k.lift.lift) =ₒ zero) hD2
     have hg3 : Tm env Γ3 (g.liftN 3 0) := by
@@ -1555,7 +1555,7 @@ private theorem fCtx_inst1_liftInv {g D a k : VExpr}
     have hinv4 := (((hinv.weak (A := nat)).weak (A := hyp2)).weak (A := nat)).weak (A := hyp4)
     simp only [hyp4, hyp2, VExpr_lift_nr, obj_simp] at hinv4; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at hinv4
     have hdb := Thm.allE hinv4 (by otype : Tm env Δ4 (.bvar 1))
-    simp only [Δ4, obj_simp] at hdb; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at hdb
+    simp only [obj_simp] at hdb; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at hdb
     have hd := hdb.mp hs4
     have hstep : ∀ (g4 D4 a4 k4 : VExpr),
         Tm env Δ4 g4 → Tm env Δ4 D4 → Tm env Δ4 a4 → Tm env Δ4 k4 →
@@ -1574,7 +1574,7 @@ private theorem fCtx_inst1_liftInv {g D a k : VExpr}
           orw_ [← hBeq]; exact hlo
         exact bcongr hdel_eq ha_eq ha_eq hB_eq hwk
     have hres := hstep (g.liftN 4 0) (D.liftN 4 0) (a.liftN 4 0) (k.liftN 4 0) hg4 hD4 ha4 hk4 hBeq hd
-    have _h := hres; simp only [Δ4, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h
+    have _h := hres; simp only [Δ4, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h
 
 /-- Substitution preservation for `TyOKT` at arbitrary depth `j`. -/
 theorem TyOKT_subst {A : VExpr} (hAc : A.ClosedN 0) :
@@ -1871,7 +1871,7 @@ theorem TyOKT_inst_zero {A : VExpr} (hAc : A.ClosedN 0) {e D kD a ea g γ : VExp
   have h := (TyOKT_subst (env := env) hAc).weak0 (Γ := Γ)
   have s := Thm.allE (Thm.allE (Thm.allE (Thm.allE (Thm.allE (Thm.allE h he) ha) hea) Obj.zeroTy)
     (by otype : Tm env Γ (S (pair D g)))) (by otype : Tm env Γ (S (pair kD γ)))
-  simp only [VExpr_lift_nr, obj_simp] at s
+  simp only [obj_simp] at s
   have hlen' : Thm env Γ (lenListT (S (pair D g)) =ₒ lenListT (S (pair kD γ))) := by
     orw_ [lenListT_cons hD hg, lenListT_cons hkD hγ, hlen]
   have hlt' : Thm env Γ (zero <ₒ lenListT (S (pair D g))) := by
@@ -1995,7 +1995,7 @@ theorem FCtxWFT_cons {A : VExpr} (hAc : A.ClosedN 0) {g γ D : VExpr}
       have hcs := lookT_cons_succ_succ hD7 (by otype) (by otype) (by otype) hvS
       have hTeq := (succ_inj (by otype) (by otype)).mp (otrans (osymm hcs) hlk)
       have s := Thm.allE (Thm.allE hall (by otype : Tm env _ (.bvar 3))) (by otype : Tm env _ (.bvar 1))
-      simp only [VExpr_lift_nr, obj_simp] at s
+      simp only [obj_simp] at s
       orw_ [← hTeq]
       exact TyOKT_lift1_zero hAc (by otype) (by otype) (by otype) (by otype) (by otype) hlen (s.mp hvS)
 

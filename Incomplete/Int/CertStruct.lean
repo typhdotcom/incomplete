@@ -151,7 +151,7 @@ private theorem inst1_liftInv {T : Tables}
       simpa only [VExpr.lift, VExpr.liftN_liftN] using h
     have hD4 := wkT4 hD; have hg4 := wkT4 hg; have ha4 := wkT4 ha; have hk4 := wkT4 hk
     have hvS' : Thm env Δ4 (lookT (g.liftN 4 0) (k.liftN 4 0) =ₒ S (.bvar 1)) := by
-      have _h := hvS; simp only [Δ4, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h
+      have _h := hvS; simp only [Δ4, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h
     have hlk4 := (hlk'.weak (A := nat)).weak (A := lookT (g.liftN 3 0) (k.liftN 3 0) =ₒ S (.bvar 0))
     simp only [VExpr_lift_nr, obj_simp] at hlk4; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at hlk4
     have hBeq : Thm env Δ4 (liftT (lit 1) (.bvar 1) zero =ₒ .bvar 3) := by
@@ -253,7 +253,7 @@ private theorem inst1_bvar {T : Tables} {Δ : List VExpr} {g i A : VExpr}
       have hix' : Tm env Δ5 (instT (tagT 7 0 (i.liftN 5 0)) (.bvar 4) (.bvar 3)) := by otype
       have hres := BDeriv.congr hgx hgx hlx hix' hlx hix' hAx hAx
         (Thm.refl hgx) (Thm.symm hix' hlx hi_eq) (Thm.symm hix' hlx hi_eq) (Thm.refl hAx) hd5
-      have _h := hres; simp only [Δ5, Δ4, Δ3, delCtxT, instT, liftT, tagT, lit_zero, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h
+      have _h := hres; simp only [Δ5, Δ4, Δ3, delCtxT, instT, tagT, lit_zero, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h
     · let Δ5 := (.bvar 2 <ₒ i.liftN 4 0) :: Δ4
       have hg5 : Tm env Δ5 (g.liftN 5 0) := tm_weak_liftN _hg4
       have hi5 : Tm env Δ5 (i.liftN 5 0) := tm_weak_liftN _hi4
@@ -273,7 +273,7 @@ private theorem inst1_bvar {T : Tables} {Δ : List VExpr} {g i A : VExpr}
       have hi_eq := instT_tag0_gt hi5 (by otype : Tm env Δ5 (.bvar 4)) (by otype : Tm env Δ5 (.bvar 3)) hgt
       have hres := BDeriv.congr hgx hgx hpx hix' hpx hix' hAx hAx
         (Thm.refl hgx) (Thm.symm hix' hpx hi_eq) (Thm.symm hix' hpx hi_eq) (Thm.refl hAx) hb
-      have _h := hres; simp only [Δ5, Δ4, Δ3, delCtxT, instT, liftT, tagT, lit_zero, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h
+      have _h := hres; simp only [Δ5, Δ4, Δ3, delCtxT, instT, tagT, lit_zero, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h
 
 private theorem inst1_appDF {T : Tables} {Δ : List VExpr} {g D B f1 f2 a1 a2 : VExpr}
     (hg : Tm env Δ g) (hD : Tm env Δ D) (hB : Tm env Δ B)
@@ -306,7 +306,7 @@ private theorem inst1_appDF {T : Tables} {Δ : List VExpr} {g D B f1 f2 a1 a2 : 
     (Thm.symm (by otype) (by otype) (instT_app _hf13 _ha13 (by otype : Tm env Δ3 (.bvar 2)) (by otype : Tm env Δ3 (.bvar 1))))
     (Thm.symm (by otype) (by otype) (instT_app _hf23 _ha23 (by otype : Tm env Δ3 (.bvar 2)) (by otype : Tm env Δ3 (.bvar 1))))
     (Thm.symm (by otype) (by otype) hcomm) da
-  have _h := hres; simp only [Δ3, delCtxT, instT, liftT, tagT, lit_zero, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h
+  have _h := hres; simp only [Δ3, delCtxT, instT, tagT, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h
 
 private theorem inst1_lamDF {T : Tables}
     (hclC : ∀ p ∈ T.consts, p.2.type.ClosedN 0)
@@ -342,7 +342,7 @@ private theorem inst1_lamDF {T : Tables}
     (Thm.symm (by otype) (by otype) (instT_lam (wkT hD1) (wkT hb1) (by otype) (by otype)))
     (Thm.symm (by otype) (by otype) (instT_lam (wkT hD2) (wkT hb2) (by otype) (by otype)))
     (Thm.symm (by otype) (by otype) (instT_forallE (wkT hD1) (wkT hB) (by otype) (by otype))) dl
-  have _h := hres; simp only [Δ3, delCtxT, instT, liftT, tagT, lit_zero, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h
+  have _h := hres; simp only [Δ3, delCtxT, instT, tagT, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h
 
 private theorem inst1_forallEDF {T : Tables}
     (hclC : ∀ p ∈ T.consts, p.2.type.ClosedN 0)
@@ -358,8 +358,8 @@ private theorem inst1_forallEDF {T : Tables}
   let Δ3 := (inst1Inv T (g.liftN 2 0) (.bvar 1) (.bvar 0)) :: nat :: nat :: Δ
   have wkT : ∀ {X : VExpr}, Tm env Δ X → Tm env Δ3 (X.liftN 3 0) := fun hX => tm_weak3 hX
   have wkP : ∀ {P : VExpr}, Thm env Δ P → Thm env Δ3 (P.liftN 3 0) := fun hP => thm_weak3 hP
-  have ih1w := wkP ih1; simp only [VExpr_lift_nr, obj_simp] at ih1w; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at ih1w
-  have ih2w := wkP ih2; simp only [VExpr_lift_nr, obj_simp] at ih2w; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at ih2w
+  have ih1w := wkP ih1; simp only [obj_simp] at ih1w; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at ih1w
+  have ih2w := wkP ih2; simp only [obj_simp] at ih2w; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at ih2w
   have hluw := wkP hlu; onorm_c at hluw; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at hluw
   have hlvw := wkP hlv; onorm_c at hlvw; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at hlvw
   have hinv' : Thm env Δ3 (inst1Inv T (g.liftN 3 0) (.bvar 2) (.bvar 1)) := by
@@ -382,7 +382,7 @@ private theorem inst1_forallEDF {T : Tables}
     (Thm.symm (by otype) (by otype) (instT_forallE _hD13 _hB13 (by otype : Tm env Δ3 (.bvar 2)) (by otype : Tm env Δ3 (.bvar 1))))
     (Thm.symm (by otype) (by otype) (instT_forallE _hD23 _hB23 (by otype : Tm env Δ3 (.bvar 2)) (by otype : Tm env Δ3 (.bvar 1))))
     (Thm.symm (by otype) (by otype) (instT_sort (by otype : Tm env Δ3 (tagT 4 3 (pair (u.liftN 3 0) (v.liftN 3 0)))) (by otype : Tm env Δ3 (.bvar 2)) (by otype : Tm env Δ3 (.bvar 1)))) df
-  have _h := hres; simp only [Δ3, delCtxT, instT, liftT, tagT, lit_zero, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h
+  have _h := hres; simp only [Δ3, delCtxT, instT, tagT, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h
 
 private theorem inst1_beta {T : Tables}
     (hclC : ∀ p ∈ T.consts, p.2.type.ClosedN 0)
@@ -424,7 +424,7 @@ private theorem inst1_beta {T : Tables}
   have hres := BDeriv.congr (by otype) (by otype) (by otype) (by otype) (by otype) (by otype) (by otype) (by otype)
     (Thm.refl (by otype)) (Thm.symm (by otype) (by otype) hlhs)
     (Thm.symm (by otype) (by otype) hcb) (Thm.symm (by otype) (by otype) hcB) db
-  have _h := hres; simp only [Δ3, delCtxT, instT, liftT, tagT, lit_zero, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h
+  have _h := hres; simp only [Δ3, delCtxT, instT, tagT, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h
 
 private theorem inst1_eta {T : Tables} {Δ : List VExpr} {g e D B : VExpr}
     (hg : Tm env Δ g) (he : Tm env Δ e) (hD : Tm env Δ D) (hB : Tm env Δ B)
@@ -459,7 +459,7 @@ private theorem inst1_eta {T : Tables} {Δ : List VExpr} {g e D B : VExpr}
   have hres := BDeriv.congr (by otype) (by otype) (by otype) (by otype) (by otype) (by otype) (by otype) (by otype)
     (Thm.refl (by otype)) (Thm.symm (by otype) (by otype) hlhs) (Thm.refl (by otype))
     (Thm.symm (by otype) (by otype) hfor) de
-  have _h := hres; simp only [Δ3, delCtxT, instT, liftT, tagT, lit_zero, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h
+  have _h := hres; simp only [Δ3, delCtxT, instT, liftT, tagT, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h
 
 set_option maxHeartbeats 800000 in
 /-- Single-variable substitution admissibility inside `env`. -/
@@ -488,7 +488,7 @@ theorem BDeriv.inst1 {T : Tables}
       have hinv' : Thm env Δ3 (inst1Inv T (g.liftN 3 0) (.bvar 2) (.bvar 1)) := by
         have _h := hinv; simp only [Δ3, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h
       have hres := BDeriv.symm (by otype) (by otype) (by otype) (by otype) (inst1_specP (.bvar 2) (.bvar 1) (by otype) (by otype) ihw hinv')
-      have _h := hres; simp only [Δ3, delCtxT, instT, liftT, tagT, lit_zero, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h)
+      have _h := hres; simp only [delCtxT, instT, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h)
     -- 2: trans
     (fun {Δ g e1 m e2 A} hg he1 hm he2 hA _ _ ih1 ih2 => by
       refine Thm.allI (Thm.allI (Thm.introH (inst1Inv_ty (tm_weak2 hg) (by otype) (by otype)) fun hinv => ?_))
@@ -503,7 +503,7 @@ theorem BDeriv.inst1 {T : Tables}
       have hres := BDeriv.trans (by otype) (by otype) (by otype) (by otype) (by otype)
         (inst1_specP (.bvar 2) (.bvar 1) (by otype) (by otype) ih1w hinv')
         (inst1_specP (.bvar 2) (.bvar 1) (by otype) (by otype) ih2w hinv')
-      have _h := hres; simp only [Δ3, delCtxT, instT, liftT, tagT, lit_zero, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h)
+      have _h := hres; simp only [delCtxT, instT, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h)
     -- 3: sortDF
     (fun {Δ g l1 l2} hg hl1 hl2 he1 he2 => by
       refine Thm.allI (Thm.allI (Thm.introH (inst1Inv_ty (tm_weak2 hg) (by otype) (by otype)) fun _h => ?_))
@@ -520,7 +520,7 @@ theorem BDeriv.inst1 {T : Tables}
         (Thm.symm (by otype) (by otype) (instT_sort hl1w (by otype : Tm env Δ3 (.bvar 2)) (by otype : Tm env Δ3 (.bvar 1))))
         (Thm.symm (by otype) (by otype) (instT_sort hl2w (by otype : Tm env Δ3 (.bvar 2)) (by otype : Tm env Δ3 (.bvar 1))))
         (Thm.symm (by otype) (by otype) (instT_sort (by otype : Tm env Δ3 (tagT 4 1 (l1.liftN 3 0))) (by otype : Tm env Δ3 (.bvar 2)) (by otype : Tm env Δ3 (.bvar 1)))) hs
-      have _h := hres; simp only [Δ3, delCtxT, instT, liftT, tagT, lit_zero, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h)
+      have _h := hres; simp only [Δ3, delCtxT, instT, tagT, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h)
     -- 4: constDF
     (fun {Δ c g e1 e2 A} hc hg he1 he2 hA htag hcert hleaf hj => by
       refine Thm.allI (Thm.allI (Thm.introH (inst1Inv_ty (tm_weak2 hg) (by otype) (by otype)) fun _h => ?_))
@@ -528,14 +528,14 @@ theorem BDeriv.inst1 {T : Tables}
       have wkT : ∀ {X : VExpr}, Tm env Δ X → Tm env Δ3 (X.liftN 3 0) := fun hX => tm_weak3 hX
       have wkP : ∀ {P : VExpr}, Thm env Δ P → Thm env Δ3 (P.liftN 3 0) := fun hP => thm_weak3 hP
       have htagw := wkP htag; have hcertw := wkP hcert; have hleafw := wkP hleaf; have hjw := wkP hj
-      simp only [Δ3, VExpr_lift_nr, obj_simp] at htagw hcertw hleafw hjw
+      simp only [Δ3, obj_simp] at htagw hcertw hleafw hjw
       try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at htagw hcertw hleafw hjw
       have _hg3 := wkT hg
       have hres := recontext_const_inst hclC (wkT hc) _hg3
         (by otype : Tm env Δ3 (delCtxT (.bvar 2) (g.liftN 3 0) (.bvar 1)))
         (wkT he1) (wkT he2) (wkT hA) (by otype : Tm env Δ3 (.bvar 2)) (by otype : Tm env Δ3 (.bvar 1))
         htagw hcertw hleafw hjw
-      have _h := hres; simp only [Δ3, delCtxT, instT, liftT, tagT, lit_zero, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h)
+      have _h := hres; simp only [Δ3, delCtxT, instT, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h)
     -- 5: appDF
     (fun hg hD hB hf1 hf2 ha1 ha2 _ _ ih1 ih2 => inst1_appDF hg hD hB hf1 hf2 ha1 ha2 ih1 ih2)
     -- 6: lamDF
@@ -559,7 +559,7 @@ theorem BDeriv.inst1 {T : Tables}
       have d1' := BDeriv.congr (by otype) (by otype) (by otype) (by otype) (by otype) (by otype) (by otype) (by otype)
         (Thm.refl (by otype)) (Thm.refl (by otype)) (Thm.refl (by otype)) hs d1
       have hres := BDeriv.defeqDF (by otype) (wkT hu) (by otype) (by otype) (by otype) (by otype) d1' d2
-      have _h := hres; simp only [Δ3, delCtxT, instT, liftT, tagT, lit_zero, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h)
+      have _h := hres; simp only [Δ3, delCtxT, instT, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h)
     -- 9: beta
     (fun hg hD hb hB ha _ _ ih1 ih2 => inst1_beta hclC hclR hg hD hb hB ha ih1 ih2)
     -- 10: eta
@@ -589,7 +589,7 @@ theorem BDeriv.inst1 {T : Tables}
       have d1' := BDeriv.congr (by otype) (by otype) (by otype) (by otype) (by otype) (by otype) (by otype) (by otype)
         (Thm.refl (by otype)) (Thm.refl (by otype)) (Thm.refl (by otype)) hi1 d1
       have hres := BDeriv.proofIrrel (by otype) (by otype) (by otype) (by otype) d1' d2 d3
-      have _h := hres; simp only [Δ3, delCtxT, instT, liftT, tagT, lit_zero, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h)
+      have _h := hres; simp only [Δ3, delCtxT, instT, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h)
     -- 12: extra
     (fun {Δ c g e1 e2 A} hc hg he1 he2 hA htag hcert hleaf hj => by
       refine Thm.allI (Thm.allI (Thm.introH (inst1Inv_ty (tm_weak2 hg) (by otype) (by otype)) fun _h => ?_))
@@ -597,14 +597,14 @@ theorem BDeriv.inst1 {T : Tables}
       have wkT : ∀ {X : VExpr}, Tm env Δ X → Tm env Δ3 (X.liftN 3 0) := fun hX => tm_weak3 hX
       have wkP : ∀ {P : VExpr}, Thm env Δ P → Thm env Δ3 (P.liftN 3 0) := fun hP => thm_weak3 hP
       have htagw := wkP htag; have hcertw := wkP hcert; have hleafw := wkP hleaf; have hjw := wkP hj
-      simp only [Δ3, VExpr_lift_nr, obj_simp] at htagw hcertw hleafw hjw
+      simp only [Δ3, obj_simp] at htagw hcertw hleafw hjw
       try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at htagw hcertw hleafw hjw
       have _hg3 := wkT hg
       have hres := recontext_extra_inst hclR (wkT hc) _hg3
         (by otype : Tm env Δ3 (delCtxT (.bvar 2) (g.liftN 3 0) (.bvar 1)))
         (wkT he1) (wkT he2) (wkT hA) (by otype : Tm env Δ3 (.bvar 2)) (by otype : Tm env Δ3 (.bvar 1))
         htagw hcertw hleafw hjw
-      have _h := hres; simp only [Δ3, delCtxT, instT, liftT, tagT, lit_zero, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h)
+      have _h := hres; simp only [Δ3, delCtxT, instT, VExpr_lift_nr, obj_simp] at _h ⊢; try simp only [VExpr.liftN_liftN, Nat.reduceAdd] at _h ⊢; exact _h)
     hg he1 he2 hA hd
   exact inst1_specP a k ha hk hP hsub
 

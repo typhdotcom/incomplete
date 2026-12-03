@@ -1757,7 +1757,7 @@ theorem ginterp_recTy {Δ : List VExpr} {l : VLevel} (hl : l.WF 0) (hle : l.eval
   have h5 : (VExpr.app (.bvar 3) (.bvar 0)).subst
       (Subst.lift (scons (gSyn s) (scons (gSyn z) (scons (gSyn M) σ)))) =
       .app (gSyn M).lift (.bvar 0) := by
-    simp [VExpr.subst, Subst.lift, VExpr.lift, VExpr.liftN, liftVar]
+    simp [VExpr.subst, Subst.lift, VExpr.lift]
   rw [show nat.subst _ = nat from rfl, h5]
   exact gPi_congr_fib fun n hn => by
     change app (gSem M) (gmk (gSyn n) (gSem n)) = app (gSem M) n
@@ -1773,9 +1773,9 @@ theorem gRecV_mem_at {Δ : List VExpr} {u : Nat} (hu : u ≤ 1) {l' : VLevel}
           gRecN Δ u (gSyn M) (gSyn z) (gSyn s) (gSem z) (gSem s) (natOf (gSem n))) ∈
       gPi Δ (.app (gSyn M) zero)
         (.forallE (stepTy (gSyn M)).lift (.forallE nat (.app (gSyn M).lift.lift.lift (.bvar 0))))
-        (app (gSem M) (gmk zero (num 0))) fun z =>
+        (app (gSem M) (gmk zero (num 0))) fun _z =>
       gPi Δ (stepTy (gSyn M)) (.forallE nat (.app (gSyn M).lift.lift (.bvar 0)))
-        (gStepPi Δ M) fun s =>
+        (gStepPi Δ M) fun _s =>
       gPi Δ nat (.app (gSyn M).lift (.bvar 0)) (gNat Δ) fun n => app (gSem M) n := by
   have h0m : gmk zero (num 0) ∈ gNat Δ := mem_gNat.2 ⟨zero, 0, rfl, hasNat_natEnv.bzeroT⟩
   have hrec' := brec_const (Δ := Δ) hlw' (hle'.symm ▸ hu)
@@ -1953,7 +1953,7 @@ theorem iotaZero_gsound {Δ : List VExpr} {l : VLevel} (hl : l.WF 0) (hle : l.ev
         lam (gStepPi Δ M) fun _ => gSem z := fun σ => by
     simp only [iotaZero, VExpr.lams, VExpr.instL, VLevel.inst, List.getD, List.getElem?_cons_zero,
       Option.getD_some, nat_instL, zero_instL, succ_instL, motiveTy, zeroTy, succTy, ginterp,
-      ginterp_nat, ginterp_zero, ginterp_succ, scons_zero, scons_succ, zcons_zero, zcons_succ]
+      ginterp_nat, ginterp_zero, ginterp_succ, zcons_zero, zcons_succ]
     rw [show nat.subst σ = nat from rfl, show (VExpr.sort l).subst (Subst.lift σ) = .sort l from rfl,
       gMotivePi_eq hl hle]
     refine lam_congr fun M _ => ?_
@@ -1969,7 +1969,7 @@ theorem iotaZero_gsound {Δ : List VExpr} {l : VLevel} (hl : l.WF 0) (hle : l.ev
       ite_eq_right (show ¬(``Nat.rec : Lean.Name) = ``Nat by decide),
       ite_eq_right (show ¬(``Nat.rec : Lean.Name) = ``Nat.zero by decide),
       ite_eq_right (show ¬(``Nat.rec : Lean.Name) = ``Nat.succ by decide), ite_true,
-      List.map_cons, List.map_nil, List.headD_cons, scons_zero, scons_succ, zcons_zero, zcons_succ]
+      List.map_cons, List.map_nil, List.headD_cons, zcons_zero, zcons_succ]
     rw [show nat.subst σ₁ = nat from rfl, show (VExpr.sort l).subst (Subst.lift σ₁) = .sort l from rfl,
       gMotivePi_eq hl hle]
     refine lam_congr fun M hM => ?_
@@ -1995,7 +1995,7 @@ theorem iotaZero_gsound {Δ : List VExpr} {l : VLevel} (hl : l.WF 0) (hle : l.ev
         (gStepPi Δ M) fun _ => app (gSem M) (gmk zero (num 0)) := by
     simp only [iotaZero, VExpr.foralls, VExpr.instL, VLevel.inst, List.getD, List.getElem?_cons_zero,
       Option.getD_some, nat_instL, zero_instL, succ_instL, motiveTy, zeroTy, succTy, ginterp,
-      ginterp_nat, ginterp_zero, ginterp_succ, scons_zero, scons_succ, zcons_zero, zcons_succ]
+      ginterp_nat, ginterp_zero, ginterp_succ, zcons_zero, zcons_succ]
     rw [show (VExpr.forallE nat (.sort l)).subst σ₁ = .forallE nat (.sort l) by simp [nat, VExpr.subst]]
     rw [show (VExpr.forallE (.app (.bvar 0) zero)
         (.forallE (.forallE nat (.forallE (.app (.bvar 2) (.bvar 0)) (.app (.bvar 3) (.app succ (.bvar 1)))))
@@ -2018,7 +2018,7 @@ theorem iotaZero_gsound {Δ : List VExpr} {l : VLevel} (hl : l.WF 0) (hle : l.ev
         (.app (.bvar 3) (.app succ (.bvar 1))))).subst (scons (gSyn z) (scons (gSyn M) σ₁)) = stepTy (gSyn M) by
         simp [stepTy, nat, succ, VExpr.subst, Subst.lift, VExpr.lift, VExpr.liftN, liftVar, VExpr.liftN_liftN],
       show (VExpr.app (.bvar 2) zero).subst (Subst.lift (scons (gSyn z) (scons (gSyn M) σ₁))) = .app (gSyn M).lift zero by
-        simp [zero, VExpr.subst, Subst.lift, VExpr.lift, VExpr.liftN, liftVar],
+        simp [zero, VExpr.subst, Subst.lift, VExpr.lift],
       show nat.subst _ = nat from rfl, ginterp_stepPi]
     exact congrArg (gPi Δ _ _ _) (funext fun _ => by rw [show zero.subst _ = zero from rfl])
   rw [hT_eq]
@@ -2037,7 +2037,7 @@ theorem iotaZero_gsound {Δ : List VExpr} {l : VLevel} (hl : l.WF 0) (hle : l.ev
     simp only [VExpr.foralls] at h1
     have he1 : ((VExpr.forallE zeroTy (.forallE succTy (.app (.bvar 2) zero))).instL [l']).inst (gSyn M) =
         .forallE (.app (gSyn M) zero) (.forallE (stepTy (gSyn M)).lift (.app (gSyn M).lift.lift zero)) := by
-      simp only [zeroTy, succTy, stepTy, VExpr.instL, VExpr.inst, nat_inst, zero_inst, succ_inst,
+      simp only [zeroTy, succTy, stepTy, VExpr.instL, VExpr.inst, 
         VExpr.lift, VExpr.liftN, liftVar, instVar]
       simp [VExpr.liftN_liftN, liftN_liftN_le (gSyn M) 1 1 1 (Nat.le_refl _), liftN_liftN_le (gSyn M) 2 1 2 (Nat.le_refl _)]
     rw [he1] at h1
@@ -2118,7 +2118,7 @@ theorem iotaSucc_gsound {Δ : List VExpr} {l : VLevel} (hl : l.WF 0) (hle : l.ev
       ite_eq_right (show ¬(``Nat.rec : Lean.Name) = ``Nat by decide),
       ite_eq_right (show ¬(``Nat.rec : Lean.Name) = ``Nat.zero by decide),
       ite_eq_right (show ¬(``Nat.rec : Lean.Name) = ``Nat.succ by decide), ite_true,
-      List.map_cons, List.map_nil, List.headD_cons, scons_zero, scons_succ, zcons_zero, zcons_succ]
+      List.map_cons, List.map_nil, List.headD_cons, zcons_zero, zcons_succ]
     rw [show nat.subst σ₁ = nat from rfl, show (VExpr.sort l).subst (Subst.lift σ₁) = .sort l from rfl,
       gMotivePi_eq hl hle]
     refine lam_congr fun M hM => ?_
@@ -2146,7 +2146,7 @@ theorem iotaSucc_gsound {Δ : List VExpr} {l : VLevel} (hl : l.WF 0) (hle : l.ev
       ite_eq_right (show ¬(``Nat.rec : Lean.Name) = ``Nat by decide),
       ite_eq_right (show ¬(``Nat.rec : Lean.Name) = ``Nat.zero by decide),
       ite_eq_right (show ¬(``Nat.rec : Lean.Name) = ``Nat.succ by decide), ite_true,
-      List.map_cons, List.map_nil, List.headD_cons, scons_zero, scons_succ, zcons_zero, zcons_succ]
+      List.map_cons, List.map_nil, List.headD_cons, zcons_zero, zcons_succ]
     rw [show nat.subst σ₂ = nat from rfl, show (VExpr.sort l).subst (Subst.lift σ₂) = .sort l from rfl,
       gMotivePi_eq hl hle]
     refine lam_congr fun M hM => ?_
@@ -2199,7 +2199,7 @@ theorem iotaSucc_gsound {Δ : List VExpr} {l : VLevel} (hl : l.WF 0) (hle : l.ev
         app (gSem M) (gmk (.app succ (gSyn n)) (app (gSuccV Δ) n)) := by
     simp only [iotaSucc, VExpr.foralls, VExpr.instL, VLevel.inst, List.getD, List.getElem?_cons_zero,
       Option.getD_some, nat_instL, zero_instL, succ_instL, motiveTy, zeroTy, succTy, ginterp,
-      ginterp_nat, ginterp_zero, ginterp_succ, scons_zero, scons_succ, zcons_zero, zcons_succ]
+      ginterp_nat, ginterp_zero, ginterp_succ, zcons_zero, zcons_succ]
     rw [show (VExpr.forallE nat (.sort l)).subst σ₁ = .forallE nat (.sort l) by simp [nat, VExpr.subst]]
     rw [show (VExpr.forallE (.app (.bvar 0) zero)
         (.forallE (.forallE nat (.forallE (.app (.bvar 2) (.bvar 0)) (.app (.bvar 3) (.app succ (.bvar 1)))))
@@ -2226,7 +2226,7 @@ theorem iotaSucc_gsound {Δ : List VExpr} {l : VLevel} (hl : l.WF 0) (hle : l.ev
       show (VExpr.forallE nat (.app (.bvar 3) (.app succ (.bvar 0)))).subst
         (Subst.lift (scons (gSyn z) (scons (gSyn M) σ₁))) =
         .forallE nat (.app (gSyn M).lift.lift (.app succ (.bvar 0))) by
-        simp [nat, succ, VExpr.subst, Subst.lift, VExpr.lift, VExpr.liftN, liftVar, VExpr.liftN_liftN],
+        simp [nat, succ, VExpr.subst, Subst.lift, VExpr.lift, VExpr.liftN_liftN],
       show nat.subst _ = nat from rfl, ginterp_stepPi]
     congr 1; funext s
     rw [show nat.subst _ = nat from rfl,
@@ -2258,7 +2258,7 @@ theorem iotaSucc_gsound {Δ : List VExpr} {l : VLevel} (hl : l.WF 0) (hle : l.ev
     have he1 : ((VExpr.forallE zeroTy (.forallE succTy (.forallE nat (.app (.bvar 3) (.app succ (.bvar 0)))))).instL [l']).inst (gSyn M) =
         .forallE (.app (gSyn M) zero) (.forallE (stepTy (gSyn M)).lift
           (.forallE nat (.app (gSyn M).lift.lift.lift (.app succ (.bvar 0))))) := by
-      simp only [zeroTy, succTy, stepTy, VExpr.instL, VExpr.inst, nat_inst, zero_inst, succ_inst,
+      simp only [zeroTy, succTy, stepTy, VExpr.instL, VExpr.inst, 
         VExpr.lift, VExpr.liftN, liftVar, instVar]
       simp [VExpr.liftN_liftN, liftN_liftN_le (gSyn M) 1 1 1 (Nat.le_refl _), liftN_liftN_le (gSyn M) 2 1 2 (Nat.le_refl _)]
     rw [he1] at h1

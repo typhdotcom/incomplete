@@ -5,7 +5,7 @@ import Incomplete.ClEnv
 # Constructive Friedman $A$-translation for `BDefEq clEnv → BDefEq natEnv`
 
 For any closed proposition `A : VExpr` in `natEnv` (`BDefEq natEnv [] A A (.sort .zero)`), we build
-a purely syntactic, constructive (`Classical.choice`-free, `ZFSet`-free) Friedman $A$-translation
+a purely syntactic (`ZFSet`-free, constructive object-level output) Friedman $A$-translation
 eliminating `Classical.dne` from `BDefEq clEnv`:
 
 1. **Syntactic level `flevel γ e`**: a computable function determining the exact universe level of
@@ -24,15 +24,16 @@ eliminating `Classical.dne` from `BDefEq clEnv`:
    `er A [] falseS = ∀ p : Prop, El A p` is equivalent to `A`) and `Nat.rec.{0}` via `natEnv`'s
    own `Nat.rec.{0}` at the `El A`-wrapped motive.
 
-Instantiating `A` to `ProvC T P`, `falseS`, and `halts f n` yields unconditionally (and with zero
-`Classical.choice`):
+Instantiating `A` to `ProvC T P` and `falseS` yields unconditionally (purely syntactic, zero
+`ZFSet`; ambient Lean proofs inherit `Classical.choice` only transitively through core
+`String`/`Char` and encoding machinery, as reported by `#print axioms`):
 
 - `bsigma_conservative_provC`: `BProvable clEnv (ProvC T P) → BProvable natEnv (ProvC T P)`
 - `bsigma_conservative_bprovN`: `BProvable clEnv (BProvN P) → BProvable natEnv (BProvN P)`
 - `bsigma_conservative_bprov`: `BProvable clEnv (BProv P) → BProvable natEnv (BProv P)`
 - `bsigma_conservative_false`: `BProvable clEnv falseS → BProvable natEnv falseS`
-- `bsigma_conservative_halts`: `BProvable clEnv (halts f n) → BProvable natEnv (halts f n)`
 - `bmarkov_rule_provC`: `BProvable natEnv (¬ₒ ¬ₒ ProvC T P) → BProvable natEnv (ProvC T P)`
+- `bmarkov_rule_bprovN`: `BProvable natEnv (¬ₒ ¬ₒ BProvN P) → BProvable natEnv (BProvN P)`
 - `bmarkov_rule_bprovN`: `BProvable natEnv (¬ₒ ¬ₒ BProvN P) → BProvable natEnv (BProvN P)`
 -/
 
@@ -2562,7 +2563,7 @@ theorem FCtxWF.cons_type {A : VExpr} (hA : BDefEq natEnv [] A A (.sort .zero))
 
 /-- **Theorem B (`friedman_main`)**: every judgment `BDefEq clEnv Γ e₁ e₂ T` satisfies `TyOK`,
 and whenever `flevel γ e₁ = 0` (`T : Prop`), produces both a constructive `natEnv` proof of
-`El A (er A γ T)` and `er A γ T : Prop` in `fCtx A γ Γ`. Zero `Classical.choice`, zero `ZFSet`. -/
+`El A (er A γ T)` and `er A γ T : Prop` in `fCtx A γ Γ`. Purely syntactic (`ZFSet`-free). -/
 theorem friedman_main {A : VExpr} (hA : BDefEq natEnv [] A A (.sort .zero))
     {Γ : List VExpr} {e₁ e₂ T : VExpr} (H : BDefEq clEnv Γ e₁ e₂ T) :
     ∀ {γ : List Nat}, FCtxWF A Γ γ →

@@ -4,7 +4,7 @@ Lean 4 proofs of classical incompleteness and provability-logic theorems for **L
 
 - **Gödel–Kleene, Rosser, and Gödel's second** incompleteness theorems, plus a consistent ω-inconsistent context;
 - **Löb's theorem**, the Hilbert–Bernays–Löb derivability conditions, and **Solovay's arithmetical completeness theorem** for the provability logic **GL** (alongside finite Kripke completeness, the de Jongh–Sambin fixed point theorem, and a decision procedure and truth theorem for letterless sentences);
-- **Constructive and bimodal provability logic** for `natEnv` and `(natEnv, clEnv)`: intuitionistic **iGL** soundness and finite Heyting modal countermodels, an unconditional Artin gluing model proving the disjunction and numerical existence properties, external and internalized proof-erasing Friedman $A$-translations, the iterated equiconsistency lock `□_c^n ⊥ ↔ □ᵢ^n ⊥`, formalized boxed Markov, and strict separation `iGL ⊊ PL(natEnv) ⊊ PL(clEnv)`;
+- **Constructive and bimodal provability logic** for `natEnv` and `(natEnv, clEnv)`: intuitionistic **iGL** soundness and finite Heyting modal countermodels, an unconditional Artin gluing model proving the disjunction and numerical existence properties, external and internalized proof-erasing Friedman $A$-translations, the iterated equiconsistency lock `□_c^n ⊥ ↔ □ᵢ^n ⊥`, formalized boxed Markov, the strict fixed-checker hierarchy `iGL ⊊ PL_nat ⊊ PL_cl_natBox`, exact characterization `PL_cl ↔ GL`, and own-checker separation;
 - **Chaitin's incompleteness theorem** on program-size complexity, with a universal machine and invariance theorem.
 
 > [!NOTE]
@@ -31,8 +31,8 @@ The matrix below lists only consistency, halting-soundness, and classical-axiom 
 | **Fixed points** (de Jongh–Sambin)                         | `Provable env dneS`                              | —                                                                                                     | [`Modal.isFixedPoint_fixedPoint`](Incomplete/Modal/FixedPoint.lean#L361), [`Modal.IsFixedPoint.unique`](Incomplete/Modal/FixedPoint.lean#L388-L389), [`fixedPoint_arith_exists`](Incomplete/Obj/FixedPoint.lean#L64-L68), [`fixedPoint_arith`](Incomplete/Obj/FixedPoint.lean#L84-L90), [`godel_iff_con`](Incomplete/Obj/FixedPoint.lean#L127-L130), [`Modal.IsSolution.solve`](Incomplete/Modal/FixedPoint.lean#L578-L579), [`solution_arith`](Incomplete/Obj/FixedPoint.lean#L162-L168) |
 | **Iterated consistency** (`□ⁿ⊥`, `□ⁿ⁺¹⊥ → □ⁿ⊥`)            | `HaltsSound` (`Consistent` at `n = 0`)           | **Unconditional** (`clEnv`)                                                                           | [`boxBot_succ_imp_unprovable`](Incomplete/Obj/Letterless.lean#L132-L134), [`bcon_iterated`](Incomplete/BProvLogic.lean#L107-L110)                                                                                                                                                                                                                                                                                                                                                         |
 | **Constructive metatheorems** (DP, NEP, `¬LEM`, `¬MP`)     | — (gluing model for `{Prop, Type}`)              | **Unconditional** (`natEnv`, via Artin gluing)                                                        | [`bdisj_property`](Incomplete/Int/Gluing.lean#L3093-L3096), [`bex_property`](Incomplete/Int/Gluing.lean#L3186-L3188), [`bnot_lem`](Incomplete/Int/Gluing.lean#L3198), [`bnot_dne_boxBot`](Incomplete/Int/Gluing.lean#L3219-L3220), [`bnot_internal_dp`](Incomplete/Int/Gluing.lean#L3284-L3287)                                                                                                                                                                                           |
-| **Friedman conservativity & Markov** (external + internal) | — (`natEnv` / `clEnv` pair)                      | **Unconditional** (`natEnv`, purely syntactic)                                                        | [`bsigma_conservative_provC`](Incomplete/Int/Friedman.lean#L3241-L3242), [`bmarkov_rule_provC`](Incomplete/Int/Friedman.lean#L3297-L3298), [`bprov_cl_imp_nat_provC`](Incomplete/Int/ElimDNE.lean#L502-L503), [`bcon_nat_iff_cl`](Incomplete/Int/ElimDNE.lean#L536), [`bcon_iterated_lock`](Incomplete/Int/ElimDNE.lean#L585), [`bmarkov_formalized`](Incomplete/Int/ElimDNE.lean#L620-L621)                                                                                              |
-| **Constructive–classical bimodal separation**              | **None** (for `IModal.iGL_sound`)                | **Unconditional** (`iGL ⊊ PL(natEnv) ⊊ PL(clEnv)`)                                                    | [`IModal.iGL_bsound`](Incomplete/Int/Modal.lean#L173-L175), [`IModal.iGL_sound`](Incomplete/Int/Modal.lean#L179-L182), [`IModal.not_iGL_markov_boxBot`](Incomplete/Modal/Int.lean#L230), [`bprovN_ne_bprov`](Incomplete/Int/Bimodal.lean#L635-L636), [`strict_modal_separation`](Incomplete/Int/ElimDNE.lean#L647-L648), [`bimodal_ignition_realization`](Incomplete/Int/ElimDNE.lean#L667-L668)                                                                                          |
+| **Friedman conservativity & Markov** (external + internal) | — (`natEnv` / `clEnv` pair)                      | **Unconditional** (`natEnv`, purely syntactic)                                                        | [`bsigma_conservative_provC`](Incomplete/Int/Friedman.lean#L3242-L3243), [`bmarkov_rule_provC`](Incomplete/Int/Friedman.lean#L3298-L3299), [`bprov_cl_imp_nat_provC`](Incomplete/Int/ElimDNE.lean#L502-L503), [`bcon_nat_iff_cl`](Incomplete/Int/ElimDNE.lean#L536), [`bcon_iterated_lock`](Incomplete/Int/ElimDNE.lean#L585), [`bmarkov_formalized`](Incomplete/Int/ElimDNE.lean#L620-L621)                                                                                              |
+| **Constructive–classical bimodal separation**              | **None** (for `IModal.iGL_sound`)                | **Unconditional** (`iGL ⊊ PL_nat ⊊ PL_cl_natBox`; `PL_cl ↔ GL`; `PL_cl ⊄ PL_nat`, `PL_cl_natBox`)     | [`IModal.iGL_bsound`](Incomplete/Int/Modal.lean#L173-L175), [`IModal.iGL_sound`](Incomplete/Int/Modal.lean#L179-L182), [`PL_cl_iff_GL`](Incomplete/Int/ElimDNE.lean#L882), [`strict_fixed_checker_hierarchy`](Incomplete/Int/ElimDNE.lean#L909-L911), [`own_checker_separation`](Incomplete/Int/ElimDNE.lean#L942-L947), [`bprovN_ne_bprov`](Incomplete/Int/Bimodal.lean#L635-L636), [`bimodal_ignition_realization`](Incomplete/Int/ElimDNE.lean#L1001-L1002)                            |
 | **Chaitin's incompleteness theorem**                       | `Consistent` (+ `HaltsSound` for irrefutability) | **Unconditional** (`clEnv`, full independence)                                                        | [`univM_optimal`](Incomplete/UnivPR.lean#L479-L480), [`K_le_of_outputs`](Incomplete/UnivPR.lean#L253), [`chaitin`](Incomplete/Chaitin.lean#L162-L164), [`chaitin_independent`](Incomplete/Chaitin.lean#L178-L181), [`chaitin_unconditional`](Incomplete/Chaitin.lean#L187-L190)                                                                                                                                                                                                           |
 
 ## Theorems
@@ -291,15 +291,23 @@ theorem chaitin_independent (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env) 
 
 ### 5. Constructive and bimodal provability logic
 
-Without `dneS`, constructive bounded provability [`BProvN`](Incomplete/Int/Modal.lean#L29) (`□ᵢ := ProvC (bchkT natT)`) pairs with classical bounded provability `BProv` (`□_c := ProvC (bchkT clT)`). Intuitionistic **iGL** with explicit `∧`/`∨` is sound for both bounded and full `VEnv` realizations ([`IModal.iGL_bsound`](Incomplete/Int/Modal.lean#L173-L175), [`IModal.iGL_sound`](Incomplete/Int/Modal.lean#L179-L182)) and refuted on `¬¬□⊥ → □⊥`, `□¬¬□⊥ → □□⊥`, and Leivant's principle by finite Heyting modal algebras ([Modal/Int.lean](Incomplete/Modal/Int.lean)). An unconditional Artin gluing model over `ZFSet` ([Int/Gluing.lean](Incomplete/Int/Gluing.lean)) establishes the disjunction and numerical existence properties and refutes LEM, unboxed letterless Markov, and the raw internalized disjunction property; a purely syntactic (zero-`ZFSet`) proof-erasing Friedman $A$-translation ([Int/Friedman.lean](Incomplete/Int/Friedman.lean)) establishes external $\\Sigma_1$-conservativity, equiconsistency, and Markov's rule; and an internalized certificate compiler inside `bounded natEnv` ([Int/ElimDNEMain.lean](Incomplete/Int/ElimDNEMain.lean), [Int/ElimDNE.lean](Incomplete/Int/ElimDNE.lean)) proves the iterated equiconsistency lock `□_c^n ⊥ ↔ □ᵢ^n ⊥`, internalized $\\Sigma_1$-conservativity, and formalized boxed Markov:
+Without `dneS`, constructive bounded provability [`BProvN`](Incomplete/Int/Modal.lean#L29) (`□ᵢ := ProvC (bchkT natT)`) pairs with classical bounded provability `BProv` (`□_c := ProvC (bchkT clT)`). Intuitionistic **iGL** with explicit `∧`/`∨` is sound for both bounded and full `VEnv` realizations ([`IModal.iGL_bsound`](Incomplete/Int/Modal.lean#L173-L175), [`IModal.iGL_sound`](Incomplete/Int/Modal.lean#L179-L182)) and refuted on `¬¬□⊥ → □⊥`, `□¬¬□⊥ → □□⊥`, and Leivant's principle by finite Heyting modal algebras ([Modal/Int.lean](Incomplete/Modal/Int.lean)). An unconditional Artin gluing model over `ZFSet` ([Int/Gluing.lean](Incomplete/Int/Gluing.lean)) establishes the disjunction and numerical existence properties and refutes LEM, unboxed letterless Markov, and the raw internalized disjunction property; a purely syntactic (`ZFSet`-free) proof-erasing Friedman $A$-translation ([Int/Friedman.lean](Incomplete/Int/Friedman.lean)) establishes external Σ₁-conservativity, equiconsistency, and Markov's rule; and an internalized certificate compiler inside `bounded natEnv` ([Int/ElimDNEMain.lean](Incomplete/Int/ElimDNEMain.lean), [Int/ElimDNE.lean](Incomplete/Int/ElimDNE.lean)) proves the iterated equiconsistency lock `□_c^n ⊥ ↔ □ᵢ^n ⊥`, internalized Σ₁-conservativity, and formalized boxed Markov:
 
 ```lean
 noncomputable def BProvN (P : VExpr) : VExpr := ProvC (bchkT natT) P
+noncomputable def IModal.brealC (σ : Nat → VExpr) (A : IModal) : VExpr := A.realC (bchkT clT) σ
 
-theorem IModal.not_iGL_dne_boxBot : ¬IModal.iGL (.imp (.neg (.neg (.box .bot))) (.box .bot))
-theorem IModal.not_iGL_markov_boxBot : ¬IModal.iGL (.imp (.box (.neg (.neg (.box .bot)))) (.box (.box .bot)))
-theorem IModal.not_iGL_leivant :
-    ¬IModal.iGL (.imp (.box (.or (.var 0) (.var 1))) (.box (.or (.box (.var 0)) (.box (.var 1)))))
+def PL_nat (A : IModal) : Prop :=
+  ∀ σ : Nat → VExpr, (∀ n, BDefEq natEnv [] (σ n) (σ n) (.sort .zero)) →
+    BProvable natEnv (A.brealN σ)
+
+def PL_cl_natBox (A : IModal) : Prop :=
+  ∀ σ : Nat → VExpr, (∀ n, BDefEq natEnv [] (σ n) (σ n) (.sort .zero)) →
+    BProvable clEnv (A.brealN σ)
+
+def PL_cl (A : IModal) : Prop :=
+  ∀ σ : Nat → VExpr, (∀ n, BDefEq clEnv [] (σ n) (σ n) (.sort .zero)) →
+    BProvable clEnv (A.brealC σ)
 
 theorem bdisj_property {A B : VExpr}
     (hA : BDefEq natEnv [] A A (.sort .zero)) (hB : BDefEq natEnv [] B B (.sort .zero))
@@ -326,11 +334,18 @@ theorem bcon_iterated_lock : ∀ n : Nat, BProvable natEnv (iff (iterBProv n fal
 theorem bmarkov_formalized (P : VExpr) :
     BProvable natEnv (imp (BProvN (neg (neg (BProvN P)))) (BProvN (BProvN P)))
 
-theorem strict_modal_separation :
-    let M_boxed : IModal := .imp (.box (.neg (.neg (.box .bot)))) (.box (.box .bot))
-    let M_unboxed : IModal := .imp (.neg (.neg (.box .bot))) (.box .bot)
-    (¬IModal.iGL M_boxed ∧ ∀ σ, BProvable natEnv (M_boxed.brealN σ)) ∧
-    (∀ σ, ¬BProvable natEnv (M_unboxed.brealN σ) ∧ BProvable clEnv (M_unboxed.brealN σ))
+theorem PL_cl_iff_GL (A : IModal) : PL_cl A ↔ Modal.GL A.toModal
+
+theorem strict_fixed_checker_hierarchy :
+    ((∀ A : IModal, IModal.iGL A → PL_nat A) ∧ (∃ A : IModal, PL_nat A ∧ ¬IModal.iGL A)) ∧
+    ((∀ A : IModal, PL_nat A → PL_cl_natBox A) ∧ (∃ A : IModal, PL_cl_natBox A ∧ ¬PL_nat A))
+
+theorem own_checker_separation :
+    (∀ A : IModal, PL_cl A ↔ Modal.GL A.toModal) ∧
+    ((∀ A : IModal, IModal.iGL A → PL_nat A) ∧ (∃ A : IModal, PL_nat A ∧ ¬IModal.iGL A)) ∧
+    ((∀ A : IModal, IModal.iGL A → PL_cl A) ∧ (∃ A : IModal, PL_cl A ∧ ¬IModal.iGL A)) ∧
+    (∃ A : IModal, PL_cl A ∧ ¬PL_nat A) ∧
+    (∃ A : IModal, PL_cl A ∧ ¬PL_cl_natBox A)
 
 theorem bimodal_ignition_realization :
     let X₀ : VExpr := disj (BProvN falseS) (neg (BProvN falseS))
@@ -341,7 +356,7 @@ theorem bimodal_ignition_realization :
     (¬BProvable natEnv X₁ ∧ ¬BProvable clEnv X₁)
 ```
 
-Combining the internalized compiler with the gluing model and finite Heyting countermodels yields the strict double separation `iGL ⊊ PL(natEnv) ⊊ PL(clEnv)` ([`strict_modal_separation`](Incomplete/Int/ElimDNE.lean#L647-L648)) and the bimodal three-zone stratification ([`bimodal_ignition_realization`](Incomplete/Int/ElimDNE.lean#L667-L668)): `□_c` and `□ᵢ` lock together on every iterated consistency rung `□^n ⊥`, yet separate at letterless LEM `X₀ := □ᵢ⊥ ∨ ¬□ᵢ⊥` (provable in `clEnv`, provably `□_c`-provable in `natEnv`, and neither provable nor `□ᵢ`-provable in `natEnv`), leaving the transfer sentence `□_c X₀ → □ᵢ X₀` unprovable even in `clEnv`.
+Keeping the constructive checker `bchkT natT` fixed across ambient theories gives the strict universal hierarchy `iGL ⊊ PL_nat ⊊ PL_cl_natBox` ([`strict_fixed_checker_hierarchy`](Incomplete/Int/ElimDNE.lean#L909-L911), with separating letterless witnesses [`strict_modal_separation`](Incomplete/Int/ElimDNE.lean#L981-L982)). With each theory using its own checker (`bchkT natT` vs `bchkT clT`), [`own_checker_separation`](Incomplete/Int/ElimDNE.lean#L942-L947) establishes `PL_cl A ↔ Modal.GL A.toModal` ([`PL_cl_iff_GL`](Incomplete/Int/ElimDNE.lean#L882)), `iGL ⊊ PL_nat`, `iGL ⊊ PL_cl`, `PL_cl ⊄ PL_nat` (at `¬¬□⊥ → □⊥`), and `PL_cl ⊄ PL_cl_natBox` (at the letterless formula `□(□⊥ ∨ ¬□⊥)`), showing that extending `natEnv ≤ clEnv` does not justify swapping checkers under boxes. The reverse own-checker inclusion `PL_nat ⊆ PL_cl` is not proved (and mirrors the failure of `PL(HA) ⊆ GL` in first-order arithmetic): Leivant's principle `□(p ∨ q) → □(□p ∨ □q)` ([`not_PL_cl_leivant`](Incomplete/Int/ElimDNE.lean#L962-L963)) and the letterless formula `□(□⊥ ∨ ¬□⊥) → □□⊥` ([`not_PL_cl_lem_imp_box2Bot`](Incomplete/Int/ElimDNE.lean#L969-L970)) lie outside `PL_cl`, while deciding their status in `PL_nat` requires an internalized sconing/Aczel-slash certificate compiler inside `bounded natEnv`. In the bimodal pair `(natEnv, clEnv)`, [`bimodal_ignition_realization`](Incomplete/Int/ElimDNE.lean#L1001-L1002) realizes the three-zone stratification: `□_c` and `□ᵢ` lock together on every iterated consistency rung `□^n ⊥`, yet separate at letterless LEM `X₀ := □ᵢ⊥ ∨ ¬□ᵢ⊥`, leaving `□_c X₀ → □ᵢ X₀` unprovable even in `clEnv`.
 
 ## Design
 
@@ -382,7 +397,7 @@ nu tasks.nu fmt
 nu tasks.nu check
 ```
 
-Every theorem depends only on `propext`, `Classical.choice`, and `Quot.sound`. The certificate checker `Cert.check` and its soundness and completeness depend on no `Classical.choice`; `incomplete_of_wf` and `incomplete_rosser` reach it only through lean4lean's `keptFieldsBy` and `keptLiftBy` and through core's `Char` and `String` lemmas under the numbering of names. The codebase contains no `sorry`, `native_decide`, or custom `axiom`.
+Every theorem depends only on `propext`, `Classical.choice`, and `Quot.sound`. The certificate checker `Cert.check` and its soundness and completeness depend on no `Classical.choice`; `incomplete_of_wf` and `incomplete_rosser` reach it only through lean4lean's `keptFieldsBy` and `keptLiftBy` and through core's `Char` and `String` lemmas under the numbering of names. Likewise, the external and internalized Friedman translations (`Friedman.friedman_closed`, `ElimDNE.friedman_main_obj`, `bsigma_conservative_provC`, `bprov_cl_imp_nat_provC`, `bcon_iterated_lock`, `bmarkov_formalized`) are purely syntactic (`ZFSet`-free, producing constructive object-level `natEnv` proofs), while their ambient Lean proofs inherit `Classical.choice` transitively through `natEnv_tables` / `String.ofList_injective` and `encExpr` / `Char.ordinal` (as reported by `#print axioms`). `IModal.HMA.sound` depends on no axioms, and the finite Heyting refutations in [Modal/Int.lean](Incomplete/Modal/Int.lean) depend only on `propext`. The codebase contains no `sorry`, `native_decide`, or custom `axiom`.
 
 Markdown links to Lean declarations are managed automatically ([nix/lean-anchors.py](nix/lean-anchors.py)): write single-line `` [`symbol`](Incomplete/File.lean) `` or `[label](Incomplete/File.lean "lean:symbol")` (titles without the `lean:` prefix remain ordinary tooltips on file links). After editing Lean or Markdown sources, run `nu tasks.nu fmt` (`nix fmt`) to refresh `#L` signature spans and table alignment, then `nu tasks.nu check` (`nix flake check`) to verify formatting, symbol spans (`checks.lean-anchors`), and relative file and heading links (`checks.links`). Any other rendered `.lean#...` line link (unmanaged, reference-style, multiline, HTML, or with a query) is rejected; escaped and code-span examples are left as written.
 
@@ -496,6 +511,7 @@ open Incomplete
 #print axioms bnot_lem
 #print axioms bnot_dne_boxBot
 #print axioms bnot_internal_dp
+#print axioms Friedman.friedman_closed
 #print axioms bsigma_conservative_provC
 #print axioms bsigma_conservative_bprovN
 #print axioms bsigma_conservative_bprov
@@ -510,6 +526,7 @@ open Incomplete
 #print axioms bhole_dne_boxBot
 #print axioms bhole_lem_boxBot
 #print axioms bprovN_ne_bprov
+#print axioms ElimDNE.friedman_main_obj
 #print axioms ElimDNE.bprov_cl_imp_nat_of_extractor
 #print axioms bprov_cl_imp_nat_false
 #print axioms bprov_cl_imp_nat_provC
@@ -518,6 +535,16 @@ open Incomplete
 #print axioms bcon_nat_iff_cl
 #print axioms bcon_iterated_lock
 #print axioms bmarkov_formalized
+#print axioms PL_cl_iff_GL
+#print axioms iGL_subset_PL_nat
+#print axioms iGL_subset_PL_cl
+#print axioms PL_nat_subset_PL_cl_natBox
+#print axioms strict_fixed_checker_hierarchy
+#print axioms not_PL_cl_subset_PL_nat
+#print axioms not_PL_cl_subset_PL_cl_natBox
+#print axioms own_checker_separation
+#print axioms not_PL_cl_leivant
+#print axioms not_PL_cl_lem_imp_box2Bot
 #print axioms strict_modal_separation
 #print axioms bimodal_ignition_realization
 ```

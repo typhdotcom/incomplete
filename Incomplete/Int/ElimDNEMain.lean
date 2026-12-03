@@ -1110,7 +1110,7 @@ set_option maxHeartbeats 400000 in
 every bounded `clT`-derivation `BDeriv clT g e1 e2 T` under a well-formed `(g, γ)` satisfies
 `TyOKT` and (whenever `flevelT e1 γ = 0`) inhabits `ElT (encExpr A) (erT (encExpr A) T γ)`
 with `erT (encExpr A) T γ : Prop` inside `BDeriv natT (fCtxT (encExpr A) g γ)`.
-Purely syntactic: zero `ZFSet`, zero `Classical.choice`. -/
+Purely syntactic (`ZFSet`-free, constructive object-level output). -/
 theorem friedman_main_obj {A : VExpr} (hA : BDefEq natEnv [] A A (.sort .zero))
     {g γ e1 e2 T : VExpr}
     (hg : Tm env Γ g) (hγ : Tm env Γ γ) (he1 : Tm env Γ e1) (he2 : Tm env Γ e2) (hT : Tm env Γ T)
