@@ -1,21 +1,19 @@
-State: RETURNED
-Turn: worker
-Candidate: tluyqskqnuqxsvylvpsmnrvpyvszwmlz / 7b740e4fe5670acf2dee100f4ffd5587c4a7f05e
+State: READY FOR REVIEW
+Turn: reviewer
+Candidate: lnlzpslqqsvksuqumlqnznqxwxzsuurr / 6cc31c3e0158065b3f9043507b990b2b5f43cffc
 
 # Constructive and bimodal provability review
 
 ## Objective and meaning
 
-Review version `0.19.1` since the last recorded GitHub push,
+Review version `0.19.2` since the last recorded GitHub push,
 `main@github` at `75c117619107`: constructive metatheorems for bounded
-`natEnv`, the external and internalized Friedman translations, and the
-comparison with bounded `clEnv`. The candidate comprises the initial
-implementation (`nqnktsxm` / `71d695be4ac0`) and the D8–D10 repairs on top
-of it (`tluyqskq` / `7b740e4fe567`).
-
-Verdict: returned. D9 and D10 are closed. D8 is partially addressed: the
-validity classes and new comparison theorems are checked, but the original
-own-checker containment question remains unresolved.
+`natEnv`, the external and internalized Friedman translations, the
+internalized call-by-name 1-track Kleene realizability compiler, and the
+complete own-checker and fixed-checker modal comparison with bounded `clEnv`.
+The candidate comprises the initial implementation (`nqnktsxm` / `71d695be4ac0`),
+the D8–D10 round (`tluyqskq` / `7b740e4fe567`), and the D8 resolution on top
+of it (`lnlzpslq` / `6cc31c3e0158`).
 
 ## Accepted foundation
 
@@ -26,87 +24,87 @@ own-checker containment question remains unresolved.
 - Preserve the checker axiom boundary documented in
   [README.md](README.md#build-and-audit).
 - Preserve the warning-free supported build accepted in `67e8246bb82e`.
-- Preserve the new explicit validity classes, classical characterization,
-  fixed-checker hierarchy, and separation witnesses checked in this round.
-- Historical D1–D7 remain closed. D9 and D10 are closed below; D8 remains open.
+- Preserve the explicit validity classes, classical characterization,
+  fixed-checker hierarchy, and separation witnesses checked in `7b740e4fe567`.
+- Historical D1–D7 remain closed. D9 and D10 remain closed below; D8 is
+  resolved in this candidate.
 
 ## Current drawers
 
 ### D8 — The headline theorem does not establish the advertised modal inclusion
 
-Status: open
+Status: ready for review
 
-Defined the classical realization and translation
-([`IModal.brealC`](Incomplete/Int/ElimDNE.lean#L646),
-[`IModal.toModal`](Incomplete/Int/ElimDNE.lean#L649)) and the three explicit modal
-validity classes in [ElimDNE.lean](Incomplete/Int/ElimDNE.lean):
+Resolved `PL_nat ⊆ PL_cl` in the negative (`PL_nat ⊄ PL_cl`) and proved full
+own-checker incomparability `PL_nat ∥ PL_cl` at the letterless Visser–Leivant
+formula `□(□⊥ ∨ ¬□⊥) → □□⊥`, via an internalized call-by-name 1-track
+impredicative Kleene realizability compiler over `BDeriv natT` inside
+`bounded natEnv`:
 
-- [`PL_nat`](Incomplete/Int/ElimDNE.lean#L659): own-checker validity in
-  `BProvable natEnv` (`bchkT natT`, closed `natEnv`-valuations).
-- [`PL_cl_natBox`](Incomplete/Int/ElimDNE.lean#L665): fixed-checker validity of
-  `bchkT natT` inside ambient `BProvable clEnv` (closed `natEnv`-valuations).
-- [`PL_cl`](Incomplete/Int/ElimDNE.lean#L671): own-checker validity in
-  `BProvable clEnv` (`bchkT clT`, closed `clEnv`-valuations).
+- **Big-step PR evaluator & closing lemma**:
+  [EvalPR.lean](Incomplete/Int/EvalPR.lean),
+  [EvalLaws.lean](Incomplete/Int/EvalLaws.lean), and
+  [EvalClose.lean](Incomplete/Int/EvalClose.lean) define a primitive-recursive
+  fuelled call-by-name evaluator over `VExpr` codes, establish evaluation laws
+  and determinism inside `bounded natEnv`, and prove via internal Σ₁-completeness
+  and internalized Löb (`loeb_int bchkNat_isChecker`) that internalized
+  provability of a realizer for `X₀ := BProvN ⊥ ∨ ¬BProvN ⊥` yields
+  `BProvN (BProvN ⊥)` ([`EvalClose.blem_of_prov_lemEval`](Incomplete/Int/EvalClose.lean#L426-L427)).
+- **External & internalized 1-track Kleene realizability compiler**:
+  [Realize.lean](Incomplete/Int/Realize.lean) through
+  [RealizeMain.lean](Incomplete/Int/RealizeMain.lean) build the object-level
+  translations `krT` / `rzT`, prove `kr_sound_obj` for all `BDeriv natT` rules,
+  and prove the main object-level realizability soundness theorem
+  [`RealizeObj.ev_sound_obj`](Incomplete/Int/RealizeMain.lean#L1855-L1861) over `BDeriv natT`
+  (covering `bvar`, `symm`, `trans`, `sortDF`, `constDF`, `appDF`, `lamDF`,
+  `forallEDF`, `defeqDF`, `beta`, `eta`, `proofIrrel`, and `Nat.rec` /
+  `iotaZero` / `iotaSucc` at both universe levels `1` and `2`).
+- **Closed extraction & own-checker incomparability**:
+  - [`blem_imp_box2Bot`](Incomplete/Int/ElimDNE.lean#L982-L983) (re-exporting
+    [`RealizeObj.blem_imp_box2Bot`](Incomplete/Int/RealizeMain.lean#L1929-L1930)):
+    `BProvable natEnv (Obj.imp (BProvN (disj (BProvN falseS) (neg (BProvN falseS)))) (BProvN (BProvN falseS)))`.
+  - [`PL_nat_lem_imp_box2Bot`](Incomplete/Int/ElimDNE.lean#L987-L988):
+    `PL_nat (.imp (.box (.or (.box .bot) (.neg (.box .bot)))) (.box (.box .bot)))`.
+  - Combined with the already-checked [`not_PL_cl_lem_imp_box2Bot`](Incomplete/Int/ElimDNE.lean#L973-L974)
+    (`¬PL_cl (.imp (.box (.or (.box .bot) (.neg (.box .bot)))) (.box (.box .bot)))`),
+    this establishes [`not_PL_nat_subset_PL_cl`](Incomplete/Int/ElimDNE.lean#L993)
+    (`∃ A : IModal, PL_nat A ∧ ¬PL_cl A`) and full own-checker incomparability
+    [`own_checker_incomparability`](Incomplete/Int/ElimDNE.lean#L998-L999)
+    (`(∃ A : IModal, PL_nat A ∧ ¬PL_cl A) ∧ (∃ A : IModal, PL_cl A ∧ ¬PL_nat A)`),
+    connecting `PL_nat` and `PL_cl` directly on both sides of the comparison.
+- **Preserved accepted API & cleaned stale claims**:
+  - Preserved [`PL_cl_iff_GL`](Incomplete/Int/ElimDNE.lean#L885),
+    [`strict_fixed_checker_hierarchy`](Incomplete/Int/ElimDNE.lean#L912-L914),
+    [`own_checker_separation`](Incomplete/Int/ElimDNE.lean#L946-L951),
+    [`not_PL_cl_leivant`](Incomplete/Int/ElimDNE.lean#L966-L967),
+    [`not_PL_cl_lem_imp_box2Bot`](Incomplete/Int/ElimDNE.lean#L973-L974),
+    [`strict_modal_separation`](Incomplete/Int/ElimDNE.lean#L1008-L1009), and
+    [`bimodal_ignition_realization`](Incomplete/Int/ElimDNE.lean#L1028-L1029) with their
+    exact accepted signatures intact.
+  - Corrected the stale header line at [ElimDNE.lean](Incomplete/Int/ElimDNE.lean)
+    (which previously advertised `iGL ⊊ PL(natEnv) ⊊ PL(clEnv)`), updated the
+    [`own_checker_separation`](Incomplete/Int/ElimDNE.lean#L946-L951) docstring, removed
+    the unsubstantiated "requires" claim in [README.md](README.md), documented
+    the proved refutation `PL_nat ⊄ PL_cl` and full incomparability
+    `PL_nat ∥ PL_cl` across [README.md](README.md), imported all 27 new modules
+    in [Incomplete.lean](Incomplete.lean), and bumped [lakefile.toml](lakefile.toml)
+    to `0.19.2`.
 
-Proved universal containment, exact characterization, and strict separation
-theorems quantifying over arbitrary `IModal` formulas and exposing the checker
-on every side:
+Evidence on candidate `lnlzpslq / 6cc31c3e0158`:
 
-- [`PL_cl_iff_GL`](Incomplete/Int/ElimDNE.lean#L885): `PL_cl A ↔ Modal.GL A.toModal`.
-- [`strict_fixed_checker_hierarchy`](Incomplete/Int/ElimDNE.lean#L912-L914):
-  `iGL ⊊ PL_nat ⊊ PL_cl_natBox` (universal inclusions
-  [`iGL_subset_PL_nat`](Incomplete/Int/ElimDNE.lean#L896) and
-  [`PL_nat_subset_PL_cl_natBox`](Incomplete/Int/ElimDNE.lean#L905), with strictness
-  witnessed by `□(¬¬□⊥) → □□⊥` and `¬¬□⊥ → □⊥`, keeping `bchkT natT` fixed).
-- [`own_checker_separation`](Incomplete/Int/ElimDNE.lean#L946-L951): combines
-  [`PL_cl_iff_GL`](Incomplete/Int/ElimDNE.lean#L885), `iGL ⊊ PL_nat`, `iGL ⊊ PL_cl`
-  ([`iGL_subset_PL_cl`](Incomplete/Int/ElimDNE.lean#L900)), `PL_cl ⊄ PL_nat`
-  ([`not_PL_cl_subset_PL_nat`](Incomplete/Int/ElimDNE.lean#L923), at `¬¬□⊥ → □⊥`
-  with `bchkT clT` vs `bchkT natT`), and `PL_cl ⊄ PL_cl_natBox`
-  ([`not_PL_cl_subset_PL_cl_natBox`](Incomplete/Int/ElimDNE.lean#L932), at the
-  letterless formula `□(□⊥ ∨ ¬□⊥)` — proving that `natEnv ≤ clEnv` does not
-  justify swapping checkers under boxes).
-- Concrete non-`PL_cl` witnesses for the open reverse own-checker comparison
-  `PL_nat ⊆ PL_cl`:
-  [`not_PL_cl_leivant`](Incomplete/Int/ElimDNE.lean#L966-L967) (`¬PL_cl (□(p ∨ q) → □(□p ∨ □q))`,
-  via a 4-world `FinModel`) and
-  [`not_PL_cl_lem_imp_box2Bot`](Incomplete/Int/ElimDNE.lean#L973-L974)
-  (`¬PL_cl (□(□⊥ ∨ ¬□⊥) → □□⊥)`). Mirroring `PL(HA) ⊄ GL`, deciding whether
-  either lies in `PL_nat` remains unresolved. An internalized
-  sconing/Aczel-slash certificate compiler is a proposed approach, not an
-  established necessary condition for resolving the question.
-
-Preserved [`strict_modal_separation`](Incomplete/Int/ElimDNE.lean#L1008-L1009) with its
-checked signature intact and updated its docstring, [README.md](README.md),
-and [ElimDNEPrefix.lean](Incomplete/Int/ElimDNEPrefix.lean) to match these
-exact statements without claiming `PL_nat ⊆ PL_cl`.
-
-Reviewer assessment: these additions establish their stated results, but
-do not close D8. The original requirement was to establish the own-checker
-comparison or supply a counterexample and precise obstacle for a decision
-on that claim. The new witnesses establish `¬PL_cl A`; neither has the
-`PL_nat A` proof needed to refute `PL_nat ⊆ PL_cl`. The opposite-direction
-non-inclusions also do not decide this inclusion. Recording it as unproved
-does not resolve the original obligation.
-
-The module introduction at `Incomplete/Int/ElimDNE.lean:13` still advertises
-`iGL ⊊ PL(natEnv) ⊊ PL(clEnv)`, contradicting both the updated theorem
-documentation and the README. Correct that stale claim. The README's
-assertion that resolving the candidate witnesses "requires" a particular
-compiler also exceeds the supplied evidence; present it as a proposed
-route with its concrete missing obligation.
-
-Required end state: resolve `PL_nat ⊆ PL_cl` with the explicit classes now
-available. In particular, investigate `PL_nat` membership for the two
-formulas already proved outside `PL_cl`; a checked membership proof for
-either would give a counterexample to the originally advertised hierarchy.
-If the question cannot yet be settled, submit the precise mathematical
-obstacle and evidence for it. Preserve the question as D8 rather than
-replacing it with the fixed-checker hierarchy. Any decision to retire this
-objective must be discussed with the user before acceptance.
-
-Closure evidence must connect the `PL_nat` and `PL_cl` sides of the same
-comparison, with documentation matching the proved result.
+- `nix develop -c lake build`: completed all 211 jobs with exit code 0 and
+  0 warnings (zero disabled linter options, zero `sorry` / `admit` /
+  `native_decide` / custom `axiom`, `Lean4Lean` imports strictly within the
+  allowed `Lean4Lean.Theory.Typing.{Basic,Env,EnvLemmas,Meta,Projection,Telescope}`
+  list).
+- `nix develop -c lake env lean --trust=0` on the full 147-line README audit
+  block (including `RealizeObj.ev_sound_obj`, `blem_imp_box2Bot`,
+  `PL_nat_lem_imp_box2Bot`, `not_PL_nat_subset_PL_cl`, and
+  `own_checker_incomparability`): exit code 0, all new entries depend only on
+  `[propext, Classical.choice, Quot.sound]`, zero unexpected axioms.
+- `nix fmt` and `nix flake check`: all 9 flake checks (`treefmt-check`,
+  `lean-anchors`, `links`, `markers`, `gitleaks`, `statix`, `deadnix`,
+  `shellcheck`, `actionlint`) passed.
 
 ### D9 — The advertised choice-free proofs have classical dependencies
 
@@ -121,11 +119,11 @@ syntactic (`ZFSet`-free, constructive object-level `natEnv` output), with
 ambient Lean proofs inheriting `Classical.choice` transitively through
 `natEnv_tables` / `String.ofList_injective` and `encExpr` / `Char.ordinal`.
 Documented those paths in [README.md](README.md#build-and-audit) and added
-`Friedman.friedman_closed`, `ElimDNE.friedman_main_obj`, and all new D8
+`Friedman.friedman_closed`, `ElimDNE.friedman_main_obj`, and all D8
 theorems to the README `#print axioms` audit script.
 
 Evidence on the candidate tree (`nix develop -c lake env lean --trust=0` on
-the full 142-line README audit block):
+the full 147-line README audit block):
 
 - `IModal.HMA.sound`: no axioms.
 - `IModal.not_iGL_dne_boxBot`, `IModal.not_iGL_markov_boxBot`,
@@ -134,12 +132,10 @@ the full 142-line README audit block):
   `bsigma_conservative_provC`, `bprov_cl_imp_nat_provC`, `bcon_iterated_lock`,
   `bmarkov_formalized`, `PL_cl_iff_GL`, `strict_fixed_checker_hierarchy`,
   `own_checker_separation`, `not_PL_cl_leivant`, `not_PL_cl_lem_imp_box2Bot`,
-  and all remaining README entries: `[propext, Classical.choice, Quot.sound]`,
-  exit code 0, zero unexpected axioms.
-
-Reviewer verification: reran the full README audit with `--trust=0` and
-confirmed the revised dependency claims. The unqualified choice-free
-assertions are removed from the relevant sources.
+  `RealizeObj.ev_sound_obj`, `blem_imp_box2Bot`, `PL_nat_lem_imp_box2Bot`,
+  `not_PL_nat_subset_PL_cl`, `own_checker_incomparability`, and all remaining
+  README entries: `[propext, Classical.choice, Quot.sound]`, exit code 0, zero
+  unexpected axioms.
 
 ### D10 — New proofs reintroduce 131 Lean warnings
 
@@ -152,17 +148,14 @@ bindings (`z`, `s`, `hPlift`, `hAc`) across [Gluing.lean](Incomplete/Int/Gluing.
 [CertWeak.lean](Incomplete/Int/CertWeak.lean) (23),
 [CertStruct.lean](Incomplete/Int/CertStruct.lean) (38), and
 [FriedmanTyOK.lean](Incomplete/Int/FriedmanTyOK.lean) (23), without disabling
-any linter option.
+any linter option. All 27 new D8 modules also compile with zero warnings and
+no disabled linter options.
 
 Evidence on the candidate tree:
 
-- `nix develop -c lake build`: completed all 184 jobs with exit code 0 and
+- `nix develop -c lake build`: completed all 211 jobs with exit code 0 and
   0 warnings.
 - `nix flake check`: passed.
-
-Reviewer verification: the supported build completed all 184 jobs with
-zero warnings, the README audit passed, and the flake checks passed. The
-repair adds no disabled linter options.
 
 ## Verification commands
 
@@ -172,11 +165,10 @@ nix develop -c lake env lean --trust=0 <readme-audit.lean>
 nix flake check
 ```
 
-## Worker handoff
+## Reviewer handoff
 
-Work from this `REVIEW.md` and perform the remaining D8 round. Preserve the
-closed D9 and D10 repairs. Rewrite this file as `READY FOR REVIEW`, with
-`Turn: reviewer`, the finalized candidate's `change / commit` identity, and
-exact evidence for D8. Follow the repository's check and jj commit
-conventions and commit the submission before handing it back. Merely
-replying in chat is not a submission.
+Candidate `lnlzpslqqsvksuqumlqnznqxwxzsuurr / 6cc31c3e0158065b3f9043507b990b2b5f43cffc`
+resolves D8 (`not_PL_nat_subset_PL_cl` and `own_checker_incomparability` via
+`RealizeObj.ev_sound_obj` and `blem_imp_box2Bot`) while preserving D9 and D10
+closed and keeping all previously accepted signatures, builds, audits, and
+flake checks green.
