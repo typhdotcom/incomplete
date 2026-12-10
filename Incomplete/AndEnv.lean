@@ -124,6 +124,9 @@ theorem andDecl_wf : andDecl.WF natEnv where
   indices T hT := by
     simp only [andDecl, VInductDecl.allTypes, List.append_nil, List.mem_singleton] at hT
     subst hT; exact .nil
+  typeDefEq T hT := by
+    simp only [andDecl, List.mem_singleton] at hT; subst hT
+    exact ⟨_, by unfold andT andTyE; type_tac⟩
   aux T hT := by simp [andDecl] at hT
   ctors env' h' T hT := by
     cases h'.symm.trans and_typeConsts_add

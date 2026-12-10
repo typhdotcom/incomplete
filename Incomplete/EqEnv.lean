@@ -112,6 +112,9 @@ theorem eqDecl_wf : eqDecl.WF natEnv where
   indices T hT := by
     simp only [eqDecl, VInductDecl.allTypes, List.append_nil, List.mem_singleton] at hT
     subst hT; exact .cons ⟨_, HasType.bvar (.succ .zero)⟩ .nil
+  typeDefEq T hT := by
+    simp only [eqDecl, List.mem_singleton] at hT; subst hT
+    exact ⟨_, by unfold eqTyE; type_tac⟩
   aux T hT := by simp [eqDecl] at hT
   ctors env' h' T hT := by
     cases h'.symm.trans eq_typeConsts_add

@@ -5,12 +5,12 @@ defaultTargets = ["Incomplete"]
 [[require]]
 name = "batteries"
 git = "https://github.com/leanprover-community/batteries"
-rev = "v4.34.0"
+rev = "v4.37.0-rc1"
 
 [[require]]
 name = "lean4lean"
 git = "https://github.com/typhdotcom/lean4lean"
-rev = "19acdf081dc3982b54cdcb0e7166bad4717b170a"
+rev = "81dcc246046ce3a579e0ccdbab35a1798c719fd7"
 
 [[lean_lib]]
 name = "Incomplete"

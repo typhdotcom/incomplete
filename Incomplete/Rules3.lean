@@ -385,7 +385,6 @@ theorem certNum_extra {R : Nat → Bool} (hR : R 12 = true) {n : Nat} (h : n % 1
       then 0 else 1 := by
   rw [certNum, decCert_extra h, ← extraOK_eq]
   simp only [Cert.usesOnly, Cert.check, Cert.tag, hR, Bool.true_and, decJudg_Γ, Tables.deciders]
-  rfl
 
 def extraEntryC (d : VDefEq) : PR :=
   andz (eqz (lenAt (restC 2 xC)) (numC d.uvars)) <| andz (allAt (restC 2 xC)) <|

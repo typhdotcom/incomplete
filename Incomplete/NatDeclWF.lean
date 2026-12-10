@@ -32,6 +32,9 @@ theorem natDecl_wf : natDecl.WF .empty where
   indices T hT := by
     simp only [natDecl, VInductDecl.allTypes, List.append_nil, List.mem_singleton] at hT
     subst hT; exact .nil
+  typeDefEq T hT := by
+    simp only [natDecl, List.mem_singleton] at hT; subst hT
+    exact ⟨_, HasType.sort trivial⟩
   aux T hT := by simp [natDecl] at hT
   ctors env' h' T hT := by
     have e : env' = envN := Option.some.inj (h'.symm.trans typeConsts_add)

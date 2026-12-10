@@ -93,7 +93,7 @@ theorem bits_ofBits : ∀ bs : List Bool, bits (ofBits bs) = bs
 
 theorem bits_length (p : Nat) : (bits p).length = bitLen p := by
   by_cases h : p = 0
-  · subst h; simp [bits, bitLen]; decide
+  · subst h; simp [bits, bitLen]
   · rw [bits, dite_eq_right h, List.length_cons, bits_length ((p + 1) / 2 - 1), bitLen, bitLen]
     have hge : 2 ≤ p + 1 := by omega
     have hsub : (p + 1) / 2 - 1 + 1 = (p + 1) / 2 := by omega

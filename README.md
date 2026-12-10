@@ -370,7 +370,7 @@ Keeping the constructive checker `bchkT natT` fixed across ambient theories give
 
 Four architectural choices keep the development compact despite targeting a dependent type theory rather than first-order arithmetic:
 
-- **`Nat` is the only inductive type required.** Propositional connectives, quantifiers, and Leibniz equality are impredicatively encoded in `Prop`, and `0 ≠ succ n` uses large elimination of `Nat` into `Prop`. Base arithmetic ([`natEnv_wf`](Incomplete/NatDeclWF.lean#L92)) is therefore a single inductive declaration added to the empty environment.
+- **`Nat` is the only inductive type required.** Propositional connectives, quantifiers, and Leibniz equality are impredicatively encoded in `Prop`, and `0 ≠ succ n` uses large elimination of `Nat` into `Prop`. Base arithmetic ([`natEnv_wf`](Incomplete/NatDeclWF.lean#L95)) is therefore a single inductive declaration added to the empty environment.
 - **Kleene normal form separates recursion from search.** Machines are total primitive recursive terms ([`PR`](Incomplete/PR.lean#L15)) paired with one outer `∃ k` search. Every partial recursive function has this shape, while the object theory only ever evaluates total primitive recursive functions on numerals by β- and ι-conversion ([`PR.adequate`](Incomplete/Adequacy.lean#L128-L129)).
 - **Gödel numbering is a bijection.** Names, universe levels, expressions, judgments, and 16-rule derivation trees ([`Cert`](Incomplete/Cert.lean#L45)) map bijectively to `Nat` ([`decCert_enc`](Incomplete/Encode.lean#L382), [`encCert_dec`](Incomplete/Encode.lean#L417)). Every natural number is a valid syntactic object, so neither external nor internal proof checkers need well-formedness guards against junk codes.
 - **One internal development serves both regimes.** Object-level proof theory in [Incomplete/Obj/](Incomplete/Obj) (equipped with a custom natural-deduction tactic mode for nameless de Bruijn terms) is parameterized over an abstract typing interface ([`ObjEnv`](Incomplete/Obj/Typing.lean#L41)) and checker interface ([`IsChecker`](Incomplete/Obj/Checker.lean#L33)), instantiated once for full `VEnv` typing and once for `BDefEq` to prove internal Σ₁-completeness ([`ok_exists`](Incomplete/Obj/Sigma.lean#L474)) and everything downstream.
@@ -389,13 +389,13 @@ Every module in [Incomplete/](Incomplete) opens with a docstring summarizing its
 
 ## Dependency
 
-[lakefile.toml](lakefile.toml) pins [typhdotcom/lean4lean](https://github.com/typhdotcom/lean4lean) (a fork of [digama0/lean4lean](https://github.com/digama0/lean4lean)) at [`19acdf081dc3`](https://github.com/typhdotcom/lean4lean/commit/19acdf081dc3982b54cdcb0e7166bad4717b170a). Core typing and definitional equality come from upstream; this repository uses three theory-level additions from the fork:
+[lakefile.toml](lakefile.toml) pins [typhdotcom/lean4lean](https://github.com/typhdotcom/lean4lean) (a fork of [digama0/lean4lean](https://github.com/digama0/lean4lean)) at [`81dcc246046c`](https://github.com/typhdotcom/lean4lean/commit/81dcc246046ce3a579e0ccdbab35a1798c719fd7). Core typing and definitional equality come from upstream; this repository uses three theory-level additions from the fork:
 
 - **Concrete inductive declarations** (`Theory/VEnv.lean`, `Theory/Inductive.lean`, `Theory/Typing/Env.lean`): `VInductDecl.WF`, recursor and iota-rule generation, `VEnv.addInduct`, and the `GeneratedWF` obligation that generated recursors and iota rules are well typed (discharged for `Nat` in [NatDeclWF.lean](Incomplete/NatDeclWF.lean)).
 - **Primitive projections and structure η** (`Theory/Typing/Basic.lean`): `VExpr.proj`, `VEnv.inducts`, and the `IsDefEq` rules `projDF`, `projIota`, and `projEta` with their `ProjAllowed` side conditions (included in the full-theory checker in [Cert.lean](Incomplete/Cert.lean) and [ProjRules.lean](Incomplete/ProjRules.lean), and omitted from `BDefEq`).
 - **Environment and telescope lemmas** (`Theory/Typing/{EnvLemmas,Projection,Telescope}.lean`): `VEnv.WF.ordered`, `VDecl.WF.le`, `IsDefEq.appN_substT`, and `IsDefEq.lams_beta`.
 
-The proofs do not depend on the fork's kernel verification, runtime-model axioms, or open injectivity assumptions; direct imports are limited to `Lean4Lean.Theory.Typing.{Basic,Env,EnvLemmas,Meta,Projection,Telescope}`. The toolchain is Lean `v4.34.1` ([lean-toolchain](lean-toolchain)) with `batteries` `v4.34.0`; lean4lean itself pins `v4.33.0-rc2` for its kernel replica and regression tests.
+The proofs do not depend on the fork's kernel verification, runtime-model axioms, or open injectivity assumptions; direct imports are limited to `Lean4Lean.Theory.Typing.{Basic,Env,EnvLemmas,Meta,Projection,Telescope}`. The toolchain is Lean `v4.37.0-rc1` ([lean-toolchain](lean-toolchain)) with `batteries` `v4.37.0-rc1`, matching lean4lean.
 
 ## Build and audit
 
