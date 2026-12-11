@@ -5,11 +5,9 @@ import Incomplete.Int.Bimodal
 # Object-level expression and context operations
 
 Reusable `Obj`-level machinery for encoded `VExpr`s and contexts (`encList encExpr`):
+- `insCtxC`/`insCtxT` and `delCtxC`/`delCtxT` (`PR` codes and step equations);
 - `pair_fst_snd`, `zero_or_succ`, `cases_expr`, `expr_ind` (7-way constructor induction);
-- `lookT` step equations (`lookT_zero`, `lookT_cons_zero`, `lookT_cons_succ_*`);
-- `liftT`/`instT` commutation identities;
-- `liftT_tmplE` and `instT_tmplE` for `ClosedN` template expressions;
-- `insCtxC`/`insCtxT` and `delCtxC`/`delCtxT` with `lookT` equations.
+- `lookT` step equations (`lookT_zero`, `lookT_cons_zero`, `lookT_cons_succ_*`).
 -/
 
 namespace Incomplete.ExprPR

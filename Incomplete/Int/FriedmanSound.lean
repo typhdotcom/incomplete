@@ -1,5 +1,17 @@
 import Incomplete.Int.FriedmanSoundCore
 
+/-!
+# Internalized Friedman Soundness (Theorems 1, 2, and A)
+
+Continues `FriedmanSoundCore` inside any `ObjEnv env` (in particular `bounded natEnv`):
+- **Theorem 1 (`bdefeq_sorts_ok_obj`)**: every `BDeriv clT` judgment in a `CtxSortsOKT` context
+  preserves `sortsOKT = 0`;
+- **Theorem 2 (`bdefeq_flevel_obj`)**: every `BDeriv clT` judgment under `FLevelOKT g γ` preserves
+  `flevelT` and satisfies `S (flevelT e1 γ) = flevelT T γ`;
+- **Theorem A (`er_sound_obj`)**: every `BDeriv clT` judgment with `1 ≤ flevelT e1 γ` translates
+  under `erT` to a `BDeriv natT` judgment in `erCtxT`.
+-/
+
 namespace Incomplete.FriedmanSound
 open Lean4Lean
 open Obj hiding tlL

@@ -1,25 +1,17 @@
 import Incomplete.Int.FriedmanCtxCore
 
 /-!
-# Internalized Friedman Soundness (Theorems 1, 2, and A)
+# Internalized Friedman Soundness Core Helpers (`FriedmanSoundCore`)
 
-Inside any `ObjEnv env` (in particular `bounded natEnv`), proves the first three internalized
-pillars of the Friedman $A$-translation on bounded `clT`-certificates (`BDeriv clT`):
-
+Shared object-level evaluation and `BDeriv`/`BInhabT` combinators supporting Theorems 1, 2, and A
+in `FriedmanSound.lean`:
 1. **Level, level-list, constant, and template evaluation helpers**: `levT_zero`, `levT_succ`,
    `le1T_iff_levT`, `levT_imax_of_le1`, `le1T_imax_of_le1`, `lenAt_zero_eq`, `lenAt_one_elim`,
-   `le1At_one_elim`, `eqvAt_one_elim`, `flevelConstT_*`, `ev_tmplE_closed`, and concrete
-   `recTyT` / `iotaZero*T` / `iotaSucc*T` encodings;
+   `eqvAt_one_elim`, `flevelConstT_*`, `ev_tmplE_closed`, and parametric `recTyT` / `iotaZero*T` /
+   `iotaSucc*T` encodings;
 2. **`BDeriv` closed-derivation & `ElT` combinators**: `BDeriv_trueS_ty`, `BDeriv_trueI_ty`,
    `BDeriv_A_ty`, `BDeriv_sort_zero_of`, `BDeriv_to_sort_zero`, `BDeriv_pi_prop`,
-   `BDeriv_ElT_defeq`, `BDeriv_ElT_ty`, plus `BInhabT` (object-level `Thm (bounded natEnv)`)
-   and its `ElT` combinators;
-3. **Theorem 1 (`bdefeq_sorts_ok_obj`)**: every `BDeriv clT` judgment in a `sortsOKT`-valid
-   context has `sortsOKT = 0` on both sides and on the type;
-4. **Theorem 2 (`bdefeq_flevel_obj`)**: every `BDeriv clT` judgment under `FLevelOKT g γ`
-   preserves `flevelT` and satisfies `S (flevelT e1 γ) = flevelT T γ`;
-5. **Theorem A (`er_sound_obj`)**: every `BDeriv clT` judgment with `1 ≤ flevelT e1 γ`
-   translates under `erT` to a `BDeriv natT` judgment in `erCtxT`.
+   `BDeriv_ElT_defeq`, `BDeriv_ElT_ty`, `BInhabT`, and reusable `clT` leaf eliminators.
 -/
 
 namespace Incomplete.FriedmanSound

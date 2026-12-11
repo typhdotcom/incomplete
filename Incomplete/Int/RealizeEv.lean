@@ -3,15 +3,14 @@ import Incomplete.Int.RealizeInhab
 import Incomplete.Int.EvalClose
 
 /-!
-# Internalized Realizability Soundness (`ev_sound_obj`) and Refutation of `PL_nat ⊆ PL_cl`
+# Evaluation Inclusion and Realizability Invariants (`RealizeEv`)
 
-Proves Theorem B (`ev_sound_obj`) over `bounded natEnv`: every `BDeriv natT g e1 e2 A`
-is realized by its code under any valid `(Δ, g, γ, θ, sh, st, ρ)` environment, and closes
-the chain with `blem_imp_box2Bot`:
-```
-  BProvN (disj (BProvN ⊥) (neg (BProvN ⊥))) →ₒ BProvN (BProvN ⊥)
-```
-inside `bounded natEnv`, refuting `PL_nat ⊆ PL_cl`.
+Defines the object-level evaluation inclusion and realizability invariants over `bounded natEnv`
+used to prove `ev_sound_obj` in `RealizeMain.lean`:
+- **Part 1**: backward evaluation inclusion (`EvalSub`, `EvalSubT`) and its closure laws;
+- **Part 2**: prefix context/state lifts (`StepLiftRel`, `PrefixLiftRel`), the realizability
+  invariants (`EvCasesSmallOK`, `EvCase4At`, `EvCase4OK`, `EvCasesOK`), and the environment
+  relation (`EvEnvRel`) with transport, lifting, and extension lemmas.
 -/
 
 namespace Incomplete.RealizeObj

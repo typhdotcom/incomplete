@@ -185,38 +185,6 @@ theorem iGL_sound (env : VEnv) (hwf : env.WF) (hext : natEnv ≤ env) {T : Table
 
 end IModal
 
-namespace BiModal
-
-/-- Bimodal realization in `(BProvable natEnv, BProvable clEnv)`: `□ᵢ` is `BProvN`, `□_c` is
-`BProv`. -/
-noncomputable def breal (σ : Nat → VExpr) : BiModal → VExpr
-  | var n => σ n
-  | bot => falseS
-  | and A B => conj (breal σ A) (breal σ B)
-  | or A B => disj (breal σ A) (breal σ B)
-  | imp A B => Obj.imp (breal σ A) (breal σ B)
-  | boxI A => BProvN (breal σ A)
-  | boxC A => BProv (breal σ A)
-
-theorem brealTy {σ : Nat → VExpr} (hσ : ∀ n, BDefEq natEnv [] (σ n) (σ n) (.sort .zero)) :
-    ∀ A : BiModal, BDefEq natEnv [] (A.breal σ) (A.breal σ) (.sort .zero)
-  | var n => hσ n
-  | bot => falseTy (env := bounded natEnv)
-  | and A B => conjTy (env := bounded natEnv) (brealTy hσ A) (brealTy hσ B)
-  | or A B => disjTy (env := bounded natEnv) (brealTy hσ A) (brealTy hσ B)
-  | imp A B => impTy (env := bounded natEnv) (brealTy hσ A) (brealTy hσ B)
-  | boxI _ => ProvTy (env := bounded natEnv) (bchkT natT) _
-  | boxC _ => ProvTy (env := bounded natEnv) (bchkT clT) _
-
-theorem breal_ofIModal (σ : Nat → VExpr) : ∀ A : IModal, (ofIModal A).breal σ = A.brealN σ
-  | .var _ | .bot => rfl
-  | .and A B => by simp [ofIModal, breal, IModal.brealN, IModal.realC, breal_ofIModal σ A, breal_ofIModal σ B]
-  | .or A B => by simp [ofIModal, breal, IModal.brealN, IModal.realC, breal_ofIModal σ A, breal_ofIModal σ B]
-  | .imp A B => by simp [ofIModal, breal, IModal.brealN, IModal.realC, breal_ofIModal σ A, breal_ofIModal σ B]
-  | .box A => by simp [ofIModal, breal, IModal.brealN, IModal.realC, BProvN, breal_ofIModal σ A]
-
-end BiModal
-
 /-! ### Solovay refutation of raw internalized Disjunction Property `□(A ∨ B) → □A ∨ □B` -/
 
 namespace Int

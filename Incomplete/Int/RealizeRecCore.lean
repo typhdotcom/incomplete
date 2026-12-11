@@ -3,9 +3,8 @@ import Incomplete.Int.RealizeRules
 /-!
 # Recursor Core Lemmas (`RealizeRecCore`)
 
-Object-level realizability soundness for `nat.rec` (`ev_rec_u1`, `ev_rec_u2`)
-and constant derivations (`ev_rule_constDF`), plus shared `krT`/`rzT`/typing
-lemmas for `recTyT`, `iotaZeroTyT`, and `iotaSuccTyT`.
+Shared `BDeriv`/`BInhabT`/`krT`/`rzT` helper lemmas for `Nat.rec`, `recTyT`, `iotaZeroTyT`,
+and `iotaSuccTyT`, supporting `ev_rec_u1`, `ev_rec_u2`, and `ev_rule_constDF` in `RealizeRec.lean`.
 -/
 
 namespace Incomplete.RealizeObj

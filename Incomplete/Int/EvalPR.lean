@@ -14,13 +14,10 @@ call-by-name reduction of encoded `VExpr`s (`Nat`) under `β` and `Nat.rec` `ι`
   - if `vn = Nat.zero`, evaluate `z ⇓ v`;
   - if `vn = app Nat.succ k`, evaluate `app (app s k) (app vf k) ⇓ v`.
 
-Inside any `ObjEnv env` (in particular `bounded natEnv`), this module proves:
-- All 7 introduction rules (`EvalT_val`, `EvalT_app_lam`, `EvalT_app_succ`, `EvalT_app_rec1/2/3`,
-  `EvalT_app_rec_zero`, `EvalT_app_rec_succ`), plus `EvalT_zero`, `EvalT_one`, `EvalT_lam`, `EvalT_rec*`;
-- Determinism (`EvalT_det`: `EvalT e v₁ → EvalT e v₂ → v₁ = v₂`);
-- Value idempotence (`EvalT_val_id`: `EvalT e v → EvalT v v`);
-- Left-application congruence (`EvalT_app_left`: `EvalT f vf → EvalT (app vf a) v → EvalT (app f a) v`);
-- Exact `β`/`ι` equivalences (`EvalT_beta`, `EvalT_iotaZero`, `EvalT_iotaSucc`).
+Inside any `ObjEnv env` (in particular `bounded natEnv`), this module proves all 7 introduction
+rules (`EvalT_val`, `EvalT_app_lam`, `EvalT_app_succ`, `EvalT_app_rec1/2/3`, `EvalT_app_rec_zero`,
+`EvalT_app_rec_succ`), plus `EvalT_zero`, `EvalT_one`, `EvalT_lam`, and `EvalT_rec*`. Structural
+laws (determinism, idempotence, `β`/`ι` equivalences) follow in `EvalLaws.lean`.
 -/
 
 namespace Incomplete.EvalPR

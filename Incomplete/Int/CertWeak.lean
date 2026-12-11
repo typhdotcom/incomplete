@@ -1,7 +1,7 @@
 import Incomplete.Int.CtxPR
 
 /-!
-# Structural metatheory of bounded certificates (`BDeriv.ind`, weakening, closed lifting, substitution)
+# Structural metatheory of bounded certificates (`BDeriv.ind`, weakening, closed lifting)
 
 All proofs run inside any `ObjEnv env` (in particular `bounded natEnv`):
 - `BDeriv.ind`: reusable 13-rule induction principle over bounded certificates `BDeriv T g e1 e2 A`
@@ -11,8 +11,7 @@ All proofs run inside any `ObjEnv env` (in particular `bounded natEnv`):
 - `recontext_const`, `recontext_extra`: context-change and `liftT`/`instT`-invariance for closed
   constant and rule tables (`natT`, `clT`), plus `BDeriv.of_extra_cl_to_nat`;
 - `BDeriv.weak1`, `BDeriv.weak0`, `BDeriv.of_closed` (lifts any external `BDefEq natEnv [] e1 e2 A`
-  via `Cert.check_bcomplete`);
-- `BDeriv.inst1`, `BDeriv.inst0` (object-level substitution admissibility).
+  via `Cert.check_bcomplete`).
 -/
 
 namespace Incomplete.CertStruct

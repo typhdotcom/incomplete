@@ -1,16 +1,14 @@
 import Incomplete.Int.FriedmanEr
 
 /-!
-# Object-level Friedman context translations `erCtxT`, `fCtxT`, `FLevelOKT`, `erCtx_to_fCtx`, `ctx_conv`
+# Object-level Friedman context translations `erCtxT`, `fCtxT`, `FLevelOKT`, `erCtx_to_fCtx`
 
 Defines inside any `ObjEnv env` (in particular `bounded natEnv`):
 - `erCtxT encA g γ` and `fCtxT encA g γ` via `SRec.srecFn` (mirroring `Friedman.erCtx` / `Friedman.fCtx`);
 - `FLevelOKT g γ` (object-level `Friedman.FLevelOK`) with `FLevelOKT_zero` / `FLevelOKT_cons`;
 - `lookT_erCtxT` and `lookT_fCtxT`;
 - `mixCtxT encA m g γ` and `BDeriv.erCtx_to_fCtx`: transports any `BDeriv natT` between `erT`-terms
-  from `erCtxT` to `fCtxT` via `BDeriv.inst1` + `BDeriv.weak1` + `erT_lift1_inst_zero`;
-- `instT_liftT_bvar0` and `BDeriv.ctx_conv`: single-slot context conversion at arbitrary depth `k`
-  via `BDeriv.weak1` + `BDeriv.inst1` + `BDeriv.defeqDF`.
+  from `erCtxT` to `fCtxT` via `BDeriv.inst1` + `BDeriv.weak1` + `erT_lift1_inst_zero`.
 -/
 
 namespace Incomplete.FriedmanCtx

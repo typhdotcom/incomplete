@@ -12,9 +12,7 @@ This module builds a reusable object-level interface to bounded derivation certi
 - Eliminators `BDeriv.elim1`, `BDeriv.elim2`, `BDeriv.elim3` cleanly unpack 1, 2, or 3 derivations;
 - Certificate-level constructors + `BDeriv` introduction rules for ALL inductive `BDefEq` rules:
   `bvar` (0), `symm` (1), `trans` (2), `sortDF` (3), `appDF` (5), `lamDF` (6), `forallEDF` (7),
-  `defeqDF` (8), `beta` (9), `eta` (10), `proofIrrel` (11);
-- Context-change lemmas for context-independent leaves: `recontext_sort` (3), `recontext_const` (4),
-  `recontext_extra` (12).
+  `defeqDF` (8), `beta` (9), `eta` (10), `proofIrrel` (11).
 
 This calculus is the shared foundation for internalized metatheorems on `Cert` inside `natEnv`.
 -/

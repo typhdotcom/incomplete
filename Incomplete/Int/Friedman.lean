@@ -34,7 +34,6 @@ Instantiating `A` to `ProvC T P` and `falseS` yields unconditionally (purely syn
 - `bsigma_conservative_false`: `BProvable clEnv falseS → BProvable natEnv falseS`
 - `bmarkov_rule_provC`: `BProvable natEnv (¬ₒ ¬ₒ ProvC T P) → BProvable natEnv (ProvC T P)`
 - `bmarkov_rule_bprovN`: `BProvable natEnv (¬ₒ ¬ₒ BProvN P) → BProvable natEnv (BProvN P)`
-- `bmarkov_rule_bprovN`: `BProvable natEnv (¬ₒ ¬ₒ BProvN P) → BProvable natEnv (BProvN P)`
 -/
 
 namespace Incomplete

@@ -8,10 +8,7 @@ Defines `erT (encA : Nat) (e γ : VExpr)` via `SRec.srecFn` mirroring `Friedman.
 - Constructor unfolding equations (`erT_bvar`, `erT_sort`, `erT_const`, `erT_app`, `erT_lam`,
   `erT_forallE`, `erT_proj`);
 - `erT_eq_trueI_of_zero`: `flevelT e γ =ₒ zero → erT encA e γ =ₒ trueIT`;
-- `erT_ext` & `erT_zero_pad`: extensionality in `γ`;
-- `erT_lift1`, `erT_lift1_zero`, `erT_lift_zero`: commutation with `liftT`;
-- `erT_inst`, `erT_inst_zero`: commutation with `instT`;
-- `erT_inst_zero_irrel` & `erT_lift1_inst_zero`: proof-slot irrelevance (`nthLvlT j γ =ₒ zero`).
+- `erT_ext`: extensionality in `γ`.
 -/
 
 namespace Incomplete.FriedmanEr

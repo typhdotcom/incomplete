@@ -2,26 +2,14 @@ import Incomplete.Int.FriedmanTyOK
 import Incomplete.Int.FriedmanSound
 
 /-!
-# Internalized Friedman `elimDNE` Compiler and Constructive–Classical Bimodal Separation
+# Internalized Friedman Prefix Lifting and Leaf Witnesses (`ElimDNEPrefix`)
 
-Formalizes **Theorem B (`friedman_main_obj`)** inside any `ObjEnv env` (in particular
-`bounded natEnv`), lifting every bounded `clT`-derivation into a constructive `natT`-proof of
-its Friedman $A$-translation `El A (er A [] T)`.
-
-Purely syntactic headline theorems (`ZFSet`-free, constructive object-level output; ambient Lean
-proofs inherit `Classical.choice` only transitively through core `String`/`Char`/encoding lemmas):
-- `bprov_cl_imp_nat_false`: `BProvable natEnv (BProv ⊥ →ₒ BProvN ⊥)`
-- `bprov_cl_imp_nat_provC`: `BProvable natEnv (BProv (ProvC T P) →ₒ BProvN (ProvC T P))`
-- `bcon_nat_iff_cl`: `BProvable natEnv (BProv ⊥ ↔ₒ BProvN ⊥)`
-- `bcon_iterated_lock`: `∀ n, BProvable natEnv (iterBProv n ⊥ ↔ₒ iterBProvN n ⊥)`
-- `bmarkov_formalized`: `∀ P, BProvable natEnv (BProvN (¬ₒ ¬ₒ BProvN P) →ₒ BProvN (BProvN P))`
-
-Combined with the Artin gluing model (`Gluing.lean`) and finite Heyting modal countermodels
-(`Modal/Int.lean`), `ElimDNE.lean` establishes:
-- **Fixed-checker hierarchy `iGL ⊊ PL_nat ⊊ PL_cl_natBox`** (`strict_fixed_checker_hierarchy`)
-- **Own-checker comparison `PL_nat` vs `PL_cl = GL`** (`PL_cl_iff_GL`, `own_checker_separation`)
-- **Arithmetical realization of ruler-locked bimodal ignition and three-zone stratification**
-  inside `(natEnv, clEnv)` (`bimodal_ignition_realization`).
+Prepares the concrete prefix-lifting and leaf-witness infrastructure used by
+`ElimDNEMain.friedman_main_obj`:
+- **Section 1**: concrete prefix lifting (`ClosedPrefix`, `consExprs`, `BDeriv.of_closed_prefix`,
+  `TyOKT_of_closed`);
+- **Section 2**: concrete and parametric leaf witnesses for `dneS`, `recTyT`, `iotaZero*T`, and
+  `iotaSucc*T`.
 -/
 
 namespace Incomplete.ElimDNE

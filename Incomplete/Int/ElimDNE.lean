@@ -1020,8 +1020,7 @@ inside the constructive–classical pair `(natEnv, clEnv)` with `□ᵢ := BProv
 
 Let `X₀ := □ᵢ⊥ ∨ ¬□ᵢ⊥` (letterless LEM) and `X₁ := □_c X₀ → □ᵢ X₀` (transfer at `X₀`):
 1. **Zone 1 (Ruler Lock)**: `∀ n, natEnv ⊢ □_c^n ⊥ ↔ □ᵢ^n ⊥` (purely syntactic).
-2. **Self-Ignition Fixed Point**: `natEnv ⊢ □ᵢ⊥ ↔ □ᵢ(¬X₀)` and
-   `natEnv ⊢ X₀ ↔ (□ᵢ(¬X₀) ∨ ¬□ᵢ(¬X₀))` (purely syntactic).
+2. **Self-Ignition Fixed Point**: `natEnv ⊢ □ᵢ⊥ ↔ □ᵢ(¬X₀)` (purely syntactic).
 3. **Zone 2 (Constructive Hole)**: `clEnv ⊢ X₀` and `natEnv ⊢ □_c X₀`, yet
    `natEnv ⊬ X₀` and `natEnv ⊬ □ᵢ X₀`.
 4. **Zone 3 (Absolute Blind Spot)**: `natEnv ⊬ X₁` and `clEnv ⊬ X₁`. -/
