@@ -1,6 +1,10 @@
-import Incomplete.Int.RealizeSmallTy
-import Incomplete.Int.RealizeInhab
-import Incomplete.Int.EvalClose
+module
+import all Lean.Level
+import all Init.Prelude
+
+public import Incomplete.Int.RealizeSmallTy
+public import Incomplete.Int.RealizeInhab
+public import Incomplete.Int.EvalClose
 
 /-!
 # Evaluation Inclusion and Realizability Invariants (`RealizeEv`)
@@ -12,6 +16,8 @@ used to prove `ev_sound_obj` in `RealizeMain.lean`:
   invariants (`EvCasesSmallOK`, `EvCase4At`, `EvCase4OK`, `EvCasesOK`), and the environment
   relation (`EvEnvRel`) with transport, lifting, and extension lemmas.
 -/
+
+@[expose] public section
 
 namespace Incomplete.RealizeObj
 
@@ -35,7 +41,7 @@ open VExpr Typing PR CertRules ExprPR ExprComm CtxPR SRec CertStruct
 
 set_option maxHeartbeats 2400000
 
-private abbrev envB : Typing := bounded natEnv
+abbrev envB : Typing := bounded natEnv
 
 private theorem closed_nat : nat.ClosedN 0 := closed_nat'
 theorem closed_predTy : predTy.ClosedN 0 := by simp [predTy, nat, VExpr.ClosedN]
@@ -1235,7 +1241,7 @@ theorem StepLiftRel_intro {Γ : List VExpr} {Δ X D st : VExpr}
   unfold StepLiftRel
   refine Thm.exI (by otype) hX (by onorm_c; refine Thm.exI (by otype) hD (by onorm_c; exact Thm.conjI (by otype) (by otype) (Thm.refl (by otype)) (Thm.refl (by otype))))
 
-private noncomputable def prefixLiftBody : VExpr :=
+noncomputable def prefixLiftBody : VExpr :=
   -- ctx: 0:stP=(pair st st'), 1:ctxP=(pair Δ Δ'), 2:m, 3:f
   let m := VExpr.bvar 2
   let Δ := fst (VExpr.bvar 1); let Δ' := snd (VExpr.bvar 1)
@@ -1248,7 +1254,7 @@ private noncomputable def prefixLiftBody : VExpr :=
           (.app (.app (.app (.bvar 6) (.bvar 2)) (pair (fst (.bvar 4)) (.bvar 1))) (pair (fst (.bvar 3)) (.bvar 0)))
           (StepLiftRel (.bvar 1) (snd (.bvar 4)) (.bvar 0) (snd (.bvar 3)))))
 
-private noncomputable def prefixLiftStep : VExpr :=
+noncomputable def prefixLiftStep : VExpr :=
   .lam rel3Ty (.lam nat (.lam nat (.lam nat prefixLiftBody)))
 
 /-- `m`-step prefix context/state lift relation (`Δ'` pushes `m` binders onto `Δ`, `st'` applies `m` `extSt` steps to `st`). -/
@@ -2055,7 +2061,7 @@ theorem ValidSmallArg_elim {Γ : List VExpr} {Δ st D a ca : VExpr}
 
 macro_rules | `(tactic| otype_rules) => `(tactic| ((with_reducible refine ValidSmallArgTy ?_ ?_ ?_ ?_ ?_) <;> otype))
 
-private noncomputable def evCase4Body : VExpr :=
+noncomputable def evCase4Body : VExpr :=
   -- ctx: 0:p2=(pair ke c), 1:p1=(pair (pair Δ st) A), 2:sp, 3:f
   let sp := VExpr.bvar 2
   let p1 := VExpr.bvar 1
@@ -2090,7 +2096,7 @@ private noncomputable def evCase4Body : VExpr :=
                 (pair (pair Δ3 st3) (instT B3 (.bvar 2) zero)))
                 (pair (appE ke3 (argT D3 (.bvar 2) st3)) (appTT c3 (.bvar 1))))))))
 
-private noncomputable def evCase4Step : VExpr :=
+noncomputable def evCase4Step : VExpr :=
   .lam rel3Ty (.lam nat (.lam nat (.lam nat evCase4Body)))
 
 /-- Spine-indexed Case-4 realizability: `EvCase4At sp Δ st A ke c`. -/

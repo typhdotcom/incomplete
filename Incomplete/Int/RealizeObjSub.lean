@@ -1,5 +1,9 @@
-import Incomplete.Int.RealizeObjCore
-import Incomplete.Int.FriedmanObj
+module
+import all Lean.Level
+import all Init.Prelude
+
+public import Incomplete.Int.RealizeObjCore
+public import Incomplete.Int.FriedmanObj
 
 /-!
 # List insertion and large-type classifier (`RealizeObjSub`)
@@ -11,6 +15,8 @@ its constructor equations and `liftT`/`instT` stability laws (`isLargeT_lift1`,
 `isLargeT_inst`).
 -/
 
+@[expose] public section
+
 namespace Incomplete.RealizeObj
 open Lean4Lean
 open Obj hiding tlL appT appT_liftN appT_inst
@@ -19,7 +25,7 @@ open VExpr Typing PR CertRules ExprPR ExprComm CtxPR SRec CertStruct FriedmanObj
 /-! ### Part 1: List insertion `insExprT` and lookup laws -/
 
 /-- Insert element `x` at position `j` in an encoded list `σ`. -/
-private def insExprStep : VExpr :=
+def insExprStep : VExpr :=
   .lam fn2Ty (.lam nat (.lam nat (
     let j := VExpr.bvar 1
     let p := VExpr.bvar 0
@@ -429,7 +435,7 @@ end InsLemmas
 
 /-! ### Part 2: `isLargeT e γ` (`0` = small, `1` = large) -/
 
-private def isLargeStep : VExpr :=
+def isLargeStep : VExpr :=
   .lam fn2Ty (.lam nat (.lam nat (
     let e := VExpr.bvar 1
     let γ := VExpr.bvar 0

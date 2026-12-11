@@ -1,4 +1,6 @@
-import Incomplete.TracePR
+module
+
+public import Incomplete.TracePR
 
 /-!
 # Universal machine, bit-length complexity, and the invariance theorem
@@ -15,6 +17,8 @@ Using the trace checker of `TracePR.lean`, `uChk : PR` verifies witnesses for `D
 additively optimal over all `PR` machines (`univM_optimal`, `K_le_of_outputs`, `K_le_bitLen`), and
 `cplxM : PR` halts on `⟨L, n⟩` exactly when `K n ≤ L` (`cplxM_halts_iff`, `isComplex_iff_lt_K`).
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open PR
@@ -225,7 +229,7 @@ theorem constM_outputs (n x : Nat) : (constM n).Outputs x n := by
 theorem describes_exists (n : Nat) : ∃ p, Describes p n :=
   ⟨prog (encPR (constM n)) 0, constM n, 0, rfl, constM_outputs n 0⟩
 
-private theorem exists_least_bitLen (n : Nat) :
+theorem exists_least_bitLen (n : Nat) :
     ∃ L, (∃ p, bitLen p = L ∧ Describes p n) ∧ ∀ L' < L, ¬∃ p, bitLen p = L' ∧ Describes p n := by
   obtain ⟨p, hp⟩ := describes_exists n
   exact exists_least (P := fun L => ∃ p, bitLen p = L ∧ Describes p n) (bitLen p) ⟨p, rfl, hp⟩

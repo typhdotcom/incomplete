@@ -1,4 +1,6 @@
-import Incomplete.Obj.DivMod
+module
+
+public import Incomplete.Obj.DivMod
 
 /-!
 # Strong induction and decreasing measures
@@ -8,6 +10,8 @@ the closed schema `sind_c` over a predicate variable; `osind` applies it. The me
 encodings decrease along: the components of `S (pair a b)`, the payload `p` of a tagged number
 `k * p + t` with `t ≥ 1`, and `pair` along a smaller sum.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

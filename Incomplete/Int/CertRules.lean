@@ -1,4 +1,6 @@
-import Incomplete.Int.Bimodal
+module
+
+public import Incomplete.Int.Bimodal
 
 /-!
 # Internalized `BDefEq` certificate calculus (`BDeriv`)
@@ -16,6 +18,8 @@ This module builds a reusable object-level interface to bounded derivation certi
 
 This calculus is the shared foundation for internalized metatheorems on `Cert` inside `natEnv`.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean Obj PR

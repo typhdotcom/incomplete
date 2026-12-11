@@ -1,4 +1,7 @@
-import Lean4Lean.Theory.Typing.Basic
+module
+
+public import Lean4Lean.Theory.Typing.Basic
+import all Lean.Level
 
 /-!
 # Deciding the projection conditions
@@ -7,6 +10,8 @@ import Lean4Lean.Theory.Typing.Basic
 skips a variable. A level's being zero depends only on which of its parameters are, and
 monotonically, so two evaluations decide the first two; `VExpr.Skips'` decides the third.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

@@ -1,4 +1,6 @@
-import Incomplete.Rules2
+module
+
+public import Incomplete.Rules2
 
 /-!
 # The rules that read the environment: `constDF` and `extra`
@@ -8,6 +10,8 @@ entry. Level lists are handled by codes for their length, closedness and pointwi
 equivalence, and instantiating a fixed term at a numbered level list is a template whose holes
 read that list (`tmplE`).
 -/
+
+@[expose] public section
 
 namespace Incomplete
 

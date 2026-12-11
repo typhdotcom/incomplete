@@ -1,4 +1,8 @@
-import Incomplete.Int.Modal
+module
+
+public import Incomplete.Int.Modal
+import all Lean.Level
+import all Init.Prelude
 
 /-!
 # Artin gluing (sconing) model of `BDefEq natEnv`
@@ -29,6 +33,8 @@ Instantiating soundness (`bdefeq_gsound`) at `Δ = []` and `Δ = [BProvN ⊥]` y
 - `bnot_dne_boxBot`: `¬BProvable natEnv (¬ₒ ¬ₒ BProvN ⊥ →ₒ BProvN ⊥)` (refuting letterless Markov);
 - `bnot_internal_dp`: `∃ A B, ¬BProvable natEnv (BProvN (A ∨ₒ B) →ₒ BProvN A ∨ₒ BProvN B)`.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

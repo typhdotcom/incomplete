@@ -1,5 +1,7 @@
-import Incomplete.Obj.Inst
-import Incomplete.Diag
+module
+
+public import Incomplete.Obj.Inst
+public import Incomplete.Diag
 
 /-!
 # Numerals are inert
@@ -10,6 +12,8 @@ code of a constant is tagged as one (`numT_const`). `litT v`, the code `litC` at
 number of the numeral `lit v`: a tower of `app succ` over `zero`. Lifting and instantiating leave
 it unchanged, by induction on `v` (`liftT_litT_c`, `instT_litT_c`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

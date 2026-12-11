@@ -1,4 +1,8 @@
-import Incomplete.Int.RealizeRec
+module
+import all Init.Prelude
+import all Lean.Level
+
+public import Incomplete.Int.RealizeRec
 
 /-!
 # Internalized Realizability Main Theorem (`RealizeMain`)
@@ -7,6 +11,8 @@ Proves soundness of `iotaZero` / `iotaSucc` (`ev_rule_extra`), the internalized
 1-track Kleene realizability compiler over `BDeriv natT` (`ev_sound_obj`), and
 the headline refutation `blem_imp_box2Bot : BProvable natEnv (□(□⊥ ∨ ¬□⊥) → □□⊥)`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.RealizeObj
 open Lean4Lean

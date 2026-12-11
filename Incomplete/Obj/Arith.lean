@@ -1,4 +1,6 @@
-import Incomplete.Obj.Rec
+module
+
+public import Incomplete.Obj.Rec
 
 /-!
 # Addition and multiplication in the object theory
@@ -7,6 +9,8 @@ import Incomplete.Obj.Rec
 once as a closed `∀`-theorem (`*_c`) and once schematically, at arbitrary terms in an arbitrary
 context, by instantiating it.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

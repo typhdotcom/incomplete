@@ -1,4 +1,8 @@
-import Incomplete.Int.RealizeParSub
+module
+import all Lean.Level
+import all Init.Prelude
+
+public import Incomplete.Int.RealizeParSub
 
 /-!
 # Closed-Term `parSubT`, Large-Motive `iota` Formulas, and `Case4HeadT` (`RealizeCompat`)
@@ -15,6 +19,8 @@ Provides the compatibility, closed-term substitution, and Case-4 structural laye
    and every Case-4 type (`0 < isLargeT A ∧ flevelT A = 2`) is a small-domain `Pi`-spine around
    `recTyT u`, `iotaZeroTyT u`, or `iotaSuccTyT u` (`le1T u = 0 ∧ levT u = 2`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.RealizeObj
 open Lean4Lean

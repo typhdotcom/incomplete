@@ -1,5 +1,7 @@
-import Incomplete.Obj.Graph
-import Incomplete.Obj.Checker
+module
+
+public import Incomplete.Obj.Graph
+public import Incomplete.Obj.Checker
 
 /-!
 # Internal Σ₁-completeness
@@ -9,6 +11,8 @@ induction on the code, instantiating a closed graph lemma at the arguments and v
 chaining it with the certificates of the parts by modus ponens; for `prec`, by induction on the
 recursion argument inside the theory.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

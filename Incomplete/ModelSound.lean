@@ -1,4 +1,7 @@
-import Incomplete.Model
+module
+
+public import Incomplete.Model
+import all Lean.Level
 
 /-!
 # Soundness of the fragment for the set model
@@ -9,6 +12,8 @@ their type. At any values of the context's variables in their types, the two sid
 same set, a member of the type. So the fragment does not prove `False`, and it proves `halts f n`
 only when `f` halts on `n`.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean
@@ -77,9 +82,9 @@ theorem iotaZero_sound (u : Nat) (ρ : Nat → ZS) :
       interp [u] iotaZero.lhs ρ ∈ interp [u] iotaZero.type ρ := by
   simp only [iotaZero, VExpr.lams, VExpr.foralls, VExpr.appN, interp, recC, motiveTy, zeroTy,
     succTy, zcons_zero, zcons_succ, interp_nat, interp_zero, interp_succ, List.map_cons,
-    List.map_nil, VLevel.eval, constV, ite_eq_right (show ¬(``Nat.rec : Lean.Name) = ``Nat by decide),
-    ite_eq_right (show ¬(``Nat.rec : Lean.Name) = ``Nat.zero by decide),
-    ite_eq_right (show ¬(``Nat.rec : Lean.Name) = ``Nat.succ by decide), ite_true, List.headD_cons,
+    List.map_nil, VLevel.eval, constV, ite_eq_right (show ¬(``Nat.rec : Lean.Name) = ``Nat by simp),
+    ite_eq_right (show ¬(``Nat.rec : Lean.Name) = ``Nat.zero by simp),
+    ite_eq_right (show ¬(``Nat.rec : Lean.Name) = ``Nat.succ by simp), ite_true, List.headD_cons,
     List.getD_cons_zero]
   constructor
   · refine lam_congr fun M hM => lam_congr fun z hz => lam_congr fun s hs => ?_
@@ -92,9 +97,9 @@ theorem iotaSucc_sound (u : Nat) (ρ : Nat → ZS) :
       interp [u] iotaSucc.lhs ρ ∈ interp [u] iotaSucc.type ρ := by
   simp only [iotaSucc, VExpr.lams, VExpr.foralls, VExpr.appN, interp, recC, motiveTy, zeroTy,
     succTy, zcons_zero, zcons_succ, interp_nat, interp_zero, interp_succ, List.map_cons,
-    List.map_nil, VLevel.eval, constV, ite_eq_right (show ¬(``Nat.rec : Lean.Name) = ``Nat by decide),
-    ite_eq_right (show ¬(``Nat.rec : Lean.Name) = ``Nat.zero by decide),
-    ite_eq_right (show ¬(``Nat.rec : Lean.Name) = ``Nat.succ by decide), ite_true, List.headD_cons,
+    List.map_nil, VLevel.eval, constV, ite_eq_right (show ¬(``Nat.rec : Lean.Name) = ``Nat by simp),
+    ite_eq_right (show ¬(``Nat.rec : Lean.Name) = ``Nat.zero by simp),
+    ite_eq_right (show ¬(``Nat.rec : Lean.Name) = ``Nat.succ by simp), ite_true, List.headD_cons,
     List.getD_cons_zero]
   have key : ∀ {M z s n : ZS}, M ∈ pi omega (fun _ => univ u) → z ∈ app M (num 0) →
       s ∈ (pi omega fun n => pi (app M n) fun _ => app M (app succV n)) → n ∈ omega →
@@ -150,16 +155,16 @@ theorem BDefEq.sound {env : VEnv} (hM : ModelEnv env) {Γ : List VExpr} {e1 e2 A
         have h1 : ls'.length = 1 := (List.Forall₂.length_eq he).symm.trans hlen
         match ls', h1 with | [l], _ => exact ⟨l, rfl⟩
       simp only [hl, List.map_cons, List.map_nil, constV, interp_recTy]
-      simp only [show ¬(``Nat.rec : Lean.Name) = ``Nat by decide,
-        show ¬(``Nat.rec : Lean.Name) = ``Nat.zero by decide,
-        show ¬(``Nat.rec : Lean.Name) = ``Nat.succ by decide, ite_false, ite_true,
+      simp only [show ¬(``Nat.rec : Lean.Name) = ``Nat by simp,
+        show ¬(``Nat.rec : Lean.Name) = ``Nat.zero by simp,
+        show ¬(``Nat.rec : Lean.Name) = ``Nat.succ by simp, ite_false, ite_true,
         List.headD_cons]
       exact recV_mem _
-    · simp only [constV, show ¬(``Nat.succ : Lean.Name) = ``Nat by decide,
-        show ¬(``Nat.succ : Lean.Name) = ``Nat.zero by decide, ite_false, ite_true, interp,
+    · simp only [constV, show ¬(``Nat.succ : Lean.Name) = ``Nat by simp,
+        show ¬(``Nat.succ : Lean.Name) = ``Nat.zero by simp, ite_false, ite_true, interp,
         interp_nat]
       exact succV_mem
-    · simp only [constV, show ¬(``Nat.zero : Lean.Name) = ``Nat by decide, ite_false, ite_true,
+    · simp only [constV, show ¬(``Nat.zero : Lean.Name) = ``Nat by simp, ite_false, ite_true,
         interp_nat]
       exact num_mem_omega 0
     · simp only [constV, ite_true, interp, VLevel.eval, univ]

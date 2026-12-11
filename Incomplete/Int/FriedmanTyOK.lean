@@ -1,4 +1,8 @@
-import Incomplete.Int.FriedmanCtx
+module
+import all Lean.Level
+import all Init.Prelude
+
+public import Incomplete.Int.FriedmanCtx
 
 /-!
 # Object-level structural typing invariant `TyOKT` and `FCtxWFT`
@@ -11,6 +15,8 @@ Defines inside any `ObjEnv env` (in particular `bounded natEnv`):
   `TyOKT_inst`, `TyOKT_inst_zero`;
 - `FCtxWFT encA g γ` with `FCtxWFT_zero` and `FCtxWFT_cons`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.FriedmanTyOK
 open Lean4Lean
@@ -268,7 +274,7 @@ end Disp7PLemmas
 
 /-! ### `TyOKT`: object-level structural typing invariant -/
 
-private noncomputable def tyOKStep (encA : Nat) : VExpr :=
+noncomputable def tyOKStep (encA : Nat) : VExpr :=
   .lam rel3Ty (.lam nat (.lam nat (.lam nat (
     let e := VExpr.bvar 2
     let g := VExpr.bvar 1

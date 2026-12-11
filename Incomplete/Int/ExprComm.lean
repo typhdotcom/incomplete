@@ -1,4 +1,7 @@
-import Incomplete.Int.ExprPR
+module
+
+public import Incomplete.Int.ExprPR
+public meta import Lean
 
 /-!
 # Commutation identities for `liftT`, `instT`, `tmplE`, `insCtxT`, `delCtxT`
@@ -6,6 +9,8 @@ import Incomplete.Int.ExprPR
 All proofs run inside any `ObjEnv env` (in particular `bounded natEnv`) using `expr_ind` and
 `onorm_c`, never unfolding `liftC`/`instC` during simplification.
 -/
+
+@[expose] public section
 
 namespace Incomplete.ExprComm
 open Lean4Lean

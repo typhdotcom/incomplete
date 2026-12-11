@@ -1,4 +1,6 @@
-import Incomplete.PR
+module
+
+public import Incomplete.PR
 
 /-!
 # A library of primitive recursive codes
@@ -6,6 +8,8 @@ import Incomplete.PR
 Renaming of variables, composition, numerals, addition, triangular numbers and pairing, each
 with its `eval` lemma.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 namespace PR

@@ -1,6 +1,8 @@
-import Incomplete.Int.Modal
-import Incomplete.Int.Gluing
-import Incomplete.Int.Friedman
+module
+
+public import Incomplete.Int.Modal
+public import Incomplete.Int.Gluing
+public import Incomplete.Int.Friedman
 
 /-!
 # Constructive–classical bimodal bridge inside `natEnv`
@@ -29,6 +31,8 @@ and `BProv` (`□_c`, bounded provability in `clEnv`) unconditionally inside `BP
     `¬BProvable natEnv (BProvN ⊥ ∨ₒ ¬ₒBProvN ⊥)`;
   - `bprovN_ne_bprov`: `BProvable natEnv (BProv dneS)` while `¬BProvable natEnv (BProvN dneS)`.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean Obj PR
@@ -175,7 +179,7 @@ theorem ev_constDFC_nat_imp_cl {Γ : List VExpr} {c h : VExpr} (hc : Tm env Γ c
         hc hh (hall (nm, ci) (.head _)) hnat h0
         fun hc' hh' hnat' hrest' => ih hc' hh' (fun e he => hall e (.tail _ he)) hnat' hrest'
   exact hstep natT.consts hc hh (fun e he h =>
-    (by decide : ∀ e ∈ natT.consts, e.1 ≠ dneName) e he
+    (by simp [natT, dneName] : ∀ e ∈ natT.consts, e.1 ≠ dneName) e he
       (by rw [← decName_enc e.1, h, decName_enc])) hn hn
 
 /-- Helper for lifting a history-free `andz q r` prefix from `H₁` to `H₂`. -/

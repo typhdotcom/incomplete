@@ -1,5 +1,7 @@
-import Incomplete.Obj.Cov
-import Incomplete.Obj.Reads
+module
+
+public import Incomplete.Obj.Cov
+public import Incomplete.Obj.Reads
 
 /-!
 # The capped recursion over numbered expressions
@@ -15,6 +17,8 @@ their components, at `k + 1` under a binder. A component's key at the parent's c
 key (`minT_minT`, `minT_succ_minT`) and lies below the parent's (`keyT_lt`), so its value is read
 off the history (`kcov_child`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

@@ -1,4 +1,6 @@
-import Incomplete.Obj.Fields
+module
+
+public import Incomplete.Obj.Fields
 
 /-!
 # The checker's step reads two variables
@@ -8,6 +10,8 @@ import Incomplete.Obj.Fields
 and the templates over their terms, and the projection rules are clamped. So course-of-values
 recursion over the step unfolds at symbolic numbers (`Obj.Cov`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

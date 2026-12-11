@@ -1,4 +1,6 @@
-import Incomplete.LevelPR
+module
+
+public import Incomplete.LevelPR
 
 /-!
 # Lifting on numbered expressions
@@ -7,6 +9,8 @@ import Incomplete.LevelPR
 so the recursion runs on `pair e (min k (e + 1))`: an expression's variables are below its
 number, so lifting at a larger cutoff changes nothing, and the capped key decreases.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

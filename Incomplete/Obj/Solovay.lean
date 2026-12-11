@@ -1,5 +1,7 @@
-import Incomplete.Obj.SolovayLemmas
-import Incomplete.Modal.Complete
+module
+
+public import Incomplete.Obj.SolovayLemmas
+public import Incomplete.Modal.Complete
 
 /-!
 # Arithmetical completeness of GL
@@ -15,6 +17,8 @@ refutation is false: the walk starts at `0` and only moves along refuted `S_b`, 
 refutation of an `S_b` the walk reaches makes it leave `b` (`halts_lv`, `HaltsSound`), an endless
 climb up the finite frame (`no_refuted`).
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean Obj

@@ -1,4 +1,6 @@
-import Incomplete.Obj.SolovayCode
+module
+
+public import Incomplete.Obj.SolovayCode
 
 /-!
 # The walk, internally
@@ -11,6 +13,8 @@ walk stays at `a` at `k + 1` or moves to a world `b` that `a` sees with `Qt b k 
 `Qt b k = 0` makes it leave `a` (`step_ne`). Solovay's machine is such a walk at its own code
 (`hM_zero`, `hM_succ`, `hM_test`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

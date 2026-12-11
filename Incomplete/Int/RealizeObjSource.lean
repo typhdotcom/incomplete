@@ -1,4 +1,8 @@
-import Incomplete.Int.RealizeObjLaws
+module
+import all Init.Prelude
+import all Lean.Level
+
+public import Incomplete.Int.RealizeObjLaws
 
 /-!
 # Source `liftT`/`instT` commutation and closed exactness for `krRzT` (`RealizeObjSource`)
@@ -14,6 +18,8 @@ Proves:
 - **Part 3**: Closed exactness (`SmallExpr`, `instL1T_of_expr`, `krRzT_of_smallExpr`)
   yielding `krT_X0_eq : krT (numT (encExpr X₀)) zero =ₒ numT (encExpr (Realize.kr [] [] X₀))`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.RealizeObj
 open Lean4Lean
@@ -2512,7 +2518,7 @@ private theorem isLargeT_of_smallExpr :
     · ointro_c; ointro_c hS; orw_ [hS, ifzT_succ]
   | .proj _ _ _, _, h => nomatch h
 
-private structure IdSt (env : Typing) [ObjEnv env] (Γ : List VExpr) (γ : List Nat) (st : VExpr) : Prop where
+structure IdSt (env : Typing) [ObjEnv env] (Γ : List VExpr) (γ : List Nat) (st : VExpr) : Prop where
   stT : Tm env Γ st
   hγ : Thm env Γ (stγ st =ₒ consLits γ zero)
   hK : ∀ i, i < γ.length → Thm env Γ (nthBvarT (lit i) (stK st) (stSh st) =ₒ bvarE (lit i))

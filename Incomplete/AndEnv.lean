@@ -1,4 +1,7 @@
-import Incomplete.EqEnv
+module
+
+public import Incomplete.EqEnv
+import all Lean.Declaration
 
 /-!
 # `natEnv` with `And`
@@ -6,6 +9,8 @@ import Incomplete.EqEnv
 `andDecl` is Lean's `And : Prop → Prop → Prop` with `And.intro`, a structure with two proof
 fields, so all three projection rules apply to it; `andEnv` adds it to `natEnv`.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean
@@ -61,26 +66,38 @@ def andEnv : VEnv :=
     | some t => some (andDecl, t)
     | none => andEnvI.inducts n }
 
+theorem and_typeConsts_add : natEnv.addConstList andDecl.typeConsts = some andEnvT := by
+  simp [VEnv.addConstList, VEnv.addConst, VInductDecl.typeConsts, andDecl, andT, andEnvT,
+    natEnv, envI, envR, envS, envZ, envN, withConst, VEnv.addDefEq, VEnv.empty]
+
+theorem and_ctorConsts_add : andEnvT.addConstList andDecl.ctorConsts = some andEnvC := by
+  simp [VEnv.addConstList, VEnv.addConst, VInductDecl.ctorConsts, VInductDecl.ctors, andDecl,
+    andT, introC, andEnvC, andEnvT, natEnv, envI, envR, envS, envZ, envN, withConst,
+    VEnv.addDefEq, VEnv.empty]
+
+theorem and_recConsts_add : andEnvC.addConstList andDecl.recConsts = some andEnvR := by
+  rw [andDecl_recConsts]
+  simp [VEnv.addConstList, VEnv.addConst, andEnvR, andEnvC, andEnvT,
+    natEnv, envI, envR, envS, envZ, envN, withConst, VEnv.addDefEq, VEnv.empty]
+
 theorem addInduct_andDecl : natEnv.addInduct andDecl = some andEnv := by
-  simp only [VEnv.addInduct, andDecl_recConsts, andDecl_iotaRules, Option.bind_eq_bind]
+  simp only [VEnv.addInduct, and_typeConsts_add, and_ctorConsts_add, and_recConsts_add,
+    andDecl_iotaRules, Option.bind_eq_bind, Option.bind_some]
+  simp [VEnv.addDefEqList, VEnv.addDefEq, VEnv.addBlock, andEnv, andEnvI, andEnvR, andEnvC,
+    andEnvT, natEnv, envI, envR, envS, envZ, envN, withConst, VEnv.empty, andDecl, andT, natDecl]
   rfl
 
-theorem and_typeConsts_add : natEnv.addConstList andDecl.typeConsts = some andEnvT := rfl
-theorem and_ctorConsts_add : andEnvT.addConstList andDecl.ctorConsts = some andEnvC := rfl
-theorem and_recConsts_add : andEnvC.addConstList andDecl.recConsts = some andEnvR := by
-  rw [andDecl_recConsts]; rfl
-
 theorem andRecTy_wf : VConstant.WF andEnvC ⟨1, andRecTy⟩ := by
-  have : andEnvC.constants ``And = some ⟨0, andTyE⟩ := rfl
-  have : andEnvC.constants ``And.intro = some ⟨0, introTyE⟩ := rfl
+  have : andEnvC.constants ``And = some ⟨0, andTyE⟩ := by simp [andEnvC, andEnvT, withConst]
+  have : andEnvC.constants ``And.intro = some ⟨0, introTyE⟩ := by simp [andEnvC, withConst]
   unfold VConstant.WF andRecTy andRecBinders
   simp only [VExpr.foralls, VExpr.appN]
   exact ⟨_, by unfold andTyE introTyE at *; type_tac⟩
 
 theorem andIota_wf : andIota.WF andEnvR := by
-  have : andEnvR.constants ``And = some ⟨0, andTyE⟩ := rfl
-  have : andEnvR.constants ``And.intro = some ⟨0, introTyE⟩ := rfl
-  have : andEnvR.constants ``And.rec = some ⟨1, andRecTy⟩ := rfl
+  have : andEnvR.constants ``And = some ⟨0, andTyE⟩ := by simp [andEnvR, andEnvC, andEnvT, withConst]
+  have : andEnvR.constants ``And.intro = some ⟨0, introTyE⟩ := by simp [andEnvR, andEnvC, withConst]
+  have : andEnvR.constants ``And.rec = some ⟨1, andRecTy⟩ := by simp [andEnvR, withConst]
   unfold andIota andRecBinders andIntroApp andRecTy andTyE introTyE at *
   constructor <;> simp only [VExpr.lams, VExpr.foralls, VExpr.appN, List.cons_append,
     List.nil_append] at * <;> type_tac
@@ -130,7 +147,7 @@ theorem andDecl_wf : andDecl.WF natEnv where
   aux T hT := by simp [andDecl] at hT
   ctors env' h' T hT := by
     cases h'.symm.trans and_typeConsts_add
-    have : andEnvT.constants ``And = some ⟨0, andTyE⟩ := rfl
+    have : andEnvT.constants ``And = some ⟨0, andTyE⟩ := by simp [andEnvT, withConst]
     simp only [andDecl, VInductDecl.allTypes, List.append_nil, List.mem_singleton] at hT
     subst hT
     refine ⟨⟨.nil, ⟨_, by unfold andT andTyE; type_tac⟩⟩, fun c hc => ?_⟩

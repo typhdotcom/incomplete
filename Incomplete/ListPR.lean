@@ -1,4 +1,6 @@
-import Incomplete.SubstPR
+module
+
+public import Incomplete.SubstPR
 
 /-!
 # Applications and projections on numbered lists
@@ -7,6 +9,8 @@ import Incomplete.SubstPR
 `projsC` prepends the reversed projections `proj s i e` for `i < k` to a numbered list. With
 substitution, these give a projection's type as a number (`projType_num`).
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

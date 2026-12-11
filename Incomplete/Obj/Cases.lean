@@ -1,5 +1,7 @@
-import Incomplete.Obj.Strong
-import Incomplete.CheckPR
+module
+
+public import Incomplete.Obj.Strong
+public import Incomplete.CheckPR
 
 /-!
 # Dispatch on a tag
@@ -12,6 +14,8 @@ cascade on the certificate's tag (`dispC_casc`), so `certStep` at a known tag, a
 and `lit a - lit b` are numerals (`add_lit`, `sub_lit`), and `eqz` of distinct numerals is
 nonzero.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

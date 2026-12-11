@@ -1,6 +1,9 @@
-import Incomplete.Int.SRec
-import Incomplete.Int.CertStruct
-import Incomplete.Int.Friedman
+module
+
+public import Incomplete.Int.SRec
+public import Incomplete.Int.CertStruct
+public import Incomplete.Int.Friedman
+import all Lean.Level
 
 /-!
 # Object-level Friedman primitives: `ElT`, level lists, `flevelT`, and `SortsOKT`
@@ -15,6 +18,8 @@ All definitions and proofs run inside any `ObjEnv env` (in particular `bounded n
   equations and `liftT`/`instT` commutation (`flevelT_lift1`, `flevelT_lift_zero`, `flevelT_inst`);
 - `sortsOKT e`: object-level `SortsOK` (`0` = OK, `1` = fail), with `liftT`/`instT` preservation.
 -/
+
+@[expose] public section
 
 namespace Incomplete.FriedmanObj
 open Lean4Lean
@@ -744,20 +749,20 @@ end PrimFnHelpers
 
 /-! ### Level-list operations: `nthLvlT`, `dropLvlT`, `insLvlT`, `delLvlT`, `lenListT` -/
 
-private def nthLvlZ : VExpr := .lam nat (ifzT (.bvar 0) zero (hdL (.bvar 0)))
-private def nthLvlS : VExpr := .lam nat (.lam fn1Ty (.lam nat (ifzT (.bvar 0) zero (.app (.bvar 1) (tlL (.bvar 0))))))
+def nthLvlZ : VExpr := .lam nat (ifzT (.bvar 0) zero (hdL (.bvar 0)))
+def nthLvlS : VExpr := .lam nat (.lam fn1Ty (.lam nat (ifzT (.bvar 0) zero (.app (.bvar 1) (tlL (.bvar 0))))))
 
 /-- `nthLvlT i γ`: `i`-th entry of encoded level list `γ` (`0` if out of bounds). -/
 def nthLvlT (i γ : VExpr) : VExpr := primFn1 nthLvlZ nthLvlS i γ
 
-private def dropLvlZ : VExpr := .lam nat (.bvar 0)
-private def dropLvlS : VExpr := .lam nat (.lam fn1Ty (.lam nat (ifzT (.bvar 0) zero (.app (.bvar 1) (tlL (.bvar 0))))))
+def dropLvlZ : VExpr := .lam nat (.bvar 0)
+def dropLvlS : VExpr := .lam nat (.lam fn1Ty (.lam nat (ifzT (.bvar 0) zero (.app (.bvar 1) (tlL (.bvar 0))))))
 
 /-- `dropLvlT n γ`: drops the first `n` elements of `γ` (`0` if shorter). -/
 def dropLvlT (n γ : VExpr) : VExpr := primFn1 dropLvlZ dropLvlS n γ
 
-private def insLvlZ : VExpr := .lam nat (.lam nat (S (pair (.bvar 1) (.bvar 0))))
-private def insLvlS : VExpr :=
+def insLvlZ : VExpr := .lam nat (.lam nat (S (pair (.bvar 1) (.bvar 0))))
+def insLvlS : VExpr :=
   .lam nat (.lam fn2Ty (.lam nat (.lam nat
     (ifzT (.bvar 0) (S (pair zero (.app (.app (.bvar 2) (.bvar 1)) zero)))
       (S (pair (hdL (.bvar 0)) (.app (.app (.bvar 2) (.bvar 1)) (tlL (.bvar 0)))))))))
@@ -765,15 +770,15 @@ private def insLvlS : VExpr :=
 /-- `insLvlT k j γ`: inserts `k` at depth `j` in `γ` (padding with `0` if `γ = 0`). -/
 def insLvlT (k j γ : VExpr) : VExpr := primFn2 insLvlZ insLvlS j k γ
 
-private def delLvlZ : VExpr := .lam nat (ifzT (.bvar 0) zero (tlL (.bvar 0)))
-private def delLvlS : VExpr :=
+def delLvlZ : VExpr := .lam nat (ifzT (.bvar 0) zero (tlL (.bvar 0)))
+def delLvlS : VExpr :=
   .lam nat (.lam fn1Ty (.lam nat
     (ifzT (.bvar 0) zero (S (pair (hdL (.bvar 0)) (.app (.bvar 1) (tlL (.bvar 0))))))))
 
 /-- `delLvlT j γ`: deletes the entry at depth `j` from `γ`. -/
 def delLvlT (j γ : VExpr) : VExpr := primFn1 delLvlZ delLvlS j γ
 
-private def lenListStep : VExpr :=
+def lenListStep : VExpr :=
   .lam fn2Ty (.lam nat (.lam nat (ifzT (.bvar 1) zero (S (.app (.app (.bvar 2) (tlL (.bvar 1))) zero)))))
 
 /-- `lenListT L`: length of any `0 / S (pair h t)` encoded list. -/
@@ -1460,7 +1465,7 @@ theorem flevelConstTTy {env : Typing} [ObjEnv env] {Γ : List VExpr} {c ls : VEx
 
 macro_rules | `(tactic| otype_rules) => `(tactic| ((with_reducible refine flevelConstTTy ?_ ?_) <;> otype))
 
-private def flevelStep : VExpr :=
+def flevelStep : VExpr :=
   .lam fn2Ty (.lam nat (.lam nat (
     let e := VExpr.bvar 1
     let γ := VExpr.bvar 0

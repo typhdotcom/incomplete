@@ -1,5 +1,7 @@
-import Incomplete.Obj.Pair
-import Incomplete.Obj.Bnd
+module
+
+public import Incomplete.Obj.Pair
+public import Incomplete.Obj.Bnd
 
 /-!
 # Division by a constant
@@ -9,6 +11,8 @@ number: `y = k * div y + mod y` with `mod y < k`, by induction on `y` through `d
 quotient and remainder are unique, so `div (k * p + t) = p` and `mod (k * p + t) = t` for
 `t < k`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

@@ -1,7 +1,9 @@
-import Incomplete.ClEnv
-import Incomplete.Obj.BChecker
-import Incomplete.Obj.Solovay
-import Incomplete.Obj.Letterless
+module
+
+public import Incomplete.ClEnv
+public import Incomplete.Obj.BChecker
+public import Incomplete.Obj.Solovay
+public import Incomplete.Obj.Letterless
 
 /-!
 # The provability logic of the classical fragment, without hypotheses
@@ -18,6 +20,8 @@ as `BProv` (`Modal.breal`). With every hypothesis discharged:
   iff its limit is `true`;
 - `bcon_iterated`: each `□ⁿ⁺¹⊥ → □ⁿ⊥` is true and unprovable, and each `□ⁿ⊥` is unprovable.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean Obj

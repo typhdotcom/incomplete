@@ -1,5 +1,8 @@
-import Lean4Lean.Theory.Typing.Telescope
-import Lean4Lean.Theory.Typing.Meta
+module
+
+public import Lean4Lean.Theory.Typing.Telescope
+public import Lean4Lean.Theory.Typing.Meta
+import all Lean.Declaration
 
 /-!
 # The object environment: `Nat`
@@ -8,6 +11,8 @@ import Lean4Lean.Theory.Typing.Meta
 `VEnv.addInduct` builds from it in the empty environment. Its recursor and iota rules are the
 generated ones, stated here explicitly.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean
@@ -86,6 +91,8 @@ theorem addInduct_natDecl : VEnv.empty.addInduct natDecl = some natEnv := by
   simp only [VEnv.addInduct, natDecl_recConsts, natDecl_iotaRules, Option.bind_eq_bind]
   rw [show natDecl.typeConsts = [(``Nat, ⟨0, .sort (.succ .zero)⟩)] from rfl,
     show natDecl.ctorConsts = [(``Nat.zero, ⟨0, nat⟩), (``Nat.succ, ⟨0, .forallE nat nat⟩)] from rfl]
+  simp [VEnv.addConstList, VEnv.addConst, VEnv.addDefEqList, VEnv.addDefEq, VEnv.addBlock,
+    natEnv, envI, envR, envS, envZ, envN, withConst, VEnv.empty]
   rfl
 
 /-- The constants of `Nat` without its recursor. -/
@@ -106,8 +113,15 @@ theorem NatConsts.mono {env env' : VEnv} (h : env ≤ env') (H : NatConsts env) 
 theorem HasNat.mono {env env' : VEnv} (h : env ≤ env') (H : HasNat env) : HasNat env' :=
   ⟨H.toNatConsts.mono h, h.1 H.hRec, h.2 H.hIotaZero, h.2 H.hIotaSucc⟩
 
-theorem natConsts_envS : NatConsts envS := ⟨rfl, rfl, rfl⟩
+theorem natConsts_envS : NatConsts envS :=
+  ⟨by simp [envS, envZ, envN, withConst], by simp [envS, envZ, envN, withConst],
+   by simp [envS, envZ, envN, withConst]⟩
 
-theorem hasNat_natEnv : HasNat natEnv := ⟨⟨rfl, rfl, rfl⟩, rfl, .inr (.inl rfl), .inl rfl⟩
+theorem hasNat_natEnv : HasNat natEnv :=
+  ⟨⟨by simp [natEnv, envI, envR, envS, envZ, envN, withConst, VEnv.addDefEq],
+    by simp [natEnv, envI, envR, envS, envZ, envN, withConst, VEnv.addDefEq],
+    by simp [natEnv, envI, envR, envS, envZ, envN, withConst, VEnv.addDefEq]⟩,
+   by simp [natEnv, envI, envR, envS, envZ, envN, withConst, VEnv.addDefEq],
+   .inr (.inl rfl), .inl rfl⟩
 
 end Incomplete

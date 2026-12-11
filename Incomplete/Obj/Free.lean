@@ -1,4 +1,6 @@
-import Incomplete.Obj.Certs
+module
+
+public import Incomplete.Obj.Certs
 
 /-!
 # Closed certificates
@@ -9,6 +11,8 @@ by adequacy the object theory proves `certT T _ (numT c) = 0` and what `c` certi
 reasoning about any rule (`closed_cert`, `provable_cert`). The number of a judgment or of an
 expression with a known head is the tuple of its parts' numbers (`numT_judg`, `numT_app`, …).
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

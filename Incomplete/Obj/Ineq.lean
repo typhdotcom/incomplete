@@ -1,5 +1,7 @@
-import Incomplete.Obj.Order
-import Incomplete.Obj.Ring
+module
+
+public import Incomplete.Obj.Order
+public import Incomplete.Obj.Ring
 
 /-!
 # Inequalities
@@ -11,6 +13,8 @@ reading each `hᵢ : x ≤ₒ y` as `x + (y - x) = y`. On top: reflexivity, tran
 trichotomy, antisymmetry, monotonicity and cancellation of `+` and `*`, the interaction with
 truncated subtraction, and `eqz` being nonzero exactly at unequal values.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

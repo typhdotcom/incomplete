@@ -1,5 +1,7 @@
-import Incomplete.Obj.Tactic
-import Incomplete.Obj.Iota
+module
+
+public import Incomplete.Obj.Tactic
+public import Incomplete.Obj.Iota
 
 /-!
 # Binary functions by primitive recursion
@@ -7,6 +9,8 @@ import Incomplete.Obj.Iota
 `rec2 z s` is `fun a b => Nat.rec z[a] (fun y r => s[a, y, r]) b`. In a well-formed context it
 computes by beta and iota (`rec2_zero`, `rec2_succ`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

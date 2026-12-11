@@ -1,5 +1,9 @@
-import Incomplete.Int.RealizeObjSource
-import Incomplete.Int.FriedmanSound
+module
+import all Lean.Level
+import all Init.Prelude
+
+public import Incomplete.Int.RealizeObjSource
+public import Incomplete.Int.FriedmanSound
 
 /-!
 # Soundness prerequisites over `BDeriv natT` (`RealizeSound`)
@@ -14,6 +18,8 @@ Establishes the `natT`-specific structural invariants needed by `RealizeMain`:
   - `bdefeq_okTyT_nat`: every `BDeriv natT g e1 e2 A` under `CtxOkTyT g` satisfies `okTyT A = 0`.
   - `AppCompatAll_lam_of_NoLargeSortT`, discharging the `AppCompatAll` obligation of `lamDF` in `RealizeMain`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.RealizeObj
 open Lean4Lean
@@ -236,7 +242,7 @@ end NatElim
 /-! ### Part 2: `NoLargeSortT`, `isLargeFamT`, `okTyT`, and `CtxOkTyT` -/
 
 /-- `0` iff every `sort l` at the head or inside any `pi` of `e` has `levT l = 1`. -/
-private def noLargeSortBody : VExpr :=
+def noLargeSortBody : VExpr :=
   disp7 (mod 7 (.bvar 1))
     zero
     (eqzT (levT (div 7 (.bvar 1))) (lit 1))
@@ -247,13 +253,13 @@ private def noLargeSortBody : VExpr :=
          (.app (.app (.bvar 2) (snd (div 7 (.bvar 1)))) zero))
     zero
 
-private def noLargeSortStep : VExpr := .lam fn2Ty (.lam nat (.lam nat noLargeSortBody))
+def noLargeSortStep : VExpr := .lam fn2Ty (.lam nat (.lam nat noLargeSortBody))
 
 def NoLargeSortT (e : VExpr) : VExpr := srecFn noLargeSortStep e zero
 
 /-- `0` iff `e` is a small-domain `Type 0`-family (`sort l` with `levT l = 2`, or
 `pi D B` with `NoLargeSortT D = 0` and `isLargeFamT B = 0`). -/
-private def isLargeFamBody : VExpr :=
+def isLargeFamBody : VExpr :=
   disp7 (mod 7 (.bvar 1))
     (lit 1)
     (eqzT (levT (div 7 (.bvar 1))) (lit 2))
@@ -264,13 +270,13 @@ private def isLargeFamBody : VExpr :=
          (.app (.app (.bvar 2) (snd (div 7 (.bvar 1)))) zero))
     (lit 1)
 
-private def isLargeFamStep : VExpr := .lam fn2Ty (.lam nat (.lam nat isLargeFamBody))
+def isLargeFamStep : VExpr := .lam fn2Ty (.lam nat (.lam nat isLargeFamBody))
 
 def isLargeFamT (e : VExpr) : VExpr := srecFn isLargeFamStep e zero
 
 /-- `0` iff every `sort l` in the spine of `e` has `le1T l = 0`, and every `piE D B` in the
 spine satisfies `(NoLargeSortT D = 0 ∧ okTyT B = 0) ∨ (isLargeFamT D = 0 ∧ NoLargeSortT B = 0)`. -/
-private def okTyBody : VExpr :=
+def okTyBody : VExpr :=
   disp7 (mod 7 (.bvar 1))
     zero
     (le1T (div 7 (.bvar 1)))
@@ -281,7 +287,7 @@ private def okTyBody : VExpr :=
          (add (isLargeFamT (fst (div 7 (.bvar 1)))) (NoLargeSortT (snd (div 7 (.bvar 1))))))
     zero
 
-private def okTyStep : VExpr := .lam fn2Ty (.lam nat (.lam nat okTyBody))
+def okTyStep : VExpr := .lam fn2Ty (.lam nat (.lam nat okTyBody))
 
 def okTyT (e : VExpr) : VExpr := srecFn okTyStep e zero
 

@@ -1,5 +1,7 @@
-import Incomplete.CertPR
-import Incomplete.InstPR
+module
+
+public import Incomplete.CertPR
+public import Incomplete.InstPR
 
 /-!
 # The rules that lift: `eta` and `bvar`
@@ -7,6 +9,8 @@ import Incomplete.InstPR
 `eta` compares with a lifted term; `bvar` looks a variable's type up in the context, lifting it
 past the later entries (`lookNum`, by course-of-values recursion over the context and index).
 -/
+
+@[expose] public section
 
 namespace Incomplete
 

@@ -1,8 +1,13 @@
-import Incomplete.Int.FriedmanCtxCore
+module
+import all Lean.Level
+
+public import Incomplete.Int.FriedmanCtxCore
 
 /-!
 # Context transport and conversion (`erCtx_to_fCtx`, `ctx_conv`, `replaceCtxT`, `ctx_conv_replace`)
 -/
+
+@[expose] public section
 
 namespace Incomplete.FriedmanCtx
 open Lean4Lean

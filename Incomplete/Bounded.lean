@@ -1,5 +1,7 @@
-import Incomplete.CertNat
-import Lean4Lean.Theory.Typing.Meta
+module
+
+public import Incomplete.CertNat
+public import Lean4Lean.Theory.Typing.Meta
 
 /-!
 # The fragment with sorts `Prop` and `Type`
@@ -13,6 +15,8 @@ On certificates the fragment is `Cert.leafOK`: a checked certificate whose leave
 bounds and that uses no projection rule derives a `BDefEq` judgment, and every `BDefEq`
 judgment has one.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

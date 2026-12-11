@@ -1,5 +1,9 @@
-import Incomplete.Int.Realize
-import Incomplete.Int.FriedmanSoundCore
+module
+import all Lean.Level
+import all Init.Prelude
+
+public import Incomplete.Int.Realize
+public import Incomplete.Int.FriedmanSoundCore
 
 /-!
 # Object-level Kleene realizability primitives (`RealizeObjCore`)
@@ -23,6 +27,8 @@ Defines the core object-level syntactic primitives inside any `ObjEnv env` (in p
 - **`isLargeT e γ` and `rzTyOfT A K`**: object-level large-type classifier (`0` = small,
   `1` = large) and Case-3 `rz` target-type builder.
 -/
+
+@[expose] public section
 
 namespace Incomplete.RealizeObj
 open Lean4Lean
@@ -365,7 +371,7 @@ end TemplateLaws
 
 /-! ### Part 2: Encoded expression lists (`nthExprT`, `nthBvarT`, `liftListT`, `instListT`) -/
 
-private def nthExprStep : VExpr :=
+def nthExprStep : VExpr :=
   .lam fn2Ty (.lam nat (.lam nat (
     let i := VExpr.bvar 1
     let p := VExpr.bvar 0
@@ -377,7 +383,7 @@ private def nthExprStep : VExpr :=
 /-- Lookup index `i` in an encoded list `σ`, returning default `d` if out of bounds. -/
 def nthExprT (i σ d : VExpr) : VExpr := srecFn nthExprStep i (pair σ d)
 
-private def nthBvarStep : VExpr :=
+def nthBvarStep : VExpr :=
   .lam fn2Ty (.lam nat (.lam nat (
     let i := VExpr.bvar 1
     let p := VExpr.bvar 0
@@ -389,7 +395,7 @@ private def nthBvarStep : VExpr :=
 /-- De Bruijn parallel-substitution lookup: returns `σ[i]` if `i < len σ`, else `bvarE (i - len σ + sh)`. -/
 def nthBvarT (i σ sh : VExpr) : VExpr := srecFn nthBvarStep i (pair σ sh)
 
-private def liftListStep : VExpr :=
+def liftListStep : VExpr :=
   .lam fn2Ty (.lam nat (.lam nat (
     let σ := VExpr.bvar 1
     let p := VExpr.bvar 0
@@ -401,7 +407,7 @@ private def liftListStep : VExpr :=
 /-- Map `liftT n · k` across every element of an encoded expression list `σ`. -/
 def liftListT (n k σ : VExpr) : VExpr := srecFn liftListStep σ (pair n k)
 
-private def instListStep : VExpr :=
+def instListStep : VExpr :=
   .lam fn2Ty (.lam nat (.lam nat (
     let σ := VExpr.bvar 1
     let p := VExpr.bvar 0
@@ -1269,7 +1275,7 @@ end ListLemmas
 
 /-! ### Part 3: Level-0 parameter instantiation (`instL1LvlT`, `instL1LsT`, `instL1T`) -/
 
-private def instL1LvlStep : VExpr :=
+def instL1LvlStep : VExpr :=
   .lam fn2Ty (.lam nat (.lam nat (
     let l := VExpr.bvar 1
     let v := VExpr.bvar 0
@@ -1286,7 +1292,7 @@ private def instL1LvlStep : VExpr :=
 /-- Substitute `.param 0 ↦ v` in an encoded `VLevel`. -/
 def instL1LvlT (l v : VExpr) : VExpr := srecFn instL1LvlStep l v
 
-private def instL1LsStep : VExpr :=
+def instL1LsStep : VExpr :=
   .lam fn2Ty (.lam nat (.lam nat (
     let ls := VExpr.bvar 1
     let v := VExpr.bvar 0
@@ -1296,7 +1302,7 @@ private def instL1LsStep : VExpr :=
 /-- Map `instL1LvlT · v` across an encoded level list `ls`. -/
 def instL1LsT (ls v : VExpr) : VExpr := srecFn instL1LsStep ls v
 
-private def instL1Step : VExpr :=
+def instL1Step : VExpr :=
   .lam fn2Ty (.lam nat (.lam nat (
     let e := VExpr.bvar 1
     let v := VExpr.bvar 0

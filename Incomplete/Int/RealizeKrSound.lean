@@ -1,4 +1,9 @@
-import Incomplete.Int.RealizeKrAux
+module
+import all Lean.Level
+import all Init.Prelude
+
+public import Incomplete.Int.RealizeKrAux
+public meta import Lean
 
 /-!
 # Type-Level Realizability Soundness (`RealizeKrSound`)
@@ -13,6 +18,8 @@ Factored into:
 - **Part 3**: Rules `forallEDF`, `lamDF`, `appDF`, `beta`, `eta`.
 - **Part 4**: `kr_sound_obj` and `kr_sound_obj_closed`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.RealizeObj
 noncomputable section
@@ -611,7 +618,7 @@ private theorem Case4DomOK_of_kr_eq {e1 e2 st : VExpr}
 
 /-! #### `bdefeq_Case4HeadT_flevel1` -/
 
-private def Case4VarLvl1Sub (g θ sh γ1 : VExpr) : VExpr :=
+def Case4VarLvl1Sub (g θ sh γ1 : VExpr) : VExpr :=
   ∀ₒ i, ∀ₒ A, lookT g.lift.lift i =ₒ S A →ₒ Case4HeadT A =ₒ zero →ₒ
     flevelT (nthBvarT i θ.lift.lift sh.lift.lift) γ1.lift.lift =ₒ lit 1
 
@@ -660,7 +667,7 @@ private def c4FLevel1P (g e1 e2 A : VExpr) : VExpr :=
     VExpr_lift_nr, inst_lift_succ, VExpr.inst, instVar, Nat.zero_lt_succ, Nat.succ_lt_succ,
     show 3 < k + 1 + 1 + 1 + 1 + 1 by omega, ite_true]
 
-private theorem Case4VarLvl1SubTy {g θ sh γ1 : VExpr}
+theorem Case4VarLvl1SubTy {g θ sh γ1 : VExpr}
     (hg : Tm env Γ g) (hθ : Tm env Γ θ) (hsh : Tm env Γ sh) (hγ1 : Tm env Γ γ1) :
     env.HasType Γ (Case4VarLvl1Sub g θ sh γ1) (.sort .zero) := by
   unfold Case4VarLvl1Sub; otype

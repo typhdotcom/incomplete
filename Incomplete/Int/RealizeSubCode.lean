@@ -1,4 +1,8 @@
-import Incomplete.Int.RealizeTarget
+module
+import all Lean.Level
+import all Init.Prelude
+
+public import Incomplete.Int.RealizeTarget
 
 /-!
 # Target Code-Substitution Laws and `BInhabT` Combinators (`RealizeSubCode`)
@@ -7,6 +11,8 @@ Provides outermost-first `subCodeT ρ k t`, `CtxNatCodeT`, `BInhabT` combinators
 `instArgsT` distributivity, `ok_exists`-based `BInhabT_pr_eq`, and all 7 unconditional
 `subCodeT` laws (`zero`, `cons`, `bvar`, `const`, `app`, `lam`, `inst0`, `lift1`, `cons_lift1`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.RealizeObj
 open Lean4Lean
@@ -58,12 +64,12 @@ end Helpers
 
 /-! ### Part 3: Outermost-First `subCodeT` and Unconditional Code-Substitution Laws -/
 
-private noncomputable def subCodeBody : VExpr :=
+noncomputable def subCodeBody : VExpr :=
   ifzT (.bvar 1) (snd (.bvar 0))
     (instTT (.app (.app (.bvar 2) (tlL (.bvar 1))) (pair (S (fst (.bvar 0))) (snd (.bvar 0))))
             (hdL (.bvar 1)) (litT (fst (.bvar 0))))
 
-private noncomputable def subCodeStep : VExpr := .lam fn2Ty (.lam nat (.lam nat subCodeBody))
+noncomputable def subCodeStep : VExpr := .lam fn2Ty (.lam nat (.lam nat subCodeBody))
 
 /-- Outermost-first target-code substitution:
 `subCodeT zero k t = t` and

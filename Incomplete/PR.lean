@@ -1,3 +1,4 @@
+module
 /-!
 # The machine model: primitive recursion with one unbounded search
 
@@ -9,6 +10,8 @@ A code `f` halts on `n` when `f [k, n, 0, …] = 0` for some `k`. By Kleene's no
 partial recursive function is a search of this shape, so this is a universal model. The
 correspondence with the object theory needs only the primitive recursive part.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 

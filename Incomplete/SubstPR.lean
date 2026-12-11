@@ -1,4 +1,6 @@
-import Incomplete.Rules3
+module
+
+public import Incomplete.Rules3
 
 /-!
 # Substitution by a numbered list
@@ -8,6 +10,8 @@ expression list numbered `R` and `listS L` sends variable `j` to `L[j]`, or to `
 end. This is how a projection's type instantiates a field's type at the parameters and the
 earlier projections. The recursion is capped as for lifting.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

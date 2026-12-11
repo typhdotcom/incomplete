@@ -1,4 +1,6 @@
-import Incomplete.Obj.Eval
+module
+
+public import Incomplete.Obj.Eval
 
 /-!
 # Variables read by codes with symbolic numerals
@@ -8,6 +10,8 @@ moves the bound along the renaming (`bnd_ren_le`), so the numerals `num n` and `
 nothing for every `n`; with the `bnd_simp` set, `otype` computes `bnd` of a code built from
 `PRLib`'s combinators and such numerals without evaluating them.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open PR

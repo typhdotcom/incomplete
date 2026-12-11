@@ -1,4 +1,8 @@
-import Incomplete.Int.RealizeSound
+module
+import all Lean.Level
+import all Init.Prelude
+
+public import Incomplete.Int.RealizeSound
 
 /-!
 # Target `BDeriv natT` Hygiene (`RealizeHygiene`)
@@ -12,6 +16,8 @@ meaning:
 These are the exact three side conditions required by `krT_inst_zero_small`,
 `rzT_inst_zero_small`, and `krLevelT_inst_zero_small` from `RealizeObjSource`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.RealizeObj
 open Lean4Lean
@@ -330,17 +336,17 @@ end LevInstL1
 
 /-! ### Part 2: `lsPosT`, `HygieneT`, and `CtxHygieneT` -/
 
-private def lsPosBody : VExpr :=
+def lsPosBody : VExpr :=
   ifzT (.bvar 1) zero
     (add (ifzT (levT (hdL (.bvar 1))) (lit 1) zero)
          (.app (.app (.bvar 2) (tlL (.bvar 1))) zero))
 
-private def lsPosStep : VExpr := .lam fn2Ty (.lam nat (.lam nat lsPosBody))
+def lsPosStep : VExpr := .lam fn2Ty (.lam nat (.lam nat lsPosBody))
 
 /-- `0` iff every encoded level in list `ls` satisfies `0 < levT l`. -/
 def lsPosT (ls : VExpr) : VExpr := srecFn lsPosStep ls zero
 
-private def hygieneBody : VExpr :=
+def hygieneBody : VExpr :=
   disp7 (mod 7 (.bvar 1))
     zero
     (ifzT (levT (div 7 (.bvar 1))) (lit 1) zero)
@@ -353,7 +359,7 @@ private def hygieneBody : VExpr :=
          (.app (.app (.bvar 2) (snd (div 7 (.bvar 1)))) zero))
     (.app (.app (.bvar 2) (snd (snd (div 7 (.bvar 1))))) zero)
 
-private def hygieneStep : VExpr := .lam fn2Ty (.lam nat (.lam nat hygieneBody))
+def hygieneStep : VExpr := .lam fn2Ty (.lam nat (.lam nat hygieneBody))
 
 /-- `0` iff `e` contains no `.const .anonymous _` (`c = 0`) and every `VLevel` occurring in any
 `sortE` or `constE` has `0 < levT l`. -/

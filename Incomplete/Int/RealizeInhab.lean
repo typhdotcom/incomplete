@@ -1,6 +1,10 @@
-import Incomplete.Int.RealizeSubCode
-import Incomplete.Int.RealizeHygiene
-import Incomplete.Int.EvalClose
+module
+import all Init.Prelude
+import all Lean.Level
+
+public import Incomplete.Int.RealizeSubCode
+public import Incomplete.Int.RealizeHygiene
+public import Incomplete.Int.EvalClose
 
 /-!
 # Internalized Realizability Combinators (`RealizeInhab`)
@@ -19,6 +23,8 @@ into object-level `BInhabT Δ (...)` rules over `bounded natEnv`:
    arbitrary target universe `lM` with `le1T lM = 0`).
 5. Closed extraction (`ProvSymT_of_BInhabT_zero` and `BInhabT_lem_extractor`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.RealizeObj
 

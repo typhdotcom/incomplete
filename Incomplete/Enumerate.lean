@@ -1,6 +1,8 @@
-import Incomplete.CertNat
-import Incomplete.Encode
-import Incomplete.Main
+module
+
+public import Incomplete.CertNat
+public import Incomplete.Encode
+public import Incomplete.Main
 
 /-!
 # From the certificate checker to the diagonal machine
@@ -10,6 +12,8 @@ a code deciding `checkProof` on numbered certificates and sentences (`CheckDecid
 code computing the number of the diagonal sentence `notHalts f ⌜f⌝` from `⌜f⌝`
 (`DiagComputable`). The diagonal machine runs the second and feeds its result to the first.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

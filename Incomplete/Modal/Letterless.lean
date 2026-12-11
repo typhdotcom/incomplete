@@ -1,4 +1,6 @@
-import Incomplete.Modal.Complete
+module
+
+public import Incomplete.Modal.Complete
 
 /-!
 # Letterless formulas and the level tower
@@ -17,6 +19,8 @@ on letterless formulas (`GL_iff_dec`).
 
 `not_iGL_dne_box`: the letterless `GL` theorem `¬¬□⊥ → □⊥` is not a theorem of `iGL`.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 namespace Modal

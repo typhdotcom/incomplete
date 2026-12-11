@@ -1,5 +1,7 @@
-import Incomplete.LevelPR
-import Incomplete.CheckNum
+module
+
+public import Incomplete.LevelPR
+public import Incomplete.CheckNum
 
 /-!
 # Checking certificates by course-of-values recursion
@@ -9,6 +11,8 @@ rule with tag `t`, `certNum T R n` at `n % 16 = t` is a condition on numbers: eq
 fields of `n / 16` and numbers built from them, and `certNum T R` at the children. Each rule's
 condition has a code; `certStep` dispatches on the tag.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 

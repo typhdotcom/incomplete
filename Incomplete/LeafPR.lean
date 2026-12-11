@@ -1,5 +1,7 @@
-import Incomplete.CheckPR
-import Incomplete.Bounded
+module
+
+public import Incomplete.CheckPR
+public import Incomplete.Bounded
 
 /-!
 # The fragment's certificates are decided by a code
@@ -8,6 +10,8 @@ import Incomplete.Bounded
 fragment's bounds (`Cert.leafOK`), by course-of-values recursion over certificate numbers. With
 the proof checker it decides provability in the fragment: `bcheckDecidable`.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

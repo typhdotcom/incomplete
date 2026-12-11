@@ -1,5 +1,7 @@
-import Incomplete.ZFUniv
-import Incomplete.BSigma
+module
+
+public import Incomplete.ZFUniv
+public import Incomplete.BSigma
 
 /-!
 # A set model of `natEnv` at `Prop` and `Type`
@@ -9,6 +11,8 @@ variables: `Prop` is `two`, `Type` is the universe `V0`, a sort above is empty; 
 `λ` and `∀` are `lam` and `pi`, and `Nat.rec` is recursion on the numeral's value. Lifting,
 substitution and level instantiation commute with it.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

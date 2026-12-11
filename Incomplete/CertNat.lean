@@ -1,5 +1,7 @@
-import Incomplete.Cert
-import Incomplete.Sentences
+module
+
+public import Incomplete.Cert
+public import Incomplete.Sentences
 
 /-!
 # Provability in `natEnv` is checked by certificates
@@ -8,6 +10,8 @@ At no level parameters every level is closed, so level equivalence is decided by
 and `natEnv`'s rules are its two iota rules. `checkProof c P` therefore decides whether `c` certifies a closed proof of `P`, and
 `Provable natEnv P ↔ ∃ c, checkProof c P = true`.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean
@@ -136,7 +140,7 @@ theorem natEnv_tables : TablesFor natEnv natT := by
     simp [natT]
   · simp only [natEnv, natT, ilookup]
     by_cases h : m = ``Nat
-    · subst h; rfl
+    · subst h; simp [natDecl]
     · rw [ite_eq_right h]
       have : natDecl.types.findIdx? (·.name == m) = none := by
         rw [List.findIdx?_eq_none_iff]; simp [natDecl, Ne.symm h]

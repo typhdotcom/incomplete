@@ -1,4 +1,7 @@
-import Incomplete.Bounded
+module
+
+public import Incomplete.Bounded
+import all Lean.Level
 
 /-!
 # `Nat.rec` at a constant motive, in the fragment
@@ -7,6 +10,8 @@ The lemmas of `Arith.lean` for `BDefEq`: `natRec A z s n` is typed and computes 
 the iota rules. The iota rules are stated over binders whose types live in `Type 1`, so they are
 reduced here by one beta step per argument, never typing those binders.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

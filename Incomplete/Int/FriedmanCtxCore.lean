@@ -1,4 +1,7 @@
-import Incomplete.Int.FriedmanEr
+module
+import all Lean.Level
+
+public import Incomplete.Int.FriedmanEr
 
 /-!
 # Object-level Friedman context translations `erCtxT`, `fCtxT`, `FLevelOKT`, `erCtx_to_fCtx`
@@ -10,6 +13,8 @@ Defines inside any `ObjEnv env` (in particular `bounded natEnv`):
 - `mixCtxT encA m g γ` and `BDeriv.erCtx_to_fCtx`: transports any `BDeriv natT` between `erT`-terms
   from `erCtxT` to `fCtxT` via `BDeriv.inst1` + `BDeriv.weak1` + `erT_lift1_inst_zero`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.FriedmanCtx
 open Lean4Lean
@@ -69,7 +74,7 @@ theorem inst_liftN_hi_eq_c : ∀ (e a : VExpr) (m k j : Nat), k ≤ j → j ≤ 
 
 /-! ### `erCtxT`, `fCtxT`, `mixCtxT` definitions and typing -/
 
-private def erCtxStep (encA : Nat) : VExpr :=
+def erCtxStep (encA : Nat) : VExpr :=
   .lam fn2Ty (.lam nat (.lam nat (
     let g := VExpr.bvar 1
     let γ := VExpr.bvar 0
@@ -78,7 +83,7 @@ private def erCtxStep (encA : Nat) : VExpr :=
         (S (pair (ifzT (hdL γ) trueST (erT encA (hdL g) (tlL γ)))
                  (.app (.app (.bvar 2) (tlL g)) (tlL γ))))))))
 
-private def fCtxStep (encA : Nat) : VExpr :=
+def fCtxStep (encA : Nat) : VExpr :=
   .lam fn2Ty (.lam nat (.lam nat (
     let g := VExpr.bvar 1
     let γ := VExpr.bvar 0
@@ -93,10 +98,10 @@ def erCtxT (encA : Nat) (g γ : VExpr) : VExpr := srecFn (erCtxStep encA) g γ
 /-- Object-level `fCtx`: proof slots (`hdL γ = 0`) become `ElT encA (erT ...)`, non-proof slots become `erT`. -/
 def fCtxT (encA : Nat) (g γ : VExpr) : VExpr := srecFn (fCtxStep encA) g γ
 
-private def mixCtxZ (encA : Nat) : VExpr :=
+def mixCtxZ (encA : Nat) : VExpr :=
   .lam nat (.lam nat (erCtxT encA (.bvar 1) (.bvar 0)))
 
-private def mixCtxS (encA : Nat) : VExpr :=
+def mixCtxS (encA : Nat) : VExpr :=
   .lam nat (.lam fn2Ty (.lam nat (.lam nat (
     let g := VExpr.bvar 1
     let γ := VExpr.bvar 0
@@ -108,10 +113,10 @@ private def mixCtxS (encA : Nat) : VExpr :=
 /-- Hybrid context `mixCtxT encA m g γ`: first `m` slots use `fCtxT`, remaining slots use `erCtxT`. -/
 def mixCtxT (encA : Nat) (m g γ : VExpr) : VExpr := primFn2 (mixCtxZ encA) (mixCtxS encA) m g γ
 
-private def replaceCtxZ : VExpr :=
+def replaceCtxZ : VExpr :=
   .lam nat (.lam nat (ifzT (.bvar 0) zero (S (pair (.bvar 1) (tlL (.bvar 0))))))
 
-private def replaceCtxS : VExpr :=
+def replaceCtxS : VExpr :=
   .lam nat (.lam fn2Ty (.lam nat (.lam nat
     (ifzT (.bvar 0) zero (S (pair (hdL (.bvar 0)) (.app (.app (.bvar 2) (.bvar 1)) (tlL (.bvar 0)))))))))
 

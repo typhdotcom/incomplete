@@ -1,5 +1,7 @@
-import Incomplete.Arith
-import Incomplete.PR
+module
+
+public import Incomplete.Arith
+public import Incomplete.PR
 
 /-!
 # Primitive recursive codes in the object theory
@@ -8,6 +10,8 @@ import Incomplete.PR
 for them, it is definitionally equal to the numeral of `f`'s value: the object theory computes
 every primitive recursive function on numerals by beta and iota.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

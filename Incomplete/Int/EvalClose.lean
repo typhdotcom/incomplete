@@ -1,5 +1,7 @@
-import Incomplete.Int.EvalLaws
-import Incomplete.Int.Modal
+module
+
+public import Incomplete.Int.EvalLaws
+public import Incomplete.Int.Modal
 
 /-!
 # Closing lemma: internalized `ProvSymT e → BProvN (BProvN ⊥)`
@@ -14,6 +16,8 @@ Using internal Σ₁-completeness (`ok_exists`) for `EvalT` and `ProvSymT`, `Eva
 this module proves:
 - `blem_of_prov_lemEval : Thm (bounded natEnv) [] (∀ₒ e, ProvSymT e →ₒ BProvN (BProvN falseS))`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.EvalClose
 open Lean4Lean

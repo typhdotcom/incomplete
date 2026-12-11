@@ -1,4 +1,6 @@
-import Incomplete.Obj.Loeb
+module
+
+public import Incomplete.Obj.Loeb
 
 /-!
 # A consistent, ω-inconsistent context
@@ -9,6 +11,8 @@ proof of `⊥` under `env`'s checker, is consistent (`loeb` at `P := ⊥`: a der
 `Prf(⌜⊥⌝, k)` at every numeral `k`: the checker's value there is a nonzero numeral, provably
 (`prov_lit`, `chkNum_eq_zero`). The result is `omega_inconsistent`.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean Obj

@@ -1,4 +1,6 @@
-import Incomplete.ListPR
+module
+
+public import Incomplete.ListPR
 
 /-!
 # The projection rules
@@ -7,6 +9,8 @@ import Incomplete.ListPR
 allowed is decided at the closed levels a certificate supplies, by evaluating the block's and the
 fields' levels there.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 

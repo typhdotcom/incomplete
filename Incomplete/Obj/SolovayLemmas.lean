@@ -1,5 +1,7 @@
-import Incomplete.Obj.SolovayStep
-import Incomplete.Modal.Kripke
+module
+
+public import Incomplete.Obj.SolovayStep
+public import Incomplete.Modal.Kripke
 
 /-!
 # Solovay's lemmas
@@ -17,6 +19,8 @@ reading the checks `Qt`, the theory proves, about the sentences `S_a`:
 
 And from a refutation of `Stay a` a proof that `lvC f nx a` halts (`halts_lv`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

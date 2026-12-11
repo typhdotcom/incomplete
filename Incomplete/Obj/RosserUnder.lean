@@ -1,5 +1,7 @@
-import Incomplete.Rosser
-import Incomplete.Obj.GL
+module
+
+public import Incomplete.Rosser
+public import Incomplete.Obj.GL
 
 /-!
 # Rosser's theorem under a hypothesis
@@ -9,6 +11,8 @@ import Incomplete.Obj.GL
 `rosser_of_pred` at the predicate "`A → Q` is provable", whose certificates are those of `env`
 for `A → Q`.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean Obj

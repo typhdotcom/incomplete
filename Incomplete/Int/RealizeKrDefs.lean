@@ -1,5 +1,9 @@
-import Incomplete.Int.RealizeTarget
-import Incomplete.Int.RealizeCompat
+module
+import all Lean.Level
+import all Init.Prelude
+
+public import Incomplete.Int.RealizeTarget
+public import Incomplete.Int.RealizeCompat
 
 /-!
 # Type-Level Realizability Soundness Definitions (`RealizeKrDefs`)
@@ -22,6 +26,8 @@ Foundation for Theorem A (`kr_sound_obj`, pure `BDeriv` soundness of `krT`, `rzT
    - `ValidTypeSpine Δ A1 A2 st1 st2 sp` with `zero`, `cons`, `tail`, `swap`, `refl_left`,
      and `instSpine` / `appsKr` typing lemmas.
 -/
+
+@[expose] public section
 
 namespace Incomplete.RealizeObj
 noncomputable section
@@ -757,7 +763,7 @@ def LiftStRel (m st st' : VExpr) : VExpr :=
 def domT (D st : VExpr) : VExpr :=
   ifzT (sub (flevelT D (stγ st)) (lit 1)) trueST (krT D st)
 
-private def rzFamTyBody : VExpr :=
+def rzFamTyBody : VExpr :=
   -- ctx: 0:p=(pair st K), 1:A, 2:f
   let st := fst (.bvar 0)
   let K := snd (.bvar 0)
@@ -770,7 +776,7 @@ private def rzFamTyBody : VExpr :=
     (piE (domT D st) (.app (.app (.bvar 2) B) (pair (extSt D st) (appE (liftT (lit 1) K zero) (bvarE zero)))))
     zero
 
-private def rzFamTyStep : VExpr := .lam fn2Ty (.lam nat (.lam nat rzFamTyBody))
+def rzFamTyStep : VExpr := .lam fn2Ty (.lam nat (.lam nat rzFamTyBody))
 
 /-- Target type of `rzT e st` for a Case-3 large type family `e : A` with `krT e st = K`. -/
 def rzFamTyT (A st K : VExpr) : VExpr := srecFn rzFamTyStep A (pair st K)
@@ -1576,7 +1582,7 @@ end RelDomRzLaws
 
 /-! ### Part 3: Spine Applicators, `ValidTypeSpine`, and `DomWellTyped` -/
 
-private def appsKrLeftBody : VExpr :=
+def appsKrLeftBody : VExpr :=
   -- ctx: 0:p=(pair e st), 1:sp, 2:f
   let e := fst (.bvar 0)
   let st := snd (.bvar 0)
@@ -1584,39 +1590,39 @@ private def appsKrLeftBody : VExpr :=
   let tl := snd (sub (.bvar 1) (lit 1))
   ifzT (.bvar 1) e (.app (.app (.bvar 2) tl) (pair (appE e (krT (fst hd) st)) st))
 
-private def appsKrLeftStep : VExpr := .lam fn2Ty (.lam nat (.lam nat appsKrLeftBody))
+def appsKrLeftStep : VExpr := .lam fn2Ty (.lam nat (.lam nat appsKrLeftBody))
 
 /-- Left spine application of translated arguments `krT a1 st` along `sp`. -/
 def appsKrLeftT (e sp st : VExpr) : VExpr := srecFn appsKrLeftStep sp (pair e st)
 
-private def appsKrRightBody : VExpr :=
+def appsKrRightBody : VExpr :=
   let e := fst (.bvar 0)
   let st := snd (.bvar 0)
   let hd := fst (sub (.bvar 1) (lit 1))
   let tl := snd (sub (.bvar 1) (lit 1))
   ifzT (.bvar 1) e (.app (.app (.bvar 2) tl) (pair (appE e (krT (snd hd) st)) st))
 
-private def appsKrRightStep : VExpr := .lam fn2Ty (.lam nat (.lam nat appsKrRightBody))
+def appsKrRightStep : VExpr := .lam fn2Ty (.lam nat (.lam nat appsKrRightBody))
 
 /-- Right spine application of translated arguments `krT a2 st` along `sp`. -/
 def appsKrRightT (e sp st : VExpr) : VExpr := srecFn appsKrRightStep sp (pair e st)
 
-private def swapSpineBody : VExpr :=
+def swapSpineBody : VExpr :=
   let hd := fst (sub (.bvar 1) (lit 1))
   let tl := snd (sub (.bvar 1) (lit 1))
   ifzT (.bvar 1) zero (S (pair (pair (snd hd) (fst hd)) (.app (.app (.bvar 2) tl) zero)))
 
-private def swapSpineStep : VExpr := .lam fn2Ty (.lam nat (.lam nat swapSpineBody))
+def swapSpineStep : VExpr := .lam fn2Ty (.lam nat (.lam nat swapSpineBody))
 
 /-- Swap every argument pair `(a1, a2) ↦ (a2, a1)` in a spine `sp`. -/
 def swapSpineT (sp : VExpr) : VExpr := srecFn swapSpineStep sp zero
 
-private def reflLeftSpineBody : VExpr :=
+def reflLeftSpineBody : VExpr :=
   let hd := fst (sub (.bvar 1) (lit 1))
   let tl := snd (sub (.bvar 1) (lit 1))
   ifzT (.bvar 1) zero (S (pair (pair (fst hd) (fst hd)) (.app (.app (.bvar 2) tl) zero)))
 
-private def reflLeftSpineStep : VExpr := .lam fn2Ty (.lam nat (.lam nat reflLeftSpineBody))
+def reflLeftSpineStep : VExpr := .lam fn2Ty (.lam nat (.lam nat reflLeftSpineBody))
 
 /-- Duplicate left component `(a1, a2) ↦ (a1, a1)` in every pair of a spine `sp`. -/
 def reflLeftSpineT (sp : VExpr) : VExpr := srecFn reflLeftSpineStep sp zero

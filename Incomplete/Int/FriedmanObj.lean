@@ -1,4 +1,6 @@
-import Incomplete.Int.FriedmanObjCore
+module
+
+public import Incomplete.Int.FriedmanObjCore
 
 /-!
 # Object-level `flevelT` extensionality, substitution, and `sortsOKT`
@@ -6,6 +8,8 @@ import Incomplete.Int.FriedmanObjCore
 Continues `Incomplete.Int.FriedmanObjCore` with `flevelT_ext`, `flevelT_lift_zero`, `flevelT_instT`,
 and the `sortsOKT` predicate and its `liftT`/`instT` preservation laws.
 -/
+
+@[expose] public section
 
 namespace Incomplete.FriedmanObj
 open Lean4Lean
@@ -365,7 +369,7 @@ end FLevelLemmas
 
 /-! ### `sortsOKT e`: every `.sort l` in `e` has `le1T l =ₒ zero` (`l.WF 0 ∧ l.eval [] ≤ 1`) -/
 
-private def sortsOKStep : VExpr :=
+def sortsOKStep : VExpr :=
   .lam fn2Ty (.lam nat (.lam nat (
     let e := VExpr.bvar 1
     let x := div 7 e

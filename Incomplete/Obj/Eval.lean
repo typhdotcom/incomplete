@@ -1,5 +1,8 @@
-import Incomplete.Obj.Code
-import Incomplete.Obj.Logic
+module
+
+public import Incomplete.Obj.Code
+public import Incomplete.Obj.Logic
+public meta import Lean
 
 /-!
 # Codes on symbolic arguments
@@ -13,6 +16,8 @@ definitional equality (`*_df`) and as an object equation for `orw`, about any co
 `rfl` to the constructor's, which `orw` checks when matching; so `orw [ev_prec_succ]` rewrites
 `ev PR.mulC (S b :: l)` and keeps the name `mulC`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

@@ -1,3 +1,4 @@
+module
 /-!
 # Modal formulas and the provability logic GL
 
@@ -7,6 +8,8 @@ system with the axioms `A → B → A`, `(A → B → C) → (A → B) → A →
 when `cl` holds, double-negation elimination `¬¬A → A`: `GL` is `Deriv true` and its
 intuitionistic fragment `iGL` is `Deriv false`.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 

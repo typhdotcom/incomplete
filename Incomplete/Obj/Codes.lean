@@ -1,5 +1,7 @@
-import Incomplete.Obj.Eval
-import Incomplete.CertPR
+module
+
+public import Incomplete.Obj.Eval
+public import Incomplete.CertPR
 
 /-!
 # The basic `PRLib` codes
@@ -9,6 +11,8 @@ Their defining equations at symbolic arguments, from the rules of `Obj.Eval`: mu
 combinators `leq`, `eqz`, `selC`, `ifz` and `andz` on codes. `fn f x y` reads `y` as variable `0`
 and `x` as variable `1`, so `sub a b` is `fn subC b a`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

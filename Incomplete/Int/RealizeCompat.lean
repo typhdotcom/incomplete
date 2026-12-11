@@ -1,4 +1,8 @@
-import Incomplete.Int.RealizeCompatIota
+module
+import all Lean.Level
+import all Init.Prelude
+
+public import Incomplete.Int.RealizeCompatIota
 
 /-!
 # Case-4 Structural Invariant (`RealizeCompat`)
@@ -6,6 +10,8 @@ import Incomplete.Int.RealizeCompatIota
 Proves `Case4BaseT`, `Case4HeadT`, `CtxCase4HeadT`, `liftT`/`instT`/`parSubT` preservation,
 and `bdefeq_Case4HeadT_nat` for `BDeriv natT`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.RealizeObj
 open Lean4Lean
@@ -28,14 +34,14 @@ def Case4BaseT (A : VExpr) : VExpr :=
   add (add (le1T u) (eqzT (levT u) (lit 2)))
       (mul (eqzT A (recTyT u)) (mul (eqzT A (iotaZeroTyT u)) (eqzT A (iotaSuccTyT u))))
 
-private def Case4HeadBody : VExpr :=
+def Case4HeadBody : VExpr :=
   disp7 (mod 7 (.bvar 1))
     (lit 1) (lit 1) (lit 1) (lit 1) (lit 1)
     (mul (Case4BaseT (.bvar 1))
          (add (NoLargeSortT (fst (div 7 (.bvar 1)))) (.app (.app (.bvar 2) (snd (div 7 (.bvar 1)))) zero)))
     (lit 1)
 
-private def Case4HeadStep : VExpr := .lam fn2Ty (.lam nat (.lam nat Case4HeadBody))
+def Case4HeadStep : VExpr := .lam fn2Ty (.lam nat (.lam nat Case4HeadBody))
 
 /-- `0` iff `e` is a (possibly empty) small-domain (`NoLargeSortT D = 0`) `Pi`-spine around
 `recTyT u`, `iotaZeroTyT u`, or `iotaSuccTyT u` (`le1T u = 0 ∧ levT u = 2`). -/

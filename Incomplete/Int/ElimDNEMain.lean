@@ -1,4 +1,8 @@
-import Incomplete.Int.ElimDNEPrefix
+module
+import all Lean.Level
+import all Init.Prelude
+
+public import Incomplete.Int.ElimDNEPrefix
 
 /-!
 # Internalized Friedman Theorem B (`friedman_main_obj`)
@@ -6,6 +10,8 @@ import Incomplete.Int.ElimDNEPrefix
 Main structural induction over `BDeriv clT` lifting bounded classical derivations into
 constructive `natT`-derivations of their Friedman $A$-translation `ElT (encExpr A) (erT ...)`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.ElimDNE
 open Lean4Lean

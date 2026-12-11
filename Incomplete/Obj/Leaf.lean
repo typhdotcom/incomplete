@@ -1,5 +1,7 @@
-import Incomplete.Obj.Chain
-import Incomplete.LeafPR
+module
+
+public import Incomplete.Obj.Chain
+public import Incomplete.LeafPR
 
 /-!
 # The fragment's bounds at symbolic certificates
@@ -10,6 +12,8 @@ bounds is within them (`leafT_appT`), so are modus ponens (`leafT_mpX`) and the 
 certificates `numCert z s k` for every `k` (`leafT_numCert`), and a closed certificate within
 them is, provably, by computation (`leafT_numT`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

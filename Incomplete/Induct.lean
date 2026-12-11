@@ -1,4 +1,7 @@
-import Incomplete.Sentences
+module
+
+public import Incomplete.Sentences
+import all Lean.Level
 
 /-!
 # Induction in the object theory
@@ -8,6 +11,8 @@ import Incomplete.Sentences
 of every numeral and of every `q + y` holds of every number (`forall_of_numerals`), and
 `Nat.rec a (fun _ _ => 1) v` is nonzero when `v` is (`nonzero_natRec`).
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

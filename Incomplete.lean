@@ -1,142 +1,144 @@
-import Incomplete.Main
-import Incomplete.CertNat
-import Incomplete.Enumerate
-import Incomplete.Diag
-import Incomplete.CheckNum
-import Incomplete.LevelPR
-import Incomplete.CheckPR
-import Incomplete.LiftPR
-import Incomplete.Rules2
-import Incomplete.InstPR
-import Incomplete.Rules3
-import Incomplete.Final
-import Incomplete.EqEnv
-import Incomplete.SubstPR
-import Incomplete.ListPR
-import Incomplete.ProjRules
-import Incomplete.AndEnv
-import Incomplete.Bounded
-import Incomplete.BArith
-import Incomplete.BSigma
-import Incomplete.ZF
-import Incomplete.ZFUniv
-import Incomplete.Model
-import Incomplete.ModelSound
-import Incomplete.LeafPR
-import Incomplete.Unconditional
-import Incomplete.Induct
-import Incomplete.Rosser
-import Incomplete.Second
-import Incomplete.Obj.Attr
-import Incomplete.Obj.Typing
-import Incomplete.Obj.Core
-import Incomplete.Obj.Tactic
-import Incomplete.Obj.Rec
-import Incomplete.Obj.Arith
-import Incomplete.Obj.Code
-import Incomplete.Obj.Iota
-import Incomplete.Obj.Logic
-import Incomplete.Obj.Eval
-import Incomplete.Obj.Codes
-import Incomplete.Obj.Order
-import Incomplete.Obj.Closed
-import Incomplete.Obj.Ring
-import Incomplete.Obj.Ineq
-import Incomplete.Obj.Pair
-import Incomplete.Obj.Bnd
-import Incomplete.Obj.DivMod
-import Incomplete.Obj.Strong
-import Incomplete.Obj.Cases
-import Incomplete.Obj.Cov
-import Incomplete.Obj.Reads
-import Incomplete.Obj.Key
-import Incomplete.Obj.Lift
-import Incomplete.Obj.Inst
-import Incomplete.Obj.Numeral
-import Incomplete.Obj.Fields
-import Incomplete.Obj.Check
-import Incomplete.Obj.Certs
-import Incomplete.Obj.Free
-import Incomplete.Obj.NumCert
-import Incomplete.Obj.Template
-import Incomplete.Obj.Reduce
-import Incomplete.Obj.Holes
-import Incomplete.Obj.Chain
-import Incomplete.Obj.Leaf
-import Incomplete.Obj.Checker
-import Incomplete.Obj.BChecker
-import Incomplete.Obj.Graph
-import Incomplete.Obj.Sigma
-import Incomplete.Obj.Second
-import Incomplete.Obj.Loeb
-import Incomplete.Obj.Omega
-import Incomplete.Obj.Derivability
-import Incomplete.Obj.GL
-import Incomplete.Modal.Complete
-import Incomplete.Obj.SolovayCode
-import Incomplete.Obj.SolovayStep
-import Incomplete.Obj.SolovayLemmas
-import Incomplete.Obj.Solovay
-import Incomplete.Modal.Letterless
-import Incomplete.Obj.Letterless
-import Incomplete.Modal.FixedPoint
-import Incomplete.Obj.FixedPoint
-import Incomplete.Obj.RosserUnder
-import Incomplete.Race
-import Incomplete.Obj.Atlas
-import Incomplete.ClEnv
-import Incomplete.BProvLogic
-import Incomplete.TracePR
-import Incomplete.UnivPR
-import Incomplete.Chaitin
-import Incomplete.Modal.Int
-import Incomplete.Int.Modal
-import Incomplete.Int.Gluing
-import Incomplete.Int.Friedman
-import Incomplete.Int.Bimodal
-import Incomplete.Int.CertRules
-import Incomplete.Int.ExprPR
-import Incomplete.Int.ExprComm
-import Incomplete.Int.CtxPR
-import Incomplete.Int.SRec
-import Incomplete.Int.CertWeak
-import Incomplete.Int.CertStruct
-import Incomplete.Int.FriedmanObjCore
-import Incomplete.Int.FriedmanObj
-import Incomplete.Int.FriedmanErCore
-import Incomplete.Int.FriedmanEr
-import Incomplete.Int.FriedmanCtxCore
-import Incomplete.Int.FriedmanCtx
-import Incomplete.Int.FriedmanSoundCore
-import Incomplete.Int.FriedmanTyOK
-import Incomplete.Int.FriedmanSound
-import Incomplete.Int.ElimDNEPrefix
-import Incomplete.Int.ElimDNEMain
-import Incomplete.Int.EvalPR
-import Incomplete.Int.EvalLaws
-import Incomplete.Int.EvalClose
-import Incomplete.Int.Realize
-import Incomplete.Int.RealizeObjCore
-import Incomplete.Int.RealizeObjSub
-import Incomplete.Int.RealizeObj
-import Incomplete.Int.RealizeObjLaws
-import Incomplete.Int.RealizeObjSource
-import Incomplete.Int.RealizeSound
-import Incomplete.Int.RealizeHygiene
-import Incomplete.Int.RealizeTarget
-import Incomplete.Int.RealizeSubCode
-import Incomplete.Int.RealizeInhab
-import Incomplete.Int.RealizeParSub
-import Incomplete.Int.RealizeCompatIota
-import Incomplete.Int.RealizeCompat
-import Incomplete.Int.RealizeKrDefs
-import Incomplete.Int.RealizeKrEnv
-import Incomplete.Int.RealizeKrAux
-import Incomplete.Int.RealizeKrSound
-import Incomplete.Int.RealizeSmallTy
-import Incomplete.Int.RealizeEv
-import Incomplete.Int.RealizeRules
-import Incomplete.Int.RealizeRecCore
-import Incomplete.Int.RealizeRec
-import Incomplete.Int.RealizeMain
-import Incomplete.Int.ElimDNE
+module
+
+public import Incomplete.Main
+public import Incomplete.CertNat
+public import Incomplete.Enumerate
+public import Incomplete.Diag
+public import Incomplete.CheckNum
+public import Incomplete.LevelPR
+public import Incomplete.CheckPR
+public import Incomplete.LiftPR
+public import Incomplete.Rules2
+public import Incomplete.InstPR
+public import Incomplete.Rules3
+public import Incomplete.Final
+public import Incomplete.EqEnv
+public import Incomplete.SubstPR
+public import Incomplete.ListPR
+public import Incomplete.ProjRules
+public import Incomplete.AndEnv
+public import Incomplete.Bounded
+public import Incomplete.BArith
+public import Incomplete.BSigma
+public import Incomplete.ZF
+public import Incomplete.ZFUniv
+public import Incomplete.Model
+public import Incomplete.ModelSound
+public import Incomplete.LeafPR
+public import Incomplete.Unconditional
+public import Incomplete.Induct
+public import Incomplete.Rosser
+public import Incomplete.Second
+public import Incomplete.Obj.Attr
+public import Incomplete.Obj.Typing
+public import Incomplete.Obj.Core
+public import Incomplete.Obj.Tactic
+public import Incomplete.Obj.Rec
+public import Incomplete.Obj.Arith
+public import Incomplete.Obj.Code
+public import Incomplete.Obj.Iota
+public import Incomplete.Obj.Logic
+public import Incomplete.Obj.Eval
+public import Incomplete.Obj.Codes
+public import Incomplete.Obj.Order
+public import Incomplete.Obj.Closed
+public import Incomplete.Obj.Ring
+public import Incomplete.Obj.Ineq
+public import Incomplete.Obj.Pair
+public import Incomplete.Obj.Bnd
+public import Incomplete.Obj.DivMod
+public import Incomplete.Obj.Strong
+public import Incomplete.Obj.Cases
+public import Incomplete.Obj.Cov
+public import Incomplete.Obj.Reads
+public import Incomplete.Obj.Key
+public import Incomplete.Obj.Lift
+public import Incomplete.Obj.Inst
+public import Incomplete.Obj.Numeral
+public import Incomplete.Obj.Fields
+public import Incomplete.Obj.Check
+public import Incomplete.Obj.Certs
+public import Incomplete.Obj.Free
+public import Incomplete.Obj.NumCert
+public import Incomplete.Obj.Template
+public import Incomplete.Obj.Reduce
+public import Incomplete.Obj.Holes
+public import Incomplete.Obj.Chain
+public import Incomplete.Obj.Leaf
+public import Incomplete.Obj.Checker
+public import Incomplete.Obj.BChecker
+public import Incomplete.Obj.Graph
+public import Incomplete.Obj.Sigma
+public import Incomplete.Obj.Second
+public import Incomplete.Obj.Loeb
+public import Incomplete.Obj.Omega
+public import Incomplete.Obj.Derivability
+public import Incomplete.Obj.GL
+public import Incomplete.Modal.Complete
+public import Incomplete.Obj.SolovayCode
+public import Incomplete.Obj.SolovayStep
+public import Incomplete.Obj.SolovayLemmas
+public import Incomplete.Obj.Solovay
+public import Incomplete.Modal.Letterless
+public import Incomplete.Obj.Letterless
+public import Incomplete.Modal.FixedPoint
+public import Incomplete.Obj.FixedPoint
+public import Incomplete.Obj.RosserUnder
+public import Incomplete.Race
+public import Incomplete.Obj.Atlas
+public import Incomplete.ClEnv
+public import Incomplete.BProvLogic
+public import Incomplete.TracePR
+public import Incomplete.UnivPR
+public import Incomplete.Chaitin
+public import Incomplete.Modal.Int
+public import Incomplete.Int.Modal
+public import Incomplete.Int.Gluing
+public import Incomplete.Int.Friedman
+public import Incomplete.Int.Bimodal
+public import Incomplete.Int.CertRules
+public import Incomplete.Int.ExprPR
+public import Incomplete.Int.ExprComm
+public import Incomplete.Int.CtxPR
+public import Incomplete.Int.SRec
+public import Incomplete.Int.CertWeak
+public import Incomplete.Int.CertStruct
+public import Incomplete.Int.FriedmanObjCore
+public import Incomplete.Int.FriedmanObj
+public import Incomplete.Int.FriedmanErCore
+public import Incomplete.Int.FriedmanEr
+public import Incomplete.Int.FriedmanCtxCore
+public import Incomplete.Int.FriedmanCtx
+public import Incomplete.Int.FriedmanSoundCore
+public import Incomplete.Int.FriedmanTyOK
+public import Incomplete.Int.FriedmanSound
+public import Incomplete.Int.ElimDNEPrefix
+public import Incomplete.Int.ElimDNEMain
+public import Incomplete.Int.EvalPR
+public import Incomplete.Int.EvalLaws
+public import Incomplete.Int.EvalClose
+public import Incomplete.Int.Realize
+public import Incomplete.Int.RealizeObjCore
+public import Incomplete.Int.RealizeObjSub
+public import Incomplete.Int.RealizeObj
+public import Incomplete.Int.RealizeObjLaws
+public import Incomplete.Int.RealizeObjSource
+public import Incomplete.Int.RealizeSound
+public import Incomplete.Int.RealizeHygiene
+public import Incomplete.Int.RealizeTarget
+public import Incomplete.Int.RealizeSubCode
+public import Incomplete.Int.RealizeInhab
+public import Incomplete.Int.RealizeParSub
+public import Incomplete.Int.RealizeCompatIota
+public import Incomplete.Int.RealizeCompat
+public import Incomplete.Int.RealizeKrDefs
+public import Incomplete.Int.RealizeKrEnv
+public import Incomplete.Int.RealizeKrAux
+public import Incomplete.Int.RealizeKrSound
+public import Incomplete.Int.RealizeSmallTy
+public import Incomplete.Int.RealizeEv
+public import Incomplete.Int.RealizeRules
+public import Incomplete.Int.RealizeRecCore
+public import Incomplete.Int.RealizeRec
+public import Incomplete.Int.RealizeMain
+public import Incomplete.Int.ElimDNE

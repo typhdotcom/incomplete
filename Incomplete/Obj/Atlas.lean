@@ -1,4 +1,6 @@
-import Incomplete.Obj.Solovay
+module
+
+public import Incomplete.Obj.Solovay
 
 /-!
 # The Solovay sentences of a finite model
@@ -12,6 +14,8 @@ propositions `S 0, …, S (n + 1)` of a well-formed extension of `natEnv` provin
 - `S a` implies that `¬S b` is unprovable, when `a` sees `b`;
 - none is refuted, if the theory is `halts`-sound.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean Obj

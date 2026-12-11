@@ -1,4 +1,6 @@
-import Incomplete.Modal.Basic
+module
+
+public import Incomplete.Modal.Basic
 
 /-!
 # Derivations from hypotheses in GL
@@ -8,6 +10,8 @@ deduction theorem (`Der.deduction`), weakening (`Der.mono`), cut (`Der.cut`), bo
 derivation (`Der.box`, from K and necessitation) and the 4 axiom `□A → □□A` (`GL_four`, from
 Löb). `Con Γ`: `⊥` does not follow from `Γ`; `con_or` is the Lindenbaum step.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 namespace Modal

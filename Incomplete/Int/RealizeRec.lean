@@ -1,4 +1,8 @@
-import Incomplete.Int.RealizeRecCore
+module
+import all Init.Prelude
+import all Lean.Level
+
+public import Incomplete.Int.RealizeRecCore
 
 /-!
 # Recursor & Constant Realizability (`RealizeRec`)
@@ -6,6 +10,8 @@ import Incomplete.Int.RealizeRecCore
 Object-level realizability soundness for `nat.rec` (`ev_rec_u1`, `ev_rec_u2`)
 and constant derivations (`ev_rule_constDF`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.RealizeObj
 open Lean4Lean

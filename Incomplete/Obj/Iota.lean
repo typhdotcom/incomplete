@@ -1,4 +1,7 @@
-import Incomplete.Obj.Core
+module
+
+public import Incomplete.Obj.Core
+import all Lean.Level
 
 /-!
 # Iota and `Nat.rec` congruence in any context
@@ -6,6 +9,8 @@ import Incomplete.Obj.Core
 The iota rules of `Nat.rec` at a closed motive in `Type`, in every context (`natRec_zero`,
 `natRec_succ`), and congruence in all three arguments (`natRec_congr3`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

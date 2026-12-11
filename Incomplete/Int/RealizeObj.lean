@@ -1,5 +1,9 @@
-import Incomplete.Int.RealizeObjSub
-import Incomplete.Int.FriedmanObj
+module
+import all Lean.Level
+import all Init.Prelude
+
+public import Incomplete.Int.RealizeObjSub
+public import Incomplete.Int.FriedmanObj
 
 /-!
 # Object-level Kleene realizability translation (`RealizeObj`)
@@ -20,6 +24,8 @@ inside any `ObjEnv env` (in particular `bounded natEnv`), returning the triple
 - **Closed exactness**: `krT_of_expr` for closed `VExpr`s with no large-domain lambdas,
   giving `krT (numT (encExpr X₀)) 0 0 0 0 0 =ₒ numT (encExpr (Realize.kr [] [] X₀))`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.RealizeObj
 open Lean4Lean
@@ -1142,7 +1148,7 @@ end BuilderLemmas
 /-! ### Part 2: Simultaneous realizability translator `krRzT` -/
 
 /-- Step function for `krRzT`: returns `pair (pair kr rz) lvl`. -/
-private noncomputable def krRzStep : VExpr :=
+noncomputable def krRzStep : VExpr :=
   .lam fn2Ty (.lam nat (.lam nat (
     let e := VExpr.bvar 1
     let st := VExpr.bvar 0
@@ -1273,7 +1279,7 @@ variable {env : Typing} [E : ObjEnv env] {Γ : List VExpr}
 set_option maxHeartbeats 1200000
 
 /-- Parameterized body of `krRzStep` for a given recursive function `rc`, expression `e`, and state `st`. -/
-private noncomputable def krRzBody (rc e st : VExpr) : VExpr :=
+noncomputable def krRzBody (rc e st : VExpr) : VExpr :=
   let x := div 7 e
   let r := mod 7 e
   let γ := stγ st
@@ -1697,7 +1703,7 @@ private theorem krRzBody_congr {Δ : List VExpr} {f g e st : VExpr}
       trueIT_inst, truePredCode_inst, param0Code_inst, snd_inst', div_inst', VExpr.inst, instVar,
       Nat.lt_irrefl, ite_false, ite_true, VExpr.liftN_zero, inst_lift, VExpr_lift_nr, obj_simp] using hres
 
-private noncomputable def krRzLam : VExpr := .lam nat (.lam nat (krRzT (.bvar 1) (.bvar 0)))
+noncomputable def krRzLam : VExpr := .lam nat (.lam nat (krRzT (.bvar 1) (.bvar 0)))
 
 private theorem inert_krRzLam : Inert krRzLam :=
   inert_of_lift1_eq (by

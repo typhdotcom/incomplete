@@ -1,4 +1,7 @@
-import Incomplete.Encode
+module
+
+public import Incomplete.Encode
+import all Lean.Level
 
 /-!
 # Codes on numbered data: fields, and closed level evaluation
@@ -6,6 +9,8 @@ import Incomplete.Encode
 `levNum n` is `0` when the level numbered `n` has a parameter, and its value plus one otherwise;
 `levC` computes it by course-of-values recursion.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 

@@ -1,6 +1,9 @@
-import Incomplete.Induct
-import Incomplete.Adequacy
-import Incomplete.BSigma
+module
+
+public import Incomplete.Induct
+public import Incomplete.Adequacy
+public import Incomplete.BSigma
+import all Lean.Level
 
 /-!
 # The judgment of the object-level development
@@ -12,6 +15,8 @@ universe levels at most `1`, and adequacy of `PR.tr`. Full typing `full env` (`e
 `bounded env` (`BDefEq env`) have them for every ordered `env` with `Nat` (`ObjEnv.full`,
 `ObjEnv.bounded`). The derived rules below are proved from these alone.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

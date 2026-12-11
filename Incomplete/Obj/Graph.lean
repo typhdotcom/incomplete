@@ -1,4 +1,6 @@
-import Incomplete.Obj.Chain
+module
+
+public import Incomplete.Obj.Chain
 
 /-!
 # The graph of a code at its arguments
@@ -9,6 +11,8 @@ code `τ` proves it internally for `f` at arity `n` (`Ok`) when, for all terms `
 with the numerals of `ev f xs` and `xs` as holes (`okF`). By induction on the first argument,
 `Ok` for a code at arity `n + 1` follows from its base case and step (`okF_ind`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

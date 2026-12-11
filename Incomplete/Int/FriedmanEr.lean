@@ -1,4 +1,6 @@
-import Incomplete.Int.FriedmanErCore
+module
+
+public import Incomplete.Int.FriedmanErCore
 
 /-!
 # Commutation and proof-slot irrelevance for `erT`
@@ -8,6 +10,8 @@ Continues `FriedmanErCore` inside any `ObjEnv env`:
   `erT_lift_zero`, `erT_inst`, `erT_inst_zero`, `erT_zero_pad`);
 - Proof-slot irrelevance (`erT_inst_zero_irrel` and `erT_lift1_inst_zero`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.FriedmanEr
 open Lean4Lean

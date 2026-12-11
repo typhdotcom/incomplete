@@ -1,5 +1,7 @@
-import Lean4Lean.Theory.Typing.Basic
-import Incomplete.Decide
+module
+
+public import Lean4Lean.Theory.Typing.Basic
+public import Incomplete.Decide
 
 /-!
 # Derivation certificates
@@ -9,6 +11,8 @@ its rule needs. `Cert.check` is a total `Bool` function that checks every node a
 children, given deciders for the environment's rules and for level equivalence. It is sound
 and complete.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

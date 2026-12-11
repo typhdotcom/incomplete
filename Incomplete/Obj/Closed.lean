@@ -1,4 +1,6 @@
-import Incomplete.Obj.Order
+module
+
+public import Incomplete.Obj.Order
 
 /-!
 # The basic codes' laws, closed
@@ -7,6 +9,8 @@ The equations of `Obj.Codes` and `Obj.Order` about `mulC`, `predC`, `subC`, `leq
 `selC`, `ifz` and `andz`, quantified over their arguments and stated through `fn`: closed
 theorems of any `ObjEnv`, and so `Provable natEnv`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

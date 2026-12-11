@@ -1,5 +1,9 @@
-import Incomplete.Int.EvalClose
-import Incomplete.Int.Friedman
+module
+import all Init.Prelude
+import all Lean.Level
+
+public import Incomplete.Int.EvalClose
+public import Incomplete.Int.Friedman
 
 /-!
 # 1-track Kleene realizability (`Ev`, `rzNat`, `kr`, `rz`) and `lem_extractor_c`
@@ -18,6 +22,8 @@ Defines the external 1-track call-by-name Kleene realizability translation over 
 - `lem_extractor_c`: closed theorem in `bounded natEnv` extracting `LemEvalProp e'` from any
   realizer `e` of `X₀ := BProvN ⊥ ∨ ¬BProvN ⊥`, where `e' = app3 e zeroCode const0 const1`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Realize
 open Lean4Lean

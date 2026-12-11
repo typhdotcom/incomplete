@@ -1,3 +1,4 @@
+module
 /-!
 # Kleene's incompleteness argument, abstractly
 
@@ -10,6 +11,8 @@ sentences, it does not prove `halts d ⌜d⌝` either.
 The diagonal is Lawvere's: `d` describes the anti-diagonal of "`c` halts on `⌜c⌝`", so it cannot
 answer about itself.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 

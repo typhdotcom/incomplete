@@ -1,4 +1,6 @@
-import Incomplete.Obj.Numeral
+module
+
+public import Incomplete.Obj.Numeral
 
 /-!
 # Tuples, and codes at numerals
@@ -11,6 +13,8 @@ A code at numerals is the numeral of its value (`ev_lits`): by adequacy, with no
 the code. So `numT` commutes with `pair` (`numT_pair`), and any fact about fixed numbers that the
 meta level computes is an object equation.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

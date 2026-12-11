@@ -1,5 +1,7 @@
-import Incomplete.Obj.Leaf
-import Incomplete.Obj.Reduce
+module
+
+public import Incomplete.Obj.Leaf
+public import Incomplete.Obj.Reduce
 
 /-!
 # Checking codes
@@ -11,6 +13,8 @@ certificates and instantiation at numerals, the last through numeral certificate
 `numCert z s`. The provability-logic development runs over such a code. The full checker
 `chkT T` of tables for `env`'s environment is one (`IsChecker.full`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

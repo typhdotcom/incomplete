@@ -1,4 +1,8 @@
-import Incomplete.Int.FriedmanSoundCore
+module
+import all Init.Prelude
+import all Lean.Level
+
+public import Incomplete.Int.FriedmanSoundCore
 
 /-!
 # Internalized Friedman Soundness (Theorems 1, 2, and A)
@@ -11,6 +15,8 @@ Continues `FriedmanSoundCore` inside any `ObjEnv env` (in particular `bounded na
 - **Theorem A (`er_sound_obj`)**: every `BDeriv clT` judgment with `1 ≤ flevelT e1 γ` translates
   under `erT` to a `BDeriv natT` judgment in `erCtxT`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.FriedmanSound
 open Lean4Lean

@@ -1,5 +1,7 @@
-import Incomplete.Obj.Check
-import Incomplete.Second
+module
+
+public import Incomplete.Obj.Check
+public import Incomplete.Second
 
 /-!
 # The checker at symbolic certificates: `appDF`
@@ -13,6 +15,8 @@ judgment is `Γ ⊢ f a ≡ f' a' : B[a]` with `B[a]` the code `instT B a 0` (`j
 `chkT T` at a sentence number `s` and a certificate `c` that checks, whose judgment is
 `[] ⊢ e ≡ e : s`, is `0` (`chk_of_cert`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

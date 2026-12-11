@@ -1,4 +1,6 @@
-import Incomplete.LiftPR
+module
+
+public import Incomplete.LiftPR
 
 /-!
 # Instantiation on numbered expressions
@@ -6,6 +8,8 @@ import Incomplete.LiftPR
 `instNum e a k` is the number of `(decExpr e).inst (decExpr a) k`, by the same capped
 recursion as lifting; a variable at the cutoff is replaced by the lifted term.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

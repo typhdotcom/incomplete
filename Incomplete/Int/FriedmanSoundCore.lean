@@ -1,4 +1,8 @@
-import Incomplete.Int.FriedmanCtxCore
+module
+import all Init.Prelude
+import all Lean.Level
+
+public import Incomplete.Int.FriedmanCtxCore
 
 /-!
 # Internalized Friedman Soundness Core Helpers (`FriedmanSoundCore`)
@@ -13,6 +17,8 @@ in `FriedmanSound.lean`:
    `BDeriv_A_ty`, `BDeriv_sort_zero_of`, `BDeriv_to_sort_zero`, `BDeriv_pi_prop`,
    `BDeriv_ElT_defeq`, `BDeriv_ElT_ty`, `BInhabT`, and reusable `clT` leaf eliminators.
 -/
+
+@[expose] public section
 
 namespace Incomplete.FriedmanSound
 open Lean4Lean

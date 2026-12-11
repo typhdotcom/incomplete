@@ -1,7 +1,9 @@
-import Incomplete.Kleene
-import Incomplete.Sentences
-import Incomplete.NatDeclWF
-import Incomplete.Encode
+module
+
+public import Incomplete.Kleene
+public import Incomplete.Sentences
+public import Incomplete.NatDeclWF
+public import Incomplete.Encode
 
 /-!
 # Incompleteness of the object theory
@@ -14,6 +16,8 @@ are moreover sound (`HaltsSound`), it does not refute it either.
 Σ₁-completeness (`halts_provable`) and the refutation of `False` from a proof of both `halts` and
 `notHalts` (`refute`) are proved. The three hypotheses are what remains.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

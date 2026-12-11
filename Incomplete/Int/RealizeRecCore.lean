@@ -1,4 +1,8 @@
-import Incomplete.Int.RealizeRules
+module
+import all Lean.Level
+import all Init.Prelude
+
+public import Incomplete.Int.RealizeRules
 
 /-!
 # Recursor Core Lemmas (`RealizeRecCore`)
@@ -6,6 +10,8 @@ import Incomplete.Int.RealizeRules
 Shared `BDeriv`/`BInhabT`/`krT`/`rzT` helper lemmas for `Nat.rec`, `recTyT`, `iotaZeroTyT`,
 and `iotaSuccTyT`, supporting `ev_rec_u1`, `ev_rec_u2`, and `ev_rule_constDF` in `RealizeRec.lean`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.RealizeObj
 open Lean4Lean

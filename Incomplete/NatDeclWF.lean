@@ -1,5 +1,7 @@
-import Incomplete.NatWF
-import Lean4Lean.Theory.Typing.Env
+module
+
+public import Incomplete.NatWF
+public import Lean4Lean.Theory.Typing.Env
 
 /-!
 # `natEnv` is well formed
@@ -8,6 +10,8 @@ import Lean4Lean.Theory.Typing.Env
 it is well typed, so `natEnv` is a `VEnv.WF` environment: the one-declaration development
 `[.induct natDecl]`.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean
@@ -18,9 +22,12 @@ private theorem natT' {env : VEnv} (h : env.constants ``Nat = some ⟨0, .sort (
   .const' h (by simp) rfl rfl
 
 theorem typeConsts_add : VEnv.empty.addConstList natDecl.typeConsts = some envN := rfl
-theorem ctorConsts_add : envN.addConstList natDecl.ctorConsts = some envS := rfl
+theorem ctorConsts_add : envN.addConstList natDecl.ctorConsts = some envS := by
+  simp [VEnv.addConstList, VEnv.addConst, VInductDecl.ctorConsts, VInductDecl.ctors,
+    natDecl, envS, envZ, envN, withConst, VEnv.empty]
 theorem recConsts_add : envS.addConstList natDecl.recConsts = some envR := by
-  rw [natDecl_recConsts]; rfl
+  rw [natDecl_recConsts]
+  simp [VEnv.addConstList, VEnv.addConst, envR, envS, envZ, envN, withConst, VEnv.empty]
 
 theorem natDecl_wf : natDecl.WF .empty where
   nonempty := by simp [natDecl]
@@ -39,7 +46,7 @@ theorem natDecl_wf : natDecl.WF .empty where
   ctors env' h' T hT := by
     have e : env' = envN := Option.some.inj (h'.symm.trans typeConsts_add)
     subst e
-    have hN : envN.constants ``Nat = some ⟨0, .sort (.succ .zero)⟩ := rfl
+    have hN : envN.constants ``Nat = some ⟨0, .sort (.succ .zero)⟩ := by simp [envN, withConst]
     simp only [natDecl, VInductDecl.allTypes, List.append_nil, List.mem_singleton] at hT
     subst hT
     refine ⟨⟨.nil, ⟨_, HasType.sort trivial⟩⟩, fun c hc => ?_⟩
@@ -84,12 +91,13 @@ theorem natDecl_generatedWF : natDecl.GeneratedWF .empty := by
   rw [natDecl_recConsts]
   refine ⟨fun p hp => ?_, fun df hdf => ?_⟩
   · simp only [List.mem_singleton] at hp; subst hp; exact natConsts_envS.recTy
-  · have hRc : NatConsts envR := natConsts_envS.mono (addConst_le (addConst_eq rfl))
+  · have hRc : NatConsts envR := natConsts_envS.mono (addConst_le (addConst_eq
+      (by simp [envS, envZ, envN, withConst, VEnv.empty])))
     rw [natDecl_iotaRules] at hdf
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hdf
     rcases hdf with rfl | rfl
-    · exact iotaZero_wf hRc rfl
-    · exact iotaSucc_wf hRc rfl
+    · exact iotaZero_wf hRc (by simp [envR, withConst])
+    · exact iotaSucc_wf hRc (by simp [envR, withConst])
 
 /-- `natEnv` is the environment of the one-declaration development `[.induct natDecl]`. -/
 theorem natEnv_wf : natEnv.WF :=

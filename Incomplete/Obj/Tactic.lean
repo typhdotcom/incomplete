@@ -1,5 +1,8 @@
-import Incomplete.Obj.Core
-import Batteries.Tactic.PermuteGoals
+module
+
+public import Incomplete.Obj.Core
+public import Batteries.Tactic.PermuteGoals
+public meta import Lean
 
 /-!
 # Tactics for object-level proofs
@@ -16,6 +19,8 @@ On goals `Thm env Γ P`:
   equational premises hold by `rfl`) and proving the motive's typing and the
   rule's typing premises by `otype`; `orw [h] at h₁` rewrites the hypothesis `h₁`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean Meta Elab Tactic
@@ -84,13 +89,13 @@ elab "ohyp" : tactic => withMainContext do
 macro "orefl" : tactic => `(tactic| (refine Thm.refl ?_; otype))
 
 /-- Object binders over `Nat` taking their body as the only argument. -/
-def isBinder (c : Name) : Bool := c == ``Obj.all || c == `Incomplete.Obj.ex
+meta def isBinder (c : Name) : Bool := c == ``Obj.all || c == `Incomplete.Obj.ex
 
 /-- For `fn` applied to `args` returning an object term or a list of them, which arguments are
 object terms or lists of them (`true`) and which are codes, numbers or other parameters whose
 types do not mention terms (`false`); `none` if some argument is neither. Such a function is taken to keep its term arguments at its own depth, so
 lifting and instantiation are excluded. -/
-def termArgs (fn : Expr) (args : Array Expr) : MetaM (Option (Array Bool)) := do
+meta def termArgs (fn : Expr) (args : Array Expr) : MetaM (Option (Array Bool)) := do
   if args.isEmpty then return none
   if let .const c _ := fn then
     if c == ``VExpr.liftN || c == ``VExpr.lift || c == ``VExpr.inst || c == ``VExpr.subst then
@@ -115,7 +120,7 @@ def termArgs (fn : Expr) (args : Array Expr) : MetaM (Option (Array Bool)) := do
 
 /-- `e` is an instance of the pattern `a` up to reducible unfolding, at which the equations
 `conds` among the rule's premises hold by `rfl`; these are then proved. -/
-def matchOcc (conds : Array MVarId) (a e : Expr) : MetaM Bool := do
+meta def matchOcc (conds : Array MVarId) (a e : Expr) : MetaM Bool := do
   let st ← saveState
   unless ← withReducible (isDefEq e a) do return false
   for m in conds do
@@ -131,7 +136,7 @@ def matchOcc (conds : Array MVarId) (a e : Expr) : MetaM Bool := do
 /-- `e₀` with `e₀.liftN d = e` up to `obj_simp`'s normal form, read off syntactically: `bvar i`
 for `i ≥ d`, `d` outer `lift`s, and functions of terms over these; `none` if `e` may mention one
 of the `d` innermost variables. -/
-partial def unliftN (d : Nat) (e : Expr) : MetaM (Option Expr) := do
+meta partial def unliftN (d : Nat) (e : Expr) : MetaM (Option Expr) := do
   if d == 0 then return some e
   let e ← instantiateMVars e
   let fn := e.getAppFn
@@ -164,7 +169,7 @@ partial def unliftN (d : Nat) (e : Expr) : MetaM (Option Expr) := do
 
 /-- The motive body `M` with `M.inst a d = e`, abstracting the occurrences of `a`, and under `d`
 binders those of `a.liftN d`; `occ` records the first. -/
-partial def absMotive (occ : IO.Ref (Option Expr)) (conds : Array MVarId) (a : Expr) (d : Nat)
+meta partial def absMotive (occ : IO.Ref (Option Expr)) (conds : Array MVarId) (a : Expr) (d : Nat)
     (e : Expr) : MetaM Expr := do
   let e ← instantiateMVars e
   if let some e₀ ← unliftN d e then
@@ -201,7 +206,7 @@ partial def absMotive (occ : IO.Ref (Option Expr)) (conds : Array MVarId) (a : E
   | _ => liftLeaf
 
 /-- Rewrite once by `h` the goal `Thm env Γ G`, or the hypothesis `loc : Thm env Γ G`. -/
-def orwCore (stx : Term) (symm : Bool) (loc : Option FVarId := none) : TacticM Unit :=
+meta def orwCore (stx : Term) (symm : Bool) (loc : Option FVarId := none) : TacticM Unit :=
     withMainContext do
   match loc with
   | none => evalTactic (← `(tactic| try simp only [obj_simp]))
@@ -287,7 +292,7 @@ def orwCore (stx : Term) (symm : Bool) (loc : Option FVarId := none) : TacticM U
 
 /-- Close the goal by `orefl` when that is cheap: up to reducible unfolding, or else within a
 small heartbeat budget, so that a failing attempt does not unfold large codes. -/
-def cheapRefl : TacticM Unit := do
+meta def cheapRefl : TacticM Unit := do
   let s ← saveState
   try
     evalTactic (← `(tactic| with_reducible orefl))
@@ -316,7 +321,7 @@ elab_rules : tactic
 /-- `e` with the free variables `xs` (outermost first) bound by binders around depth `d`. Object
 binders are `VExpr.lam`, `VExpr.forallE`, `all` and `ex`; lists of terms are traversed, codes
 kept, and every other function of terms is taken to keep its arguments at its own depth. -/
-partial def bindVars (xs : Array Expr) (d : Nat) (e : Expr) : MetaM Expr := do
+meta partial def bindVars (xs : Array Expr) (d : Nat) (e : Expr) : MetaM Expr := do
   let e ← instantiateMVars e
   if let some i := xs.findIdx? (· == e) then
     return mkApp (mkConst ``VExpr.bvar) (toExpr (xs.size - 1 - i + d))

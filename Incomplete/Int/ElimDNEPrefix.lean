@@ -1,5 +1,10 @@
-import Incomplete.Int.FriedmanTyOK
-import Incomplete.Int.FriedmanSound
+module
+import all Init.Prelude
+import all Lean.Level
+
+public import Incomplete.Int.FriedmanTyOK
+public import Incomplete.Int.FriedmanSound
+public meta import Lean
 
 /-!
 # Internalized Friedman Prefix Lifting and Leaf Witnesses (`ElimDNEPrefix`)
@@ -11,6 +16,8 @@ Prepares the concrete prefix-lifting and leaf-witness infrastructure used by
 - **Section 2**: concrete and parametric leaf witnesses for `dneS`, `recTyT`, `iotaZero*T`, and
   `iotaSucc*T`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.ElimDNE
 open Lean4Lean

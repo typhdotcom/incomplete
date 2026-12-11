@@ -1,4 +1,6 @@
-import Incomplete.Obj.Codes
+module
+
+public import Incomplete.Obj.Codes
 
 /-!
 # Order and truncated subtraction
@@ -7,6 +9,8 @@ import Incomplete.Obj.Codes
 (`le_iff_exists`). With the laws of `sub` this characterises the codes `leq` and `eqz`, and
 identifies `mulC` with `mul`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

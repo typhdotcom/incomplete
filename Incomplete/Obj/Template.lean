@@ -1,4 +1,6 @@
-import Incomplete.Obj.NumCert
+module
+
+public import Incomplete.Obj.NumCert
 
 /-!
 # Instantiating the number of a fixed expression
@@ -13,6 +15,8 @@ is left unchanged (`instT_closed`).
 Internal modus ponens for fixed closed `A` and `B` follows: certificates of `A → B` and of `A`
 give one of `B` (`certT_mp`, `jT_mp`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

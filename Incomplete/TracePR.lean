@@ -1,4 +1,6 @@
-import Incomplete.CertPR
+module
+
+public import Incomplete.CertPR
 
 /-!
 # Bijective coding and primitive recursive trace checking for `PR`
@@ -11,6 +13,8 @@ by a derivation tree `Trace` that also maps bijectively to `Nat` (`encTrace` / `
 (`Trace.check_complete`). `traceC : PR` computes `traceNum` by course-of-values recursion (`covC`),
 and `nzC : PR` checks a list of nonzero traces for all `j < k`.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open PR

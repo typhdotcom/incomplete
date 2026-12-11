@@ -1,4 +1,7 @@
-import Incomplete.BArith
+module
+
+public import Incomplete.BArith
+import all Lean.Level
 
 /-!
 # Σ₁-completeness in the fragment
@@ -7,6 +10,8 @@ The adequacy of `PR.tr` and the proof of a true `halts` sentence (`Adequacy.lean
 `Sentences.lean`) go through in `BDefEq`: they form only `Prop` and `Type`, quantify only over
 `Nat` and propositions, and use `Nat.rec` at `Type`.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

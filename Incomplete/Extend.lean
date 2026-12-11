@@ -1,5 +1,7 @@
-import Incomplete.Final
-import Lean4Lean.Theory.Typing.Projection
+module
+
+public import Incomplete.Final
+public import Lean4Lean.Theory.Typing.Projection
 
 /-!
 # Every well-formed environment is checkable
@@ -9,6 +11,8 @@ types in front, and the other declarations their constants and rules. So `VEnv.W
 incompleteness holds of every consistent well-formed extension of `natEnv` (`incomplete_of_wf`),
 in particular of one whose declarations include `Nat`'s (`incomplete_of_wf'`).
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean
@@ -302,11 +306,13 @@ def twoEnv : VEnv := (withConst natEnv `two ⟨0, nat⟩).addDefEq twoDef.toDefE
 
 theorem twoEnv_wf : twoEnv.WF := by
   obtain ⟨ds, h⟩ := natEnv_wf
-  refine ⟨_, .decl (.def ?_ (addConst_eq rfl)) h⟩
+  refine ⟨_, .decl (.def ?_ (addConst_eq (by
+    simp [natEnv, envI, envR, envS, envZ, envN, withConst, VEnv.addDefEq, VEnv.empty, twoDef]))) h⟩
   exact hasNat_natEnv.toNatConsts.litT 2
 
 theorem natEnv_le_twoEnv : natEnv ≤ twoEnv :=
-  (VEnv.addConst_le (addConst_eq (env := natEnv) (n := `two) (ci := ⟨0, nat⟩) rfl)).trans
+  (VEnv.addConst_le (addConst_eq (env := natEnv) (n := `two) (ci := ⟨0, nat⟩) (by
+    simp [natEnv, envI, envR, envS, envZ, envN, withConst, VEnv.addDefEq, VEnv.empty]))).trans
     VEnv.addDefEq_le
 
 theorem twoEnv_incomplete_of_consistent (hC : Consistent twoEnv) :

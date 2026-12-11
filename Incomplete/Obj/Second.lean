@@ -1,5 +1,7 @@
-import Incomplete.Obj.Sigma
-import Incomplete.Obj.Reduce
+module
+
+public import Incomplete.Obj.Sigma
+public import Incomplete.Obj.Reduce
 
 /-!
 # The second incompleteness theorem
@@ -11,6 +13,8 @@ into a proof of `halts (dg T) ⌜dg T⌝`, that is of `G0 T → ⊥`: internally
 `Con T → G0 T` (`con_imp_G0_provable`), and a consistent theory does not prove `Con T`
 (`con_unprovable`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

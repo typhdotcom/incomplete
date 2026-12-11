@@ -1,4 +1,6 @@
-import Incomplete.Modal.Letterless
+module
+
+public import Incomplete.Modal.Letterless
 
 /-!
 # The de Jongh–Sambin fixed point theorem
@@ -19,6 +21,8 @@ A system `n ↔ sys n`, `n` in `ps`, in which every variable of `ps` is modalize
 equation, is solved one variable at a time (`IsSolution.solve`), and its solution is unique
 (`IsSolution.unique_var`, `Kripke.val_unique`).
 -/
+
+@[expose] public section
 
 namespace Incomplete
 

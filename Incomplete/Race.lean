@@ -1,5 +1,7 @@
-import Incomplete.Rosser
-import Incomplete.Second
+module
+
+public import Incomplete.Rosser
+public import Incomplete.Second
 
 /-!
 # Racing two sentences
@@ -13,6 +15,8 @@ Both are Rosser machines `rosserC`, for a checker `raceG` that reads the certifi
 where the Rosser machine asks about its `notHalts` sentence and against `Q` where it asks about
 its `halts` sentence.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean VExpr VEnv

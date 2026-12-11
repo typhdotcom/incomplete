@@ -1,6 +1,10 @@
-import Incomplete.Int.RealizeHygiene
-import Incomplete.Int.ElimDNEPrefix
-import Incomplete.Int.EvalClose
+module
+import all Init.Prelude
+import all Lean.Level
+
+public import Incomplete.Int.RealizeHygiene
+public import Incomplete.Int.ElimDNEPrefix
+public import Incomplete.Int.EvalClose
 
 /-!
 # Target `BDeriv natT` Combinators (`RealizeTarget`)
@@ -14,6 +18,8 @@ Provides the target-side `BDeriv natT` machinery for `RealizeSubCode`, `RealizeI
   yielding target `BDeriv` congruence for `EvT`, `appTT`, `EqNT`, `lamTT`, `EvalTT`, `instTT`,
   `liftTT`, `bvarETT`, `constETT`, `leqS1TT`, plus `krPiPropSmallT`, `krPiPropLargeT`, `rzPiSmallT`, `rzPiLargeT`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.RealizeObj
 open Lean4Lean

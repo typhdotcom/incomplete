@@ -1,4 +1,8 @@
-import Incomplete.Int.RealizeKrDefs
+module
+import all Lean.Level
+import all Init.Prelude
+
+public import Incomplete.Int.RealizeKrDefs
 
 /-!
 # Realizability Environment, `rzFamTyT` Congruence, and Case Invariants (`RealizeKrEnv`)
@@ -18,6 +22,8 @@ Core environment and case-invariant layer for Theorem A (`kr_sound_obj`):
    - `KrCasesOK_{symm,trans,refl_left,lift1}`.
    - `TypeEnvRel` with `TypeEnvRel_{zero,ext_small,beta_cons}`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.RealizeObj
 noncomputable section

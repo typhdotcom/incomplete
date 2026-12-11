@@ -1,5 +1,7 @@
-import Incomplete.PRLib
-import Incomplete.Enumerate
+module
+
+public import Incomplete.PRLib
+public import Incomplete.Enumerate
 
 /-!
 # The diagonal sentence is computable
@@ -7,6 +9,8 @@ import Incomplete.Enumerate
 Codes for constants in binary, a code for the number of the numeral `lit n`, and from them the
 code `diagC` for `diagNum`: `DiagComputable` holds.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

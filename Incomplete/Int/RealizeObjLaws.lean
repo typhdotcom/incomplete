@@ -1,4 +1,8 @@
-import Incomplete.Int.RealizeObj
+module
+import all Lean.Level
+import all Init.Prelude
+
+public import Incomplete.Int.RealizeObj
 
 /-!
 # Target `liftT`/`instT` commutation and accessor laws for `krRzT` (`RealizeObjLaws`)
@@ -11,6 +15,8 @@ Proves:
 - Target `instT` commutation (`instT_krRzT_ge_c`, `instT0_krT_ext`,
   `instT0_rzT_ext`, `instT0_krLevelT_ext`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.RealizeObj
 open Lean4Lean

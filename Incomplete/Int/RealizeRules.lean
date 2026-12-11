@@ -1,4 +1,8 @@
-import Incomplete.Int.RealizeEv
+module
+import all Lean.Level
+import all Init.Prelude
+
+public import Incomplete.Int.RealizeEv
 
 /-!
 # Core Derivation-Rule Realizability (`RealizeRules`)
@@ -7,6 +11,8 @@ Object-level realizability soundness for the core `BDeriv natT` rules:
 `bvar`, `symm`, `trans`, `sortDF`, `proofIrrel`, `forallEDF`, `defeqDF`,
 `appDF`, `lamDF`, `beta`, and `eta`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.RealizeObj
 open Lean4Lean
@@ -260,7 +266,7 @@ private noncomputable def Mod7Eq5T (c : VExpr) : VExpr := instT (numT (encExpr m
 private theorem Mod7Eq5TTy {Γ : List VExpr} {c : VExpr} (hc : Tm envM Γ c) : Tm envM Γ (Mod7Eq5T c) := by
   unfold Mod7Eq5T; otype
 
-macro_rules | `(tactic| otype_rules) => `(tactic| ((with_reducible refine Mod7Eq5TTy ?_) <;> otype))
+local macro_rules | `(tactic| otype_rules) => `(tactic| ((with_reducible refine Mod7Eq5TTy ?_) <;> otype))
 
 private theorem mod7Eq5F_closed1 : mod7Eq5F.ClosedN 1 :=
   bdefeq_closedN_nats (k := 1) (by unfold mod7Eq5F; otype : envM.HasType [nat] mod7Eq5F (.sort .zero))

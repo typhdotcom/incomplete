@@ -1,6 +1,9 @@
-import Incomplete.Extend
-import Lean4Lean.Theory.Typing.Meta
-import Lean4Lean.Theory.Typing.EnvLemmas
+module
+
+public import Incomplete.Extend
+public import Lean4Lean.Theory.Typing.Meta
+public import Lean4Lean.Theory.Typing.EnvLemmas
+import all Lean.Declaration
 
 /-!
 # `natEnv` with `Eq`
@@ -8,6 +11,8 @@ import Lean4Lean.Theory.Typing.EnvLemmas
 `eqDecl` is Lean's `Eq.{u} : {α : Sort u} → α → α → Prop` with `Eq.refl`, as an inductive
 declaration; `eqEnv` adds it to `natEnv`. Its recursor and iota rule are the generated ones.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean
@@ -68,26 +73,37 @@ def eqEnv : VEnv :=
     | some t => some (eqDecl, t)
     | none => eqEnvI.inducts n }
 
+theorem eq_typeConsts_add : natEnv.addConstList eqDecl.typeConsts = some eqEnvT := by
+  simp [VEnv.addConstList, VEnv.addConst, VInductDecl.typeConsts, eqDecl, eqEnvT,
+    natEnv, envI, envR, envS, envZ, envN, withConst, VEnv.addDefEq, VEnv.empty]
+
+theorem eq_ctorConsts_add : eqEnvT.addConstList eqDecl.ctorConsts = some eqEnvC := by
+  simp [VEnv.addConstList, VEnv.addConst, VInductDecl.ctorConsts, VInductDecl.ctors, eqDecl,
+    eqEnvC, eqEnvT, natEnv, envI, envR, envS, envZ, envN, withConst, VEnv.addDefEq, VEnv.empty]
+
+theorem eq_recConsts_add : eqEnvC.addConstList eqDecl.recConsts = some eqEnvR := by
+  rw [eqDecl_recConsts]
+  simp [VEnv.addConstList, VEnv.addConst, eqEnvR, eqEnvC, eqEnvT,
+    natEnv, envI, envR, envS, envZ, envN, withConst, VEnv.addDefEq, VEnv.empty]
+
 theorem addInduct_eqDecl : natEnv.addInduct eqDecl = some eqEnv := by
-  simp only [VEnv.addInduct, eqDecl_recConsts, eqDecl_iotaRules, Option.bind_eq_bind]
+  simp only [VEnv.addInduct, eq_typeConsts_add, eq_ctorConsts_add, eq_recConsts_add,
+    eqDecl_iotaRules, Option.bind_eq_bind, Option.bind_some]
+  simp [VEnv.addDefEqList, VEnv.addDefEq, VEnv.addBlock, eqEnv, eqEnvI, eqEnvR, eqEnvC, eqEnvT,
+    natEnv, envI, envR, envS, envZ, envN, withConst, VEnv.empty, eqDecl, natDecl]
   rfl
 
-theorem eq_typeConsts_add : natEnv.addConstList eqDecl.typeConsts = some eqEnvT := rfl
-theorem eq_ctorConsts_add : eqEnvT.addConstList eqDecl.ctorConsts = some eqEnvC := rfl
-theorem eq_recConsts_add : eqEnvC.addConstList eqDecl.recConsts = some eqEnvR := by
-  rw [eqDecl_recConsts]; rfl
-
 theorem eqRecTy_wf : VConstant.WF eqEnvC ⟨2, eqRecTy⟩ := by
-  have : eqEnvC.constants ``Eq = some ⟨1, eqTyE⟩ := rfl
-  have : eqEnvC.constants ``Eq.refl = some ⟨1, reflTyE⟩ := rfl
+  have : eqEnvC.constants ``Eq = some ⟨1, eqTyE⟩ := by simp [eqEnvC, eqEnvT, withConst]
+  have : eqEnvC.constants ``Eq.refl = some ⟨1, reflTyE⟩ := by simp [eqEnvC, withConst]
   unfold VConstant.WF eqRecTy
   simp only [VExpr.foralls, VExpr.appN]
   exact ⟨_, by unfold eqTyE reflTyE at *; type_tac⟩
 
 theorem eqIota_wf : eqIota.WF eqEnvR := by
-  have : eqEnvR.constants ``Eq = some ⟨1, eqTyE⟩ := rfl
-  have : eqEnvR.constants ``Eq.refl = some ⟨1, reflTyE⟩ := rfl
-  have : eqEnvR.constants ``Eq.rec = some ⟨2, eqRecTy⟩ := rfl
+  have : eqEnvR.constants ``Eq = some ⟨1, eqTyE⟩ := by simp [eqEnvR, eqEnvC, eqEnvT, withConst]
+  have : eqEnvR.constants ``Eq.refl = some ⟨1, reflTyE⟩ := by simp [eqEnvR, eqEnvC, withConst]
+  have : eqEnvR.constants ``Eq.rec = some ⟨2, eqRecTy⟩ := by simp [eqEnvR, withConst]
   unfold eqIota eqRecBinders eqReflApp eqRecTy eqTyE reflTyE at *
   constructor <;> simp only [VExpr.lams, VExpr.foralls, VExpr.appN] at * <;> type_tac
 
@@ -118,7 +134,7 @@ theorem eqDecl_wf : eqDecl.WF natEnv where
   aux T hT := by simp [eqDecl] at hT
   ctors env' h' T hT := by
     cases h'.symm.trans eq_typeConsts_add
-    have : eqEnvT.constants ``Eq = some ⟨1, eqTyE⟩ := rfl
+    have : eqEnvT.constants ``Eq = some ⟨1, eqTyE⟩ := by simp [eqEnvT, withConst]
     simp only [eqDecl, VInductDecl.allTypes, List.append_nil, List.mem_singleton] at hT
     subst hT
     refine ⟨⟨.cons ⟨_, HasType.bvar (.succ .zero)⟩ .nil, ⟨_, by unfold eqTyE; type_tac⟩⟩,

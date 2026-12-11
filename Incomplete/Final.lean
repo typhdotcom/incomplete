@@ -1,6 +1,8 @@
-import Incomplete.Diag
-import Incomplete.CheckPR
-import Lean4Lean.Theory.Typing.EnvLemmas
+module
+
+public import Incomplete.Diag
+public import Incomplete.CheckPR
+public import Lean4Lean.Theory.Typing.EnvLemmas
 
 /-!
 # Incompleteness, from consistency alone
@@ -10,6 +12,8 @@ definitional-equality rules and inductive types are listed by finite tables, and
 ordered — consistency gives a true, unprovable non-halting sentence `notHalts d ⌜d⌝`, which
 is also irrefutable if the theory's proofs of `halts` sentences are sound (`HaltsSound`).
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

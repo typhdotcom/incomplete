@@ -1,4 +1,8 @@
-import Incomplete.Int.ExprPR
+module
+
+public import Incomplete.Int.ExprPR
+import all Lean.Level
+import all Init.Prelude
 
 /-!
 # Higher-order strong recursion inside `bounded natEnv` (`ObjEnv`)
@@ -18,6 +22,8 @@ This module provides:
 - `srecProp`: bounded strong recursion for `Nat → Nat → Nat → Prop` (`iterProp_stable`,
   `srecProp_unfold`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.SRec
 open Lean4Lean

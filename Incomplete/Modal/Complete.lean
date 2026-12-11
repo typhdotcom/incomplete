@@ -1,5 +1,7 @@
-import Incomplete.Modal.Kripke
-import Incomplete.Modal.Deduction
+module
+
+public import Incomplete.Modal.Kripke
+public import Incomplete.Modal.Deduction
 
 /-!
 # Completeness of GL for finite rooted models
@@ -15,6 +17,8 @@ if `D ∈ X`, `¬D` otherwise) are consistent. `X` sees `Y` (`Rel`) when every `
 `□B ∉ X`, using Löb's axiom and 4. The model consists of a world `X₀` refuting `A` followed by
 its successors.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 namespace Modal

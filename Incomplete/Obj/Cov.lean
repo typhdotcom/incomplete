@@ -1,4 +1,6 @@
-import Incomplete.Obj.Cases
+module
+
+public import Incomplete.Obj.Cases
 
 /-!
 # Course-of-values recursion
@@ -11,6 +13,8 @@ The list codes of `PRLib` at symbolic arguments: `iter i L` drops `i` entries of
 `n` (`nth_hist_lt`). The same for the codes `histPC`/`covPC` with a parameter. `step` stays
 symbolic: it needs only to read at most its first two (three) variables.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

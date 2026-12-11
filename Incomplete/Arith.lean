@@ -1,4 +1,6 @@
-import Incomplete.NatWF
+module
+
+public import Incomplete.NatWF
 
 /-!
 # Numerals and `Nat.rec` at a constant motive
@@ -6,6 +8,8 @@ import Incomplete.NatWF
 `natRec A z s n` is `Nat.rec.{1} (fun _ => A) z s n` for a closed type `A : Type`. It is typed
 in any context, and computes on numerals by the iota rules.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

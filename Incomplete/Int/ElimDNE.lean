@@ -1,6 +1,10 @@
-import Incomplete.Int.ElimDNEMain
-import Incomplete.Int.Bimodal
-import Incomplete.Int.RealizeMain
+module
+import all Init.Prelude
+import all Lean.Level
+
+public import Incomplete.Int.ElimDNEMain
+public import Incomplete.Int.Bimodal
+public import Incomplete.Int.RealizeMain
 
 /-!
 # Internalized Friedman `elimDNE` Compiler and Constructive–Classical Bimodal Separation
@@ -16,6 +20,8 @@ Closed extraction and unconditional syntactic & bimodal headline theorems:
   internalized Kleene realizability `blem_imp_box2Bot`, and `PL_cl ⊄ PL_nat` at `¬¬□⊥ → □⊥`)
 - `bimodal_ignition_realization`: ruler-locked bimodal ignition and three-zone stratification.
 -/
+
+@[expose] public section
 
 namespace Incomplete.ElimDNE
 open Lean4Lean

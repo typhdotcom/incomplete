@@ -1,4 +1,6 @@
-import Incomplete.Int.FriedmanSoundCore
+module
+
+public import Incomplete.Int.FriedmanSoundCore
 
 /-!
 # Call-by-name big-step evaluator on encoded `VExpr`s (`EvalT`)
@@ -19,6 +21,8 @@ rules (`EvalT_val`, `EvalT_app_lam`, `EvalT_app_succ`, `EvalT_app_rec1/2/3`, `Ev
 `EvalT_app_rec_succ`), plus `EvalT_zero`, `EvalT_one`, `EvalT_lam`, and `EvalT_rec*`. Structural
 laws (determinism, idempotence, `β`/`ι` equivalences) follow in `EvalLaws.lean`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.EvalPR
 open Lean4Lean

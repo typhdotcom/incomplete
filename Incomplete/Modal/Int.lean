@@ -1,4 +1,6 @@
-import Incomplete.Modal.Basic
+module
+
+public import Incomplete.Modal.Basic
 
 /-!
 # Intuitionistic provability logic
@@ -18,6 +20,8 @@ Three finite algebras separate `iGL` from both classical `GL` and constructive p
 - `leivantHMA` (`Fin 4 → Bool`, a 4-world transitive irreflexive Kripke frame):
   `¬iGL (□(p ∨ q) → □(□p ∨ □q))` (Leivant's principle fails in `iGL` and in classical `GL`).
 -/
+
+@[expose] public section
 
 namespace Incomplete
 
@@ -229,26 +233,26 @@ theorem not_iGL_markov_boxBot : ¬iGL (imp (box (neg (neg (box bot)))) (box (box
 
 /-! ### Finite Kripke frame algebra refuting Leivant's principle in `iGL` -/
 
-private def k4Bit (x : Fin 16) (d : Nat) : Bool := (x.val / d) % 2 == 1
+def k4Bit (x : Fin 16) (d : Nat) : Bool := (x.val / d) % 2 == 1
 
-private def k4Pack (b0 b1 b2 b3 : Bool) : Fin 16 :=
+def k4Pack (b0 b1 b2 b3 : Bool) : Fin 16 :=
   ⟨((if b0 then 1 else 0) + (if b1 then 2 else 0) + (if b2 then 4 else 0) + (if b3 then 8 else 0)) % 16,
     Nat.mod_lt _ (by decide)⟩
 
 /-- A 4-world transitive irreflexive classical Kripke frame (`0 → 1 → {2, 3}`, `0 → {2, 3}`),
 encoded as its 16-element Boolean modal algebra `BitVec` (`Fin 16`, bit `i` = truth at world `i`). -/
-private def k4Box (x : Fin 16) : Fin 16 :=
+def k4Box (x : Fin 16) : Fin 16 :=
   k4Pack (k4Bit x 2 && k4Bit x 4 && k4Bit x 8) (k4Bit x 4 && k4Bit x 8) true true
 
-private def k4Inf (a b : Fin 16) : Fin 16 :=
+def k4Inf (a b : Fin 16) : Fin 16 :=
   k4Pack (k4Bit a 1 && k4Bit b 1) (k4Bit a 2 && k4Bit b 2)
     (k4Bit a 4 && k4Bit b 4) (k4Bit a 8 && k4Bit b 8)
 
-private def k4Sup (a b : Fin 16) : Fin 16 :=
+def k4Sup (a b : Fin 16) : Fin 16 :=
   k4Pack (k4Bit a 1 || k4Bit b 1) (k4Bit a 2 || k4Bit b 2)
     (k4Bit a 4 || k4Bit b 4) (k4Bit a 8 || k4Bit b 8)
 
-private def k4Himp (a b : Fin 16) : Fin 16 :=
+def k4Himp (a b : Fin 16) : Fin 16 :=
   k4Pack (!k4Bit a 1 || k4Bit b 1) (!k4Bit a 2 || k4Bit b 2)
     (!k4Bit a 4 || k4Bit b 4) (!k4Bit a 8 || k4Bit b 8)
 

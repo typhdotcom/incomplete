@@ -1,4 +1,6 @@
-import Incomplete.Obj.GL
+module
+
+public import Incomplete.Obj.GL
 
 /-!
 # Solovay's machine
@@ -16,6 +18,8 @@ that input: `fillC` is the code of an expression with two holes, filled with the
 move goes up `R` along a certificate of `¬S_b` (`hN_move`). `lvM T K a` halts only where `h`
 leaves `a` (`lvM_eval`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

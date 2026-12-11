@@ -1,4 +1,8 @@
-import Incomplete.Int.RealizeKrSound
+module
+import all Lean.Level
+import all Init.Prelude
+
+public import Incomplete.Int.RealizeKrSound
 
 /-!
 # Target Small-Type Well-Formedness (`RealizeSmallTy`)
@@ -14,6 +18,8 @@ judgments (`krT D : predTy` / `krT D : sort u ∧ rzT D : krT D → predTy`) req
   substitution (`SmallTyOK_inst_at`, `SmallTyOK_inst0`).
 - **Part 3**: `EnvSmallTyOK` and `small_ty_wf_obj` (13-rule `BDeriv.ind` over `BDeriv natT`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.RealizeObj
 
@@ -61,7 +67,7 @@ theorem BaseTyOKTy {env : Typing} [ObjEnv env] {Γ : List VExpr} {Δ A st : VExp
 
 macro_rules | `(tactic| otype_rules) => `(tactic| ((with_reducible refine BaseTyOKTy ?_ ?_ ?_) <;> otype))
 
-private noncomputable def smallTyBody : VExpr :=
+noncomputable def smallTyBody : VExpr :=
   let A := VExpr.bvar 2
   let Δ := VExpr.bvar 1
   let st := VExpr.bvar 0
@@ -78,7 +84,7 @@ private noncomputable def smallTyBody : VExpr :=
         rc D Δ st ∧ₒ
         rc B (S (pair (domT D st) Δ)) (extSt D st)
 
-private noncomputable def smallTyStep : VExpr :=
+noncomputable def smallTyStep : VExpr :=
   .lam rel3Ty (.lam nat (.lam nat (.lam nat smallTyBody)))
 
 /-- Structural `srecProp` invariant on a type `A`: at every small-domain `piE D B` node along

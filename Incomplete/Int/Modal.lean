@@ -1,6 +1,8 @@
-import Incomplete.Modal.Int
-import Incomplete.BProvLogic
-import Incomplete.Obj.Solovay
+module
+
+public import Incomplete.Modal.Int
+public import Incomplete.BProvLogic
+public import Incomplete.Obj.Solovay
 
 /-!
 # Constructive and bimodal provability in `natEnv` and `clEnv`
@@ -19,6 +21,8 @@ module establishes unconditionally for `BProvable natEnv`:
   Combined with the Disjunction Property (`Gluing.lean`), this unconditionally refutes raw
   internalized DP `□(A ∨ B) → □A ∨ □B` in `BProvable natEnv`.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean Obj

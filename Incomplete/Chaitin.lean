@@ -1,6 +1,9 @@
-import Incomplete.UnivPR
-import Incomplete.Diag
-import Incomplete.BProvLogic
+module
+
+public import Incomplete.UnivPR
+public import Incomplete.Diag
+public import Incomplete.BProvLogic
+import all Lean.Level
 
 /-!
 # Chaitin's incompleteness theorem
@@ -25,6 +28,8 @@ independent (neither provable nor refutable) for every `L ≥ c` and every `n` w
 (`chaitin_independent`). For the `{Prop, Type}` fragment of `clEnv`, both hold above a threshold
 with no hypotheses (`chaitin_unconditional`).
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean Obj PR

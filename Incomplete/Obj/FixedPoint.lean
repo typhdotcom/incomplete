@@ -1,5 +1,7 @@
-import Incomplete.Modal.FixedPoint
-import Incomplete.Obj.GL
+module
+
+public import Incomplete.Modal.FixedPoint
+public import Incomplete.Obj.GL
 
 /-!
 # Fixed points, arithmetically
@@ -11,6 +13,8 @@ realization is itself such an `S` (`fixedPoint_arith_exists`). The same for syst
 `solution_arith`, `solution_arith_exists`. So every
 sentence equivalent to its own unprovability is equivalent to consistency (`godel_iff_con`).
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean Obj

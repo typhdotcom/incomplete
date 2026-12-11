@@ -1,5 +1,7 @@
-import Incomplete.Obj.Arith
-import Incomplete.PRLib
+module
+
+public import Incomplete.Obj.Arith
+public import Incomplete.PRLib
 
 /-!
 # Primitive recursive codes as atoms
@@ -7,6 +9,8 @@ import Incomplete.PRLib
 `fn f` is closed for every code `f`, so object-level proofs can mention it for an arbitrary `f`
 and reason about it through lemmas, without unfolding it. `add` is literally `fn PR.addC`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

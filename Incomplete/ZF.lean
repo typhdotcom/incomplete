@@ -1,3 +1,4 @@
+module
 /-!
 # Well-founded sets
 
@@ -7,6 +8,8 @@ extensional equality: the quotient of well-founded trees `PSet.{u}` by bisimilar
 (pairs, unions, separation, power sets, functions as sets of pairs, dependent products) are
 built that way.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 

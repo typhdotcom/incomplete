@@ -1,5 +1,9 @@
-import Incomplete.Int.Modal
-import Incomplete.ClEnv
+module
+
+public import Incomplete.Int.Modal
+public import Incomplete.ClEnv
+import all Lean.Level
+import all Init.Prelude
 
 /-!
 # Constructive Friedman $A$-translation for `BDefEq clEnv → BDefEq natEnv`
@@ -35,6 +39,8 @@ Instantiating `A` to `ProvC T P` and `falseS` yields unconditionally (purely syn
 - `bmarkov_rule_provC`: `BProvable natEnv (¬ₒ ¬ₒ ProvC T P) → BProvable natEnv (ProvC T P)`
 - `bmarkov_rule_bprovN`: `BProvable natEnv (¬ₒ ¬ₒ BProvN P) → BProvable natEnv (BProvN P)`
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

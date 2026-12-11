@@ -1,4 +1,6 @@
-import Incomplete.Obj.Second
+module
+
+public import Incomplete.Obj.Second
 
 /-!
 # Löb's theorem
@@ -11,6 +13,8 @@ is a proof of `ψ`, and by internal Σ₁-completeness `σ k` is a proof of `H`;
 proof of `P`, so `Prov T P`, and the hypothesis `Prov T P → P` gives `P`: the theory proves `ψ`
 (`loeb_of_fn`). Then `ψ` has a closed certificate, a witness of `H`, and `P` follows (`loeb`).
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean Obj PR

@@ -1,5 +1,7 @@
-import Incomplete.Int.CertRules
-import Incomplete.Int.Bimodal
+module
+
+public import Incomplete.Int.CertRules
+public import Incomplete.Int.Bimodal
 
 /-!
 # Object-level expression and context operations
@@ -9,6 +11,8 @@ Reusable `Obj`-level machinery for encoded `VExpr`s and contexts (`encList encEx
 - `pair_fst_snd`, `zero_or_succ`, `cases_expr`, `expr_ind` (7-way constructor induction);
 - `lookT` step equations (`lookT_zero`, `lookT_cons_zero`, `lookT_cons_succ_*`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.ExprPR
 open Lean4Lean

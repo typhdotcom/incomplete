@@ -1,5 +1,9 @@
-import Incomplete.Int.RealizeSound
-import Incomplete.Int.RealizeHygiene
+module
+import all Lean.Level
+import all Init.Prelude
+
+public import Incomplete.Int.RealizeSound
+public import Incomplete.Int.RealizeHygiene
 
 /-!
 # Source Parallel Substitution and Spine Helpers (`RealizeParSub`)
@@ -14,6 +18,8 @@ Provides the auxiliary layers needed by `RealizeMain`:
 2. **Spine helpers for Case 4 (`appsLeftT`, `appsRightT`, `instSpineLeftT`, `instSpineRightT`)**:
    peels an encoded list of `(a1, a2)` argument pairs across a Case 4 `Pi`-prefix.
 -/
+
+@[expose] public section
 
 namespace Incomplete.RealizeObj
 open Lean4Lean
@@ -33,7 +39,7 @@ attribute [local irreducible] krRzT flevelT nthLvlT nthExprT nthBvarT instL1T
 def extSubT (θ : VExpr) : VExpr :=
   S (pair (bvarE zero) (liftListT (lit 1) zero θ))
 
-private def parSubBody : VExpr :=
+def parSubBody : VExpr :=
   let d := div 7 (.bvar 1)
   let θ := fst (.bvar 0)
   let sh := snd (.bvar 0)
@@ -47,15 +53,15 @@ private def parSubBody : VExpr :=
     (piE (.app (.app (.bvar 2) (fst d)) (.bvar 0)) (.app (.app (.bvar 2) (snd d)) p'))
     (projE (fst d) (fst (snd d)) (.app (.app (.bvar 2) (snd (snd d))) (.bvar 0)))
 
-private def parSubStep : VExpr := .lam fn2Ty (.lam nat (.lam nat parSubBody))
+def parSubStep : VExpr := .lam fn2Ty (.lam nat (.lam nat parSubBody))
 
 /-- Simultaneous source substitution `parSubT θ sh e`. -/
 def parSubT (θ sh e : VExpr) : VExpr := srecFn parSubStep e (pair θ sh)
 
-private def extSubNBody : VExpr :=
+def extSubNBody : VExpr :=
   ifzT (.bvar 1) (.bvar 0) (extSubT (.app (.app (.bvar 2) (sub (.bvar 1) (lit 1))) (.bvar 0)))
 
-private def extSubNStep : VExpr := .lam fn2Ty (.lam nat (.lam nat extSubNBody))
+def extSubNStep : VExpr := .lam fn2Ty (.lam nat (.lam nat extSubNBody))
 
 /-- Iterate `extSubT` `j` times on `θ`. -/
 def extSubN (j θ : VExpr) : VExpr := srecFn extSubNStep j θ
@@ -143,40 +149,40 @@ macro_rules | `(tactic| otype_rules) => `(tactic| ((with_reducible refine extSub
 
 /-! ### Part 2: Spine Helpers for Case 4 (`appsLeftT`, `appsRightT`, `instSpineLeftT`, `instSpineRightT`) -/
 
-private def appsLeftBody : VExpr :=
+def appsLeftBody : VExpr :=
   ifzT (.bvar 1) (.bvar 0)
     (.app (.app (.bvar 2) (snd (sub (.bvar 1) (lit 1)))) (appE (.bvar 0) (fst (fst (sub (.bvar 1) (lit 1))))))
 
-private def appsLeftStep : VExpr := .lam fn2Ty (.lam nat (.lam nat appsLeftBody))
+def appsLeftStep : VExpr := .lam fn2Ty (.lam nat (.lam nat appsLeftBody))
 
 /-- Apply the left arguments of an encoded spine `sp` to `e`. -/
 def appsLeftT (e sp : VExpr) : VExpr := srecFn appsLeftStep sp e
 
-private def appsRightBody : VExpr :=
+def appsRightBody : VExpr :=
   ifzT (.bvar 1) (.bvar 0)
     (.app (.app (.bvar 2) (snd (sub (.bvar 1) (lit 1)))) (appE (.bvar 0) (snd (fst (sub (.bvar 1) (lit 1))))))
 
-private def appsRightStep : VExpr := .lam fn2Ty (.lam nat (.lam nat appsRightBody))
+def appsRightStep : VExpr := .lam fn2Ty (.lam nat (.lam nat appsRightBody))
 
 /-- Apply the right arguments of an encoded spine `sp` to `e`. -/
 def appsRightT (e sp : VExpr) : VExpr := srecFn appsRightStep sp e
 
-private def instSpineLeftBody : VExpr :=
+def instSpineLeftBody : VExpr :=
   ifzT (.bvar 1) (.bvar 0)
     (.app (.app (.bvar 2) (snd (sub (.bvar 1) (lit 1))))
       (instT (snd (div 7 (.bvar 0))) (fst (fst (sub (.bvar 1) (lit 1)))) zero))
 
-private def instSpineLeftStep : VExpr := .lam fn2Ty (.lam nat (.lam nat instSpineLeftBody))
+def instSpineLeftStep : VExpr := .lam fn2Ty (.lam nat (.lam nat instSpineLeftBody))
 
 /-- Instantiate a `Pi`-type `A` across the left arguments of spine `sp`. -/
 def instSpineLeftT (A sp : VExpr) : VExpr := srecFn instSpineLeftStep sp A
 
-private def instSpineRightBody : VExpr :=
+def instSpineRightBody : VExpr :=
   ifzT (.bvar 1) (.bvar 0)
     (.app (.app (.bvar 2) (snd (sub (.bvar 1) (lit 1))))
       (instT (snd (div 7 (.bvar 0))) (snd (fst (sub (.bvar 1) (lit 1)))) zero))
 
-private def instSpineRightStep : VExpr := .lam fn2Ty (.lam nat (.lam nat instSpineRightBody))
+def instSpineRightStep : VExpr := .lam fn2Ty (.lam nat (.lam nat instSpineRightBody))
 
 /-- Instantiate a `Pi`-type `A` across the right arguments of spine `sp`. -/
 def instSpineRightT (A sp : VExpr) : VExpr := srecFn instSpineRightStep sp A

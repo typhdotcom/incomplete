@@ -1,4 +1,6 @@
-import Incomplete.ProjRules
+module
+
+public import Incomplete.ProjRules
 
 /-!
 # The proof checker as a code
@@ -7,6 +9,8 @@ import Incomplete.ProjRules
 its rule; course-of-values recursion over it computes `certNum T R`, and `chkC T R` adds the check
 of the conclusion: `ChkComputableFor T R` holds for all tables `T` and rule sets `R`.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 

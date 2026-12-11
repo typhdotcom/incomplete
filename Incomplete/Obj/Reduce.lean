@@ -1,4 +1,6 @@
-import Incomplete.Obj.Template
+module
+
+public import Incomplete.Obj.Template
 
 /-!
 # The second theorem from internal Σ₁-completeness for the diagonal machine
@@ -10,6 +12,8 @@ and the certificate `σ k` of `G0 T → ⊥` combine by modus ponens into a cert
 `Con T` refutes; so the theory proves `Con T → G0 T` (`con_imp_G0`), and the second theorem
 follows (`second_of_sigma`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

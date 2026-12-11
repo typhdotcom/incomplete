@@ -1,5 +1,7 @@
-import Incomplete.Obj.Logic
-import Incomplete.Obj.Arith
+module
+
+public import Incomplete.Obj.Logic
+public import Incomplete.Obj.Arith
 
 /-!
 # Object numbers as a commutative semiring
@@ -11,6 +13,8 @@ commutative semiring with cancellation, so `grind` decides its equations, from h
 `Thm env Γ (a =ₒ b)` from equations `hᵢ : Thm env Γ (x =ₒ y)` by reading `add`, `mul`, `S`,
 `zero` and `lit n` as the semiring's operations and every other term as an atom.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

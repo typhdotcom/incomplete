@@ -1,5 +1,7 @@
-import Incomplete.Final
-import Incomplete.Rosser
+module
+
+public import Incomplete.Final
+public import Incomplete.Rosser
 
 /-!
 # The second incompleteness theorem, reduced to its internal step
@@ -11,6 +13,8 @@ import Incomplete.Rosser
 theory gives the second theorem (`second_of_internal`). `Obj/Second.lean` proves that internal
 step (`con_imp_G0_provable`) and the theorem (`con_unprovable`, `second_incompleteness`).
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

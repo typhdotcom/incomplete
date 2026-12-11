@@ -1,4 +1,6 @@
-import Incomplete.Obj.Loeb
+module
+
+public import Incomplete.Obj.Loeb
 
 /-!
 # The derivability conditions and formalized Löb
@@ -17,6 +19,8 @@ For the provability sentence `Prov T P = ∃ k, Prf(⌜P⌝, k)`:
 `X := Prov T (Prov T P → P)`, D2 and D3 prove `Prov T (X → Prov T P) → X → Prov T P`, and Löb's
 theorem gives `X → Prov T P`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

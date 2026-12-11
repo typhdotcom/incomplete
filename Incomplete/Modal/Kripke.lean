@@ -1,4 +1,6 @@
-import Incomplete.Modal.Basic
+module
+
+public import Incomplete.Modal.Basic
 
 /-!
 # Kripke semantics for GL
@@ -14,6 +16,8 @@ valuation; `FinModel.eval` decides forcing (`eval_iff`). Such a relation is conv
 well-founded (`FinModel.wf`), so `FinModel.GL_sound`: every theorem of `GL` is forced at every
 world of every `FinModel`.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 namespace Modal

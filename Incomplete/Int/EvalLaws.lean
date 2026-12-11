@@ -1,4 +1,6 @@
-import Incomplete.Int.EvalPR
+module
+
+public import Incomplete.Int.EvalPR
 
 /-!
 # Structural laws of `EvalT` (`EvalT_det`, `EvalT_val_id`, `EvalT_app_left`, `β`/`ι` equivalences)
@@ -14,6 +16,8 @@ Proves all semantic laws of the call-by-name big-step evaluator `EvalT` from `Ev
 - Exact `β`, `ι₀`, and `ι_S` equivalences (`EvalT_beta_fw/bw`, `EvalT_iotaZero_fw/bw`,
   `EvalT_iotaSucc_fw/bw`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.EvalLaws
 open Lean4Lean

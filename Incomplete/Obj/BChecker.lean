@@ -1,4 +1,6 @@
-import Incomplete.Obj.Checker
+module
+
+public import Incomplete.Obj.Checker
 
 /-!
 # The checker of the fragment
@@ -10,6 +12,8 @@ environment `X` with tables `T`, it is a checker in the sense of `IsChecker`
 (`IsChecker.bounded`): the closed theorems of the fragment have certificates within the bounds,
 and modus ponens and instantiation at numerals stay within them (`Obj.Leaf`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

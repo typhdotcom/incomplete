@@ -1,5 +1,7 @@
-import Incomplete.Induct
-import Incomplete.Extend
+module
+
+public import Incomplete.Induct
+public import Incomplete.Extend
 
 /-!
 # Rosser's incompleteness theorem
@@ -13,6 +15,8 @@ makes the race's state nonzero from `q` on, which the object theory proves by in
 (`Induct`); with the numerals below `q`, none of which proves `notHalts`, this proves
 `notHalts`.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

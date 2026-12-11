@@ -1,5 +1,7 @@
-import Incomplete.Obj.Solovay
-import Incomplete.Modal.Letterless
+module
+
+public import Incomplete.Obj.Solovay
+public import Incomplete.Modal.Letterless
 
 /-!
 # Letterless sentences
@@ -18,6 +20,8 @@ With `halts`-soundness alone, each `□ⁿ⊥` is unprovable (`boxBot_unprovable
 `n = 0` this is `¬□⊥`, provably equivalent to `Con T` (`con_iff_real_neg_box`), and its
 unprovability needs only consistency (`con_unprovable_letterless`).
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean Obj

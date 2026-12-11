@@ -1,5 +1,8 @@
-import Incomplete.Obj.Bnd
-import Incomplete.InstPR
+module
+
+public import Incomplete.Obj.Bnd
+public import Incomplete.InstPR
+public meta import Lean
 
 /-!
 # Variables read, compositionally
@@ -10,6 +13,8 @@ following its structure, never evaluating `bnd` on the whole code nor unfolding 
 that repeats its argument (`fstC`, `sndC`, `divC`, `modC`); at a further combinator it applies
 the bounds labelled `obnd_le` for its head.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open PR
@@ -78,7 +83,7 @@ theorem bnd_numC_le (n m : Nat) : bnd (numC n) ≤ m := by rw [bnd_numC]; exact 
 
 open Lean Meta Elab Tactic in
 /-- The code `f` of a goal `bnd f ≤ m`. -/
-def bndGoal? (t : Expr) : MetaM (Option Expr) := do
+meta def bndGoal? (t : Expr) : MetaM (Option Expr) := do
   let_expr LE.le _ _ lhs _ := ← instantiateMVars t | return none
   let_expr bnd f := lhs | return none
   return some f
@@ -86,7 +91,7 @@ def bndGoal? (t : Expr) : MetaM (Option Expr) := do
 open Lean Meta Elab Tactic in
 /-- Prove `bnd f ≤ m` for a code `f` composed by `comp2`, `comp3`, `push` and `succ` from
 variables, numerals, the basic codes, and codes bounded by hypotheses. -/
-partial def obndCore (g : MVarId) : TacticM Unit := g.withContext do
+meta partial def obndCore (g : MVarId) : TacticM Unit := g.withContext do
   let some f ← bndGoal? (← g.getType) | throwError "obnd: not `bnd f ≤ m`"
   let finish (gs : List MVarId) : TacticM Unit := do
     for g' in gs do

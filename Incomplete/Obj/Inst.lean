@@ -1,4 +1,6 @@
-import Incomplete.Obj.Lift
+module
+
+public import Incomplete.Obj.Lift
 
 /-!
 # Instantiating numbered expressions, one constructor at a time
@@ -9,6 +11,8 @@ the cutoff `k` is kept, the one at `k` becomes `a` lifted by `k` (`liftT k a 0`)
 it moves down by one (`instT_bvar_lt`, `instT_bvar_eq`, `instT_bvar_gt`); the other constructors
 are as for lifting.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

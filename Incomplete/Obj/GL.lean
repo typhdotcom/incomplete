@@ -1,5 +1,7 @@
-import Incomplete.Obj.Derivability
-import Incomplete.Modal.Basic
+module
+
+public import Incomplete.Obj.Derivability
+public import Incomplete.Modal.Basic
 
 /-!
 # Arithmetical soundness of GL
@@ -14,6 +16,8 @@ axiom formalized Löb (`loeb_int`), and necessitation D1 (`prov_of_provable`).
 
 `fairbot`: two closed propositions `A ↔ Prov T B` and `B ↔ Prov T A` are both provable.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean Obj

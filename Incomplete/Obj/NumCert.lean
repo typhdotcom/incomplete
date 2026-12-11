@@ -1,4 +1,6 @@
-import Incomplete.Obj.Free
+module
+
+public import Incomplete.Obj.Free
 
 /-!
 # Certificates at symbolic numerals
@@ -10,6 +12,8 @@ theory proves, by induction on `k`, that it checks and certifies `litT k : Nat`
 certificate of `Q[lit k]` for every `k`, the sentence number being `instT ⌜Q⌝ (litT k) 0`:
 internally, `∀ k, Prf(⌜Q⌝[k], σ k)` for a code `σ` (`inst_c`, `internal_inst`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

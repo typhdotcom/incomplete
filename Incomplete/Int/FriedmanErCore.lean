@@ -1,4 +1,6 @@
-import Incomplete.Int.FriedmanObj
+module
+
+public import Incomplete.Int.FriedmanObj
 
 /-!
 # Object-level proof-erasing Friedman $A$-translation `erT`
@@ -11,6 +13,8 @@ Defines `erT (encA : Nat) (e γ : VExpr)` via `SRec.srecFn` mirroring `Friedman.
 - `erT_ext`: extensionality in `γ`.
 -/
 
+@[expose] public section
+
 namespace Incomplete.FriedmanEr
 open Lean4Lean
 open VExpr Typing Obj PR CertRules ExprPR ExprComm CtxPR SRec CertStruct FriedmanObj
@@ -18,7 +22,7 @@ open VExpr Typing Obj PR CertRules ExprPR ExprComm CtxPR SRec CertStruct Friedma
 /-! ### Definition, `Inert`, `liftN`/`inst`, and typing of `erT` -/
 
 /-- Step functional for `erT encA`. -/
-private def erStep (encA : Nat) : VExpr :=
+def erStep (encA : Nat) : VExpr :=
   .lam fn2Ty (.lam nat (.lam nat (
     let e := VExpr.bvar 1
     let γ := VExpr.bvar 0

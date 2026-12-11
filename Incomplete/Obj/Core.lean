@@ -1,5 +1,9 @@
-import Incomplete.Obj.Typing
-import Incomplete.Obj.Attr
+module
+
+public import Incomplete.Obj.Typing
+public import Incomplete.Obj.Attr
+public meta import Lean
+import all Lean.Level
 
 /-!
 # Object-level proofs: formulas, typing, derived rules
@@ -9,6 +13,8 @@ import Incomplete.Obj.Attr
 deduction over them in an arbitrary context, with induction by `Nat.rec` into `Prop` (`Thm.ind`).
 Every rule takes typing side conditions on the terms it mentions, which `otype` proves.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean
@@ -57,8 +63,13 @@ theorem Thm.toFull {env : Typing} [E : ObjEnv env] {Γ : List VExpr} {P : VExpr}
 section
 variable {n k : Nat} {e a b f P Q : VExpr}
 
-attribute [obj_simp] Nat.reduceLT Nat.reduceEqDiff Nat.reduceSub Nat.reduceAdd Nat.lt_irrefl
-  Nat.not_lt_zero reduceIte ite_true ite_false
+simproc [obj_simp] objReduceLT ((_ : Nat) < _) := Nat.reduceLT
+simproc [obj_simp] objReduceEqDiff ((_ : Nat) = _) := Nat.reduceEqDiff
+dsimproc [obj_simp] objReduceSub ((_ - _ : Nat)) := Nat.reduceSub
+dsimproc [obj_simp] objReduceAdd ((_ + _ : Nat)) := Nat.reduceAdd
+simproc ↓ [obj_simp] objReduceIte (ite _ _ _) := reduceIte
+
+attribute [obj_simp] Nat.lt_irrefl Nat.not_lt_zero ite_true ite_false
 
 @[obj_simp] theorem bvar_liftN' : (VExpr.bvar i).liftN n k = .bvar (if i < k then i else n + i) :=
   rfl
@@ -172,7 +183,7 @@ syntax "otype" : tactic
 
 open Lean Meta Elab Tactic in
 /-- The typing lemma for a term or formula with head `c`, of which `T` is the type. -/
-def otypeLemma (c : Name) (args : Array Expr) (T : Expr) : MetaM (Option Name) := do
+meta def otypeLemma (c : Name) (args : Array Expr) (T : Expr) : MetaM (Option Name) := do
   let some n := (match c with
     | ``Incomplete.zero => some `Incomplete.Obj.zeroTy
     | ``Incomplete.nat => some `Incomplete.Obj.natTy

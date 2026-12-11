@@ -1,4 +1,8 @@
-import Incomplete.Int.RealizeKrEnv
+module
+import all Lean.Level
+import all Init.Prelude
+
+public import Incomplete.Int.RealizeKrEnv
 
 /-!
 # Auxiliary Lemmas for Type-Level Realizability Soundness (`RealizeKrAux`)
@@ -16,6 +20,8 @@ Supporting infrastructure for Theorem A (`kr_sound_obj` in `RealizeKrSound.lean`
    - `krT_inst_Case4BaseT_body` and `BDeriv_Case4BaseT_body_congr`: target body transport for
      `appDF` Subcase B (large motive application).
 -/
+
+@[expose] public section
 
 namespace Incomplete.RealizeObj
 noncomputable section

@@ -1,6 +1,8 @@
-import Incomplete.LeafPR
-import Incomplete.ModelSound
-import Incomplete.Diag
+module
+
+public import Incomplete.LeafPR
+public import Incomplete.ModelSound
+public import Incomplete.Diag
 
 /-!
 # Incompleteness without hypotheses, for the fragment with sorts `Prop` and `Type`
@@ -11,6 +13,8 @@ enumerated by a primitive recursive code (`bcheckDecidable`), consistent and sou
 sentences (both from the set model of `ModelSound.lean`). So the diagonal sentence is true and
 neither provable nor refutable there, with no hypothesis left.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

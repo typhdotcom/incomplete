@@ -1,5 +1,7 @@
-import Incomplete.ModelSound
-import Incomplete.Obj.GL
+module
+
+public import Incomplete.ModelSound
+public import Incomplete.Obj.GL
 
 /-!
 # A classical extension of `natEnv`
@@ -10,6 +12,8 @@ interprets the axiom (`Prop` is `two`), so the fragment is consistent and sound 
 sentences (`clEnv_bconsistent`, `clEnv_bhaltsSound`).
 -/
 
+@[expose] public section
+
 namespace Incomplete
 open Lean4Lean
 open VExpr ZFSet Obj
@@ -18,7 +22,7 @@ open VExpr ZFSet Obj
 def clEnv : VEnv := withConst natEnv dneName ⟨0, dneS⟩
 
 theorem natEnv_dneName : natEnv.constants dneName = none := by
-  rw [natEnv_tables.consts]; decide
+  rw [natEnv_tables.consts]; simp [natT, tlookup, dneName]
 
 theorem natEnv_le_clEnv : natEnv ≤ clEnv where
   constants {n a} h := by
@@ -74,10 +78,10 @@ theorem modelEnv_clEnv : ModelEnv clEnv where
     split at h
     · cases h; subst_vars
       refine .inr ⟨rfl, fun ρ => ?_⟩
-      simp only [constV, dneName, show ¬(`Classical.dne : Lean.Name) = ``Nat by decide,
-        show ¬(`Classical.dne : Lean.Name) = ``Nat.zero by decide,
-        show ¬(`Classical.dne : Lean.Name) = ``Nat.succ by decide,
-        show ¬(`Classical.dne : Lean.Name) = ``Nat.rec by decide, ite_false, ite_true]
+      simp only [constV, dneName, show ¬(`Classical.dne : Lean.Name) = ``Nat by simp,
+        show ¬(`Classical.dne : Lean.Name) = ``Nat.zero by simp,
+        show ¬(`Classical.dne : Lean.Name) = ``Nat.succ by simp,
+        show ¬(`Classical.dne : Lean.Name) = ``Nat.rec by simp, ite_false, ite_true]
       exact dneV_mem ρ
     · exact .inl h
   defeq h := h

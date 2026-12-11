@@ -1,10 +1,14 @@
-import Incomplete.Int.ExprComm
+module
+
+public import Incomplete.Int.ExprComm
 
 /-!
 # Template invariance and context insertion/deletion (`insCtxT`, `delCtxT`, `lookT`)
 
 All proofs run inside any `ObjEnv env` (in particular `bounded natEnv`), never unfolding `PR.tr`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.CtxPR
 open Lean4Lean

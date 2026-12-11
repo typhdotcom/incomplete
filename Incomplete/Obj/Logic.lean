@@ -1,5 +1,8 @@
-import Incomplete.Obj.Tactic
-import Incomplete.Obj.Iota
+module
+
+public import Incomplete.Obj.Tactic
+public import Incomplete.Obj.Iota
+public meta import Lean
 
 /-!
 # Connectives
@@ -12,6 +15,8 @@ Tactics: `oleft`, `oright`, `osplit`, `oexists t`, `oexfalso`; `ocases h with hâ
 eliminates a disjunction, existential or conjunction `h`, and `ocases` alone splits a goal
 `âˆ€ n, P n` into `P 0` and `P (S n)`.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

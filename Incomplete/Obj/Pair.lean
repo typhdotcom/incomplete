@@ -1,4 +1,6 @@
-import Incomplete.Obj.Ineq
+module
+
+public import Incomplete.Obj.Ineq
 
 /-!
 # Triangular numbers and pairing
@@ -8,6 +10,8 @@ The codes `triC`, `triRootC` and `pairC` of `PRLib`, and the combinators `fstC`,
 largest `s` with `tri s ≤ n`, so `triRoot (tri w + j) = w` for `j ≤ w`; and `fst` and `snd`
 invert `pair`, whose value bounds both components.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

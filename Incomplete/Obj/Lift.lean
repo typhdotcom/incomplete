@@ -1,4 +1,6 @@
-import Incomplete.Obj.Key
+module
+
+public import Incomplete.Obj.Key
 
 /-!
 # Lifting numbered expressions, one constructor at a time
@@ -9,6 +11,8 @@ equation one step of it gives: a variable `7 * i` below the cutoff `k` is kept, 
 is moved up by `n` (`liftT_bvar_lt`, `liftT_bvar_ge`); sorts and constants are kept; `app`,
 `lam`, `forallE` and `proj` lift their components, at `k + 1` under a binder.
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

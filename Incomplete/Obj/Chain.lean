@@ -1,4 +1,6 @@
-import Incomplete.Obj.Holes
+module
+
+public import Incomplete.Obj.Holes
 
 /-!
 # Chaining certificates
@@ -10,6 +12,8 @@ for sentences that are templates whose holes are numerals, modus ponens (`prf_mp
 instantiation at a numeral (`prf_allH`) keep them templates. Instantiating a closed
 `∀ x₁ … xₘ, P` at the values of codes `as` is the code `instL c as` (`prf_instL`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

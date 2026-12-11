@@ -1,5 +1,7 @@
-import Incomplete.Cert
-import Incomplete.PRLib
+module
+
+public import Incomplete.Cert
+public import Incomplete.PRLib
 
 /-!
 # Numbering certificates bijectively
@@ -12,6 +14,8 @@ Cantor-paired, and strings are numerals in bijective base `Char.numCodePoints`.
 Bijectivity is what lets a machine check numbers instead of objects: there are no junk numbers,
 and two objects are equal exactly when their numbers are.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

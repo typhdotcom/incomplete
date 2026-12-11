@@ -1,4 +1,6 @@
-import Incomplete.ZF
+module
+
+public import Incomplete.ZF
 
 /-!
 # A universe of small sets
@@ -7,6 +9,8 @@ import Incomplete.ZF
 sets of members of `V0` indexed by a type in `Type`, so it is closed under the constructions
 of `ZF.lean`; in particular under `pi`, which makes it a model of the object theory's `Type`.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 

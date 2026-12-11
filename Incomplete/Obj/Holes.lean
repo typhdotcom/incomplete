@@ -1,4 +1,6 @@
-import Incomplete.Obj.Template
+module
+
+public import Incomplete.Obj.Template
 
 /-!
 # Templates with several holes
@@ -11,6 +13,8 @@ a hole (`tmplH_inst_insert`), both on the nose. Internally, instantiating a temp
 are inert at a numeral adds the numeral as a hole (`instT_tmplH_num`), and at any number leaves a
 template of a lifted expression (`instT_tmplH_lift`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.Obj
 open Lean4Lean

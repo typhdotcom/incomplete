@@ -1,4 +1,7 @@
-import Incomplete.Adequacy
+module
+
+public import Incomplete.Adequacy
+import all Lean.Level
 
 /-!
 # Halting sentences and Σ₁-completeness
@@ -8,6 +11,8 @@ import Incomplete.Adequacy
 inductive type it needs. `halts f n` is its negation. Every true `halts` sentence is provable
 (`halts_provable`), and the two are never both provable unless `False` is (`refute`).
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean

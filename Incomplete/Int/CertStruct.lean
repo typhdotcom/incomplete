@@ -1,10 +1,14 @@
-import Incomplete.Int.CertWeak
+module
+
+public import Incomplete.Int.CertWeak
 
 /-!
 # Object-level substitution admissibility (`BDeriv.inst1`, `BDeriv.inst0`)
 
 Built on top of `Incomplete.Int.CertWeak` (`BDeriv.ind`, `recontext_*_inst`, `BDeriv.weak1`).
 -/
+
+@[expose] public section
 
 namespace Incomplete.CertStruct
 open Lean4Lean
@@ -78,7 +82,7 @@ private theorem inst1Inv_ty {T : Tables} {Δ : List VExpr} {g a k : VExpr}
     env.HasType Δ (inst1Inv T g a k) (.sort .zero) :=
   allTy (impTy (by otype) (BDerivTy (by otype) (by otype) (by otype) (by otype)))
 
-macro_rules | `(tactic| otype_rules) => `(tactic| ((with_reducible refine inst1Inv_ty ?_ ?_ ?_) <;> otype))
+local macro_rules | `(tactic| otype_rules) => `(tactic| ((with_reducible refine inst1Inv_ty ?_ ?_ ?_) <;> otype))
 
 private theorem inst1P_ty {T : Tables} {Δ : List VExpr} {g e1 e2 A : VExpr}
     (hg : Tm env Δ g) (he1 : Tm env Δ e1) (he2 : Tm env Δ e2) (hA : Tm env Δ A) :

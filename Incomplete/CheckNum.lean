@@ -1,4 +1,6 @@
-import Incomplete.Enumerate
+module
+
+public import Incomplete.Enumerate
 
 /-!
 # Proof checking on numbers
@@ -8,6 +10,8 @@ Since the numberings are bijective, proof checking is a function of two numbers:
 once a code computes it. `chkNumFor R` checks only certificates whose rules (by tag, in the
 order of `Cert`'s constructors) are in `R`; for `R` all rules it is `chkNum`.
 -/
+
+@[expose] public section
 
 namespace Incomplete
 open Lean4Lean
