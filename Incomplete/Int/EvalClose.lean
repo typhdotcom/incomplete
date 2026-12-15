@@ -52,7 +52,7 @@ def tmplHC (hs : List PR) : VExpr → Nat → PR
   (Prov_closed (bchkT natT) P).liftN_eq (Nat.zero_le _)
 
 @[obj_simp] theorem BProvN_inst {P x : VExpr} {k : Nat} : (BProvN P).inst x k = BProvN P := by
-  unfold BProvN ProvC prf numT; simp only [obj_simp, Nat.zero_lt_succ, ite_true]
+  unfold BProvN ProvC prf numT; simp only [obj_simp, Nat.zero_lt_succ]
 
 @[obj_simp] theorem LemEvalProp_liftN {e : VExpr} {n k : Nat} :
     (LemEvalProp e).liftN n k = LemEvalProp (e.liftN n k) := by
@@ -64,11 +64,11 @@ def tmplHC (hs : List PR) : VExpr → Nat → PR
 
 @[obj_simp] theorem ProvSymT_liftN {e : VExpr} {n k : Nat} :
     (ProvSymT e).liftN n k = ProvSymT (e.liftN n k) := by
-  simp only [ProvSymT, obj_simp, VExpr.lift, ← VExpr.lift_liftN', Nat.zero_lt_succ, ite_true]
+  simp only [ProvSymT, obj_simp, VExpr.lift, ← VExpr.lift_liftN', Nat.zero_lt_succ]
 
 @[obj_simp] theorem ProvSymT_inst {e x : VExpr} {k : Nat} :
     (ProvSymT e).inst x k = ProvSymT (e.inst x k) := by
-  simp only [ProvSymT, obj_simp, VExpr.lift, Nat.zero_lt_succ, ite_true]
+  simp only [ProvSymT, obj_simp, VExpr.lift, Nat.zero_lt_succ]
 
 section Typing
 variable {env : Typing} [E : ObjEnv env] {Γ : List VExpr}

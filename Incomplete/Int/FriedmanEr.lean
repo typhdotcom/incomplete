@@ -316,22 +316,22 @@ theorem erT_lift1 {A : VExpr} (hAc : A.ClosedN 0) :
     have hγD : Thm env Γc (S (pair (sub (flevelT (ev liftC [lit 1, .bvar 6, .bvar 1]) (insLvlT (.bvar 2) (.bvar 1) (.bvar 0))) (lit 1)) (insLvlT (.bvar 2) (.bvar 1) (.bvar 0))) =ₒ
         insLvlT (.bvar 2) (S (.bvar 1)) (S (pair (sub (flevelT (.bvar 6) (.bvar 0)) (lit 1)) (.bvar 0)))) := by
       have hc := ocongr (S (pair (.bvar 0) (insLvlT (.bvar 3) (.bvar 2) (.bvar 1)))) hkD
-      simp only [obj_simp, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero] at hc
+      simp only [obj_simp, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero] at hc
       exact otrans hc (osymm hinsD)
     have hflb' : Thm env Γc (flevelT (ev liftC [lit 1, .bvar 5, S (.bvar 1)]) (S (pair (sub (flevelT (ev liftC [lit 1, .bvar 6, .bvar 1]) (insLvlT (.bvar 2) (.bvar 1) (.bvar 0))) (lit 1)) (insLvlT (.bvar 2) (.bvar 1) (.bvar 0)))) =ₒ
         flevelT (.bvar 5) (S (pair (sub (flevelT (.bvar 6) (.bvar 0)) (lit 1)) (.bvar 0)))) := by
       have hc := ocongr (flevelT (ev liftC [lit 1, .bvar 6, S (.bvar 2)]) (.bvar 0)) hγD
-      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero] at hc
+      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero] at hc
       exact otrans hc hflb
     have sb0' : Thm env Γc (erT (encExpr A) (ev liftC [lit 1, .bvar 5, S (.bvar 1)]) (S (pair zero (insLvlT (.bvar 2) (.bvar 1) (.bvar 0)))) =ₒ
         ev liftC [lit 1, erT (encExpr A) (.bvar 5) (S (pair zero (.bvar 0))), S (.bvar 1)]) := by
       have hc := ocongr (erT (encExpr A) (ev liftC [lit 1, .bvar 6, S (.bvar 2)]) (.bvar 0)) (osymm hins0)
-      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero] at hc
+      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero] at hc
       exact otrans hc sb0
     have sbD' : Thm env Γc (erT (encExpr A) (ev liftC [lit 1, .bvar 5, S (.bvar 1)]) (S (pair (sub (flevelT (ev liftC [lit 1, .bvar 6, .bvar 1]) (insLvlT (.bvar 2) (.bvar 1) (.bvar 0))) (lit 1)) (insLvlT (.bvar 2) (.bvar 1) (.bvar 0)))) =ₒ
         ev liftC [lit 1, erT (encExpr A) (.bvar 5) (S (pair (sub (flevelT (.bvar 6) (.bvar 0)) (lit 1)) (.bvar 0))), S (.bvar 1)]) := by
       have hc := ocongr (erT (encExpr A) (ev liftC [lit 1, .bvar 6, S (.bvar 2)]) (.bvar 0)) hγD
-      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero] at hc
+      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero] at hc
       exact otrans hc sbD
     have hlif := liftT_lam (litTy 1) (by otype : Tm env Γc (.bvar 6)) (by otype : Tm env Γc (.bvar 5)) (by otype : Tm env Γc (.bvar 1))
     have hc0 : Thm env Γc (erT (encExpr A) (ev liftC [lit 1, tagT 7 4 (pair (.bvar 6) (.bvar 5)), .bvar 1]) (insLvlT (.bvar 2) (.bvar 1) (.bvar 0)) =ₒ
@@ -381,22 +381,22 @@ theorem erT_lift1 {A : VExpr} (hAc : A.ClosedN 0) :
     have hγD : Thm env Γc (S (pair (sub (flevelT (ev liftC [lit 1, .bvar 6, .bvar 1]) (insLvlT (.bvar 2) (.bvar 1) (.bvar 0))) (lit 1)) (insLvlT (.bvar 2) (.bvar 1) (.bvar 0))) =ₒ
         insLvlT (.bvar 2) (S (.bvar 1)) (S (pair (sub (flevelT (.bvar 6) (.bvar 0)) (lit 1)) (.bvar 0)))) := by
       have hc := ocongr (S (pair (.bvar 0) (insLvlT (.bvar 3) (.bvar 2) (.bvar 1)))) hkD
-      simp only [obj_simp, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero] at hc
+      simp only [obj_simp, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero] at hc
       exact otrans hc (osymm hinsD)
     have hflB' : Thm env Γc (flevelT (ev liftC [lit 1, .bvar 5, S (.bvar 1)]) (S (pair (sub (flevelT (ev liftC [lit 1, .bvar 6, .bvar 1]) (insLvlT (.bvar 2) (.bvar 1) (.bvar 0))) (lit 1)) (insLvlT (.bvar 2) (.bvar 1) (.bvar 0)))) =ₒ
         flevelT (.bvar 5) (S (pair (sub (flevelT (.bvar 6) (.bvar 0)) (lit 1)) (.bvar 0)))) := by
       have hc := ocongr (flevelT (ev liftC [lit 1, .bvar 6, S (.bvar 2)]) (.bvar 0)) hγD
-      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero] at hc
+      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero] at hc
       exact otrans hc hflB
     have sB0' : Thm env Γc (erT (encExpr A) (ev liftC [lit 1, .bvar 5, S (.bvar 1)]) (S (pair zero (insLvlT (.bvar 2) (.bvar 1) (.bvar 0)))) =ₒ
         ev liftC [lit 1, erT (encExpr A) (.bvar 5) (S (pair zero (.bvar 0))), S (.bvar 1)]) := by
       have hc := ocongr (erT (encExpr A) (ev liftC [lit 1, .bvar 6, S (.bvar 2)]) (.bvar 0)) (osymm hins0)
-      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero] at hc
+      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero] at hc
       exact otrans hc sB0
     have sBD' : Thm env Γc (erT (encExpr A) (ev liftC [lit 1, .bvar 5, S (.bvar 1)]) (S (pair (sub (flevelT (ev liftC [lit 1, .bvar 6, .bvar 1]) (insLvlT (.bvar 2) (.bvar 1) (.bvar 0))) (lit 1)) (insLvlT (.bvar 2) (.bvar 1) (.bvar 0)))) =ₒ
         ev liftC [lit 1, erT (encExpr A) (.bvar 5) (S (pair (sub (flevelT (.bvar 6) (.bvar 0)) (lit 1)) (.bvar 0))), S (.bvar 1)]) := by
       have hc := ocongr (erT (encExpr A) (ev liftC [lit 1, .bvar 6, S (.bvar 2)]) (.bvar 0)) hγD
-      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero] at hc
+      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero] at hc
       exact otrans hc sBD
     have hlif := liftT_forallE (litTy 1) (by otype : Tm env Γc (.bvar 6)) (by otype : Tm env Γc (.bvar 5)) (by otype : Tm env Γc (.bvar 1))
     have hc0 : Thm env Γc (erT (encExpr A) (ev liftC [lit 1, tagT 7 5 (pair (.bvar 6) (.bvar 5)), .bvar 1]) (insLvlT (.bvar 2) (.bvar 1) (.bvar 0)) =ₒ
@@ -612,7 +612,7 @@ theorem erT_inst_comm {A : VExpr} (hAc : A.ClosedN 0) :
       have h1 := nthLvlT_succ_cons (by otype : Tm env Γc (.bvar 2)) hk (by otype : Tm env Γc (.bvar 1))
       have h2 := dropLvlT_succ_cons (by otype : Tm env Γc (.bvar 2)) hk (by otype : Tm env Γc (.bvar 1))
       have h3 := ocongr (flevelT (.bvar 4) (FriedmanObj.tlL (.bvar 0))) h2
-      simp only [obj_simp, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero] at h3
+      simp only [obj_simp, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero] at h3
       exact otrans h1
         (otrans ha_fl (osymm h3))
     have sb0 := (Thm.allE (Thm.allE (Thm.allE ihb (by otype : Tm env Γc (.bvar 3))) (by otype : Tm env Γc (S (.bvar 2))))
@@ -628,27 +628,27 @@ theorem erT_inst_comm {A : VExpr} (hAc : A.ClosedN 0) :
     have hγD : Thm env Γc (S (pair (sub (flevelT (ev instC [.bvar 7, .bvar 3, .bvar 2]) (delLvlT (.bvar 2) (.bvar 1))) (lit 1)) (delLvlT (.bvar 2) (.bvar 1))) =ₒ
         delLvlT (S (.bvar 2)) (S (pair (sub (flevelT (.bvar 7) (.bvar 1)) (lit 1)) (.bvar 1)))) := by
       have hc := ocongr (S (pair (.bvar 0) (delLvlT (.bvar 3) (.bvar 2)))) hkD
-      simp only [obj_simp, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero] at hc
+      simp only [obj_simp, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero] at hc
       exact otrans hc (osymm hdelD)
     have hflb' : Thm env Γc (flevelT (ev instC [.bvar 6, .bvar 3, S (.bvar 2)]) (S (pair (sub (flevelT (ev instC [.bvar 7, .bvar 3, .bvar 2]) (delLvlT (.bvar 2) (.bvar 1))) (lit 1)) (delLvlT (.bvar 2) (.bvar 1)))) =ₒ
         flevelT (.bvar 6) (S (pair (sub (flevelT (.bvar 7) (.bvar 1)) (lit 1)) (.bvar 1)))) := by
       have hc := ocongr (flevelT (ev instC [.bvar 7, .bvar 4, S (.bvar 3)]) (.bvar 0)) hγD
-      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero] at hc
+      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero] at hc
       exact otrans hc hflb
     have sb0' : Thm env Γc (erT (encExpr A) (ev instC [.bvar 6, .bvar 3, S (.bvar 2)]) (S (pair zero (delLvlT (.bvar 2) (.bvar 1)))) =ₒ
         ev instC [erT (encExpr A) (.bvar 6) (S (pair zero (.bvar 1))), erT (encExpr A) (.bvar 3) (FriedmanObj.tlL (dropLvlT (.bvar 2) (.bvar 1))), S (.bvar 2)]) := by
       have hcL := ocongr (erT (encExpr A) (ev instC [.bvar 7, .bvar 4, S (.bvar 3)]) (.bvar 0)) (osymm hdel0)
-      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero] at hcL
+      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero] at hcL
       have hcR := ocongr (ev instC [erT (encExpr A) (.bvar 7) (S (pair zero (.bvar 2))), erT (encExpr A) (.bvar 4) (FriedmanObj.tlL (.bvar 0)), S (.bvar 3)]) hdrop0
-      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero] at hcR
+      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero] at hcR
       exact otrans hcL
         (otrans (sb0.mp (ha_fl_c Obj.zeroTy)) hcR)
     have sbD' : Thm env Γc (erT (encExpr A) (ev instC [.bvar 6, .bvar 3, S (.bvar 2)]) (S (pair (sub (flevelT (ev instC [.bvar 7, .bvar 3, .bvar 2]) (delLvlT (.bvar 2) (.bvar 1))) (lit 1)) (delLvlT (.bvar 2) (.bvar 1)))) =ₒ
         ev instC [erT (encExpr A) (.bvar 6) (S (pair (sub (flevelT (.bvar 7) (.bvar 1)) (lit 1)) (.bvar 1))), erT (encExpr A) (.bvar 3) (FriedmanObj.tlL (dropLvlT (.bvar 2) (.bvar 1))), S (.bvar 2)]) := by
       have hcL := ocongr (erT (encExpr A) (ev instC [.bvar 7, .bvar 4, S (.bvar 3)]) (.bvar 0)) hγD
-      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero] at hcL
+      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero] at hcL
       have hcR := ocongr (ev instC [erT (encExpr A) (.bvar 7) (S (pair (sub (flevelT (.bvar 8) (.bvar 2)) (lit 1)) (.bvar 2))), erT (encExpr A) (.bvar 4) (FriedmanObj.tlL (.bvar 0)), S (.bvar 3)]) hdropD
-      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero] at hcR
+      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero] at hcR
       exact otrans hcL
         (otrans (sbD.mp (ha_fl_c (by otype : Tm env Γc (sub (flevelT (.bvar 7) (.bvar 1)) (lit 1))))) hcR)
     have hinst := instT_lam (by otype : Tm env Γc (.bvar 7)) (by otype : Tm env Γc (.bvar 6)) (by otype : Tm env Γc (.bvar 3)) (by otype : Tm env Γc (.bvar 2))
@@ -695,7 +695,7 @@ theorem erT_inst_comm {A : VExpr} (hAc : A.ClosedN 0) :
       have h1 := nthLvlT_succ_cons (by otype : Tm env Γc (.bvar 2)) hk (by otype : Tm env Γc (.bvar 1))
       have h2 := dropLvlT_succ_cons (by otype : Tm env Γc (.bvar 2)) hk (by otype : Tm env Γc (.bvar 1))
       have h3 := ocongr (flevelT (.bvar 4) (FriedmanObj.tlL (.bvar 0))) h2
-      simp only [obj_simp, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero] at h3
+      simp only [obj_simp, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero] at h3
       exact otrans h1
         (otrans ha_fl (osymm h3))
     have sB0 := (Thm.allE (Thm.allE (Thm.allE ihB (by otype : Tm env Γc (.bvar 3))) (by otype : Tm env Γc (S (.bvar 2))))
@@ -711,27 +711,27 @@ theorem erT_inst_comm {A : VExpr} (hAc : A.ClosedN 0) :
     have hγD : Thm env Γc (S (pair (sub (flevelT (ev instC [.bvar 7, .bvar 3, .bvar 2]) (delLvlT (.bvar 2) (.bvar 1))) (lit 1)) (delLvlT (.bvar 2) (.bvar 1))) =ₒ
         delLvlT (S (.bvar 2)) (S (pair (sub (flevelT (.bvar 7) (.bvar 1)) (lit 1)) (.bvar 1)))) := by
       have hc := ocongr (S (pair (.bvar 0) (delLvlT (.bvar 3) (.bvar 2)))) hkD
-      simp only [obj_simp, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero] at hc
+      simp only [obj_simp, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero] at hc
       exact otrans hc (osymm hdelD)
     have hflB' : Thm env Γc (flevelT (ev instC [.bvar 6, .bvar 3, S (.bvar 2)]) (S (pair (sub (flevelT (ev instC [.bvar 7, .bvar 3, .bvar 2]) (delLvlT (.bvar 2) (.bvar 1))) (lit 1)) (delLvlT (.bvar 2) (.bvar 1)))) =ₒ
         flevelT (.bvar 6) (S (pair (sub (flevelT (.bvar 7) (.bvar 1)) (lit 1)) (.bvar 1)))) := by
       have hc := ocongr (flevelT (ev instC [.bvar 7, .bvar 4, S (.bvar 3)]) (.bvar 0)) hγD
-      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero] at hc
+      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero] at hc
       exact otrans hc hflB
     have sB0' : Thm env Γc (erT (encExpr A) (ev instC [.bvar 6, .bvar 3, S (.bvar 2)]) (S (pair zero (delLvlT (.bvar 2) (.bvar 1)))) =ₒ
         ev instC [erT (encExpr A) (.bvar 6) (S (pair zero (.bvar 1))), erT (encExpr A) (.bvar 3) (FriedmanObj.tlL (dropLvlT (.bvar 2) (.bvar 1))), S (.bvar 2)]) := by
       have hcL := ocongr (erT (encExpr A) (ev instC [.bvar 7, .bvar 4, S (.bvar 3)]) (.bvar 0)) (osymm hdel0)
-      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero] at hcL
+      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero] at hcL
       have hcR := ocongr (ev instC [erT (encExpr A) (.bvar 7) (S (pair zero (.bvar 2))), erT (encExpr A) (.bvar 4) (FriedmanObj.tlL (.bvar 0)), S (.bvar 3)]) hdrop0
-      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero] at hcR
+      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero] at hcR
       exact otrans hcL
         (otrans (sB0.mp (ha_fl_c Obj.zeroTy)) hcR)
     have sBD' : Thm env Γc (erT (encExpr A) (ev instC [.bvar 6, .bvar 3, S (.bvar 2)]) (S (pair (sub (flevelT (ev instC [.bvar 7, .bvar 3, .bvar 2]) (delLvlT (.bvar 2) (.bvar 1))) (lit 1)) (delLvlT (.bvar 2) (.bvar 1)))) =ₒ
         ev instC [erT (encExpr A) (.bvar 6) (S (pair (sub (flevelT (.bvar 7) (.bvar 1)) (lit 1)) (.bvar 1))), erT (encExpr A) (.bvar 3) (FriedmanObj.tlL (dropLvlT (.bvar 2) (.bvar 1))), S (.bvar 2)]) := by
       have hcL := ocongr (erT (encExpr A) (ev instC [.bvar 7, .bvar 4, S (.bvar 3)]) (.bvar 0)) hγD
-      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero] at hcL
+      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero] at hcL
       have hcR := ocongr (ev instC [erT (encExpr A) (.bvar 7) (S (pair (sub (flevelT (.bvar 8) (.bvar 2)) (lit 1)) (.bvar 2))), erT (encExpr A) (.bvar 4) (FriedmanObj.tlL (.bvar 0)), S (.bvar 3)]) hdropD
-      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero] at hcR
+      simp only [obj_simp, List.map_nil, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero] at hcR
       exact otrans hcL
         (otrans (sBD.mp (ha_fl_c (by otype : Tm env Γc (sub (flevelT (.bvar 7) (.bvar 1)) (lit 1))))) hcR)
     have hinst := instT_forallE (by otype : Tm env Γc (.bvar 7)) (by otype : Tm env Γc (.bvar 6)) (by otype : Tm env Γc (.bvar 3)) (by otype : Tm env Γc (.bvar 2))

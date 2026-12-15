@@ -1053,7 +1053,7 @@ private theorem rzFamTyBody_inst_red {f A p : VExpr} :
         (.app (.app f (snd (div 7 A))) (pair (extSt (fst (div 7 A)) (fst p)) (appE (liftT (lit 1) (snd p) zero) (bvarE zero)))))
       zero := by
   simp only [rzFamTyBody, obj_simp, pair_inst_nr, VExpr.inst, instVar,
-    Nat.reduceLT, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, inst_lift]
+    Nat.reduceLT, inst_lift]
 
 private theorem rzFamTyT_unfold {A st K : VExpr}
     (hA : Tm env Γ A) (hst : Tm env Γ st) (hK : Tm env Γ K) :
@@ -1752,25 +1752,25 @@ private theorem appsKrLeftBody_inst_red {f sp p : VExpr} :
     ((appsKrLeftBody.inst f 2).inst sp 1).inst p 0 =
     ifzT sp (fst p) (.app (.app f (snd (sub sp (lit 1)))) (pair (appE (fst p) (krT (fst (fst (sub sp (lit 1)))) (snd p))) (snd p))) := by
   simp only [appsKrLeftBody, obj_simp, pair_inst_nr, VExpr.inst, instVar,
-    Nat.reduceLT, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, inst_lift]
+    Nat.reduceLT, inst_lift]
 
 private theorem appsKrRightBody_inst_red {f sp p : VExpr} :
     ((appsKrRightBody.inst f 2).inst sp 1).inst p 0 =
     ifzT sp (fst p) (.app (.app f (snd (sub sp (lit 1)))) (pair (appE (fst p) (krT (snd (fst (sub sp (lit 1)))) (snd p))) (snd p))) := by
   simp only [appsKrRightBody, obj_simp, pair_inst_nr, VExpr.inst, instVar,
-    Nat.reduceLT, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, inst_lift]
+    Nat.reduceLT, inst_lift]
 
 private theorem swapSpineBody_inst_red {f sp y : VExpr} :
     ((swapSpineBody.inst f 2).inst sp 1).inst y 0 =
     ifzT sp zero (S (pair (pair (snd (fst (sub sp (lit 1)))) (fst (fst (sub sp (lit 1))))) (.app (.app f (snd (sub sp (lit 1)))) zero))) := by
   simp only [swapSpineBody, obj_simp, pair_inst_nr, VExpr.inst, instVar,
-    Nat.reduceLT, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, inst_lift]
+    Nat.reduceLT, inst_lift]
 
 private theorem reflLeftSpineBody_inst_red {f sp y : VExpr} :
     ((reflLeftSpineBody.inst f 2).inst sp 1).inst y 0 =
     ifzT sp zero (S (pair (pair (fst (fst (sub sp (lit 1)))) (fst (fst (sub sp (lit 1))))) (.app (.app f (snd (sub sp (lit 1)))) zero))) := by
   simp only [reflLeftSpineBody, obj_simp, pair_inst_nr, VExpr.inst, instVar,
-    Nat.reduceLT, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, inst_lift]
+    Nat.reduceLT, inst_lift]
 
 theorem appsKrLeftT_unfold {e sp st : VExpr} (he : Tm env Γ e) (hsp : Tm env Γ sp) (hst : Tm env Γ st) :
     Thm env Γ (appsKrLeftT e sp st =ₒ
@@ -2314,36 +2314,36 @@ variable {m k : Nat} {Δ A1 A2 a1 a2 st1 st2 A1' A2' sp A st x : VExpr}
       ValidTypeStep (Δ.liftN m k) (A1.liftN m k) (A2.liftN m k) (a1.liftN m k) (a2.liftN m k)
         (st1.liftN m k) (st2.liftN m k) (A1'.liftN m k) (A2'.liftN m k) := by
   simp only [ValidTypeStep, obj_simp, VExpr_lift_nr, liftN_lift_succ,
-    VExpr.liftN, liftVar, Nat.zero_lt_succ, ite_true]
+    VExpr.liftN, liftVar, Nat.zero_lt_succ]
 
 @[obj_simp] theorem ValidTypeStep_inst :
     (ValidTypeStep Δ A1 A2 a1 a2 st1 st2 A1' A2').inst x k =
       ValidTypeStep (Δ.inst x k) (A1.inst x k) (A2.inst x k) (a1.inst x k) (a2.inst x k)
         (st1.inst x k) (st2.inst x k) (A1'.inst x k) (A2'.inst x k) := by
   simp only [ValidTypeStep, obj_simp, VExpr_lift_nr, inst_lift_succ,
-    VExpr.inst, instVar, Nat.zero_lt_succ, ite_true]
+    VExpr.inst, instVar, Nat.zero_lt_succ]
 
 @[obj_simp] theorem ValidTypeSpine_liftN :
     (ValidTypeSpine Δ A1 A2 st1 st2 sp).liftN m k =
       ValidTypeSpine (Δ.liftN m k) (A1.liftN m k) (A2.liftN m k) (st1.liftN m k) (st2.liftN m k) (sp.liftN m k) := by
   simp only [ValidTypeSpine, obj_simp, VExpr_lift_nr, liftN_lift_succ, VExpr.liftN, liftVar,
-    Nat.zero_lt_succ, Nat.succ_lt_succ, ite_true]
+    Nat.zero_lt_succ, Nat.succ_lt_succ]
 
 @[obj_simp] theorem ValidTypeSpine_inst :
     (ValidTypeSpine Δ A1 A2 st1 st2 sp).inst x k =
       ValidTypeSpine (Δ.inst x k) (A1.inst x k) (A2.inst x k) (st1.inst x k) (st2.inst x k) (sp.inst x k) := by
   simp only [ValidTypeSpine, obj_simp, VExpr_lift_nr, inst_lift_succ, VExpr.inst, instVar,
-    Nat.zero_lt_succ, Nat.succ_lt_succ, ite_true]
+    Nat.zero_lt_succ, Nat.succ_lt_succ]
 
 @[obj_simp] theorem DomWellTyped_liftN :
     (DomWellTyped Δ A st).liftN m k = DomWellTyped (Δ.liftN m k) (A.liftN m k) (st.liftN m k) := by
   simp only [DomWellTyped, obj_simp, VExpr_lift_nr, liftN_lift_succ,
-    VExpr.liftN, liftVar, Nat.zero_lt_succ, Nat.succ_lt_succ, ite_true]
+    VExpr.liftN, liftVar, Nat.zero_lt_succ, Nat.succ_lt_succ]
 
 @[obj_simp] theorem DomWellTyped_inst :
     (DomWellTyped Δ A st).inst x k = DomWellTyped (Δ.inst x k) (A.inst x k) (st.inst x k) := by
   simp only [DomWellTyped, obj_simp, VExpr_lift_nr, inst_lift_succ,
-    VExpr.inst, instVar, Nat.zero_lt_succ, Nat.succ_lt_succ, ite_true]
+    VExpr.inst, instVar, Nat.zero_lt_succ, Nat.succ_lt_succ]
 
 section Ty
 variable {env : Typing} [E : ObjEnv env] {Γ : List VExpr}

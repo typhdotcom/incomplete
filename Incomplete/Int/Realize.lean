@@ -81,10 +81,10 @@ private theorem closedN_inst_ge {e x : VExpr} {m j : Nat} (hc : e.ClosedN m) (hm
 @[obj_simp] theorem relTy_inst : relTy.inst x k = relTy := rfl
 
 @[obj_simp] theorem Ev_liftN : (Ev P e).liftN n k = Ev (P.liftN n k) (e.liftN n k) := by
-  simp only [Ev, obj_simp, VExpr.lift, ← VExpr.lift_liftN', Nat.zero_lt_succ, ite_true]
+  simp only [Ev, obj_simp, VExpr.lift, ← VExpr.lift_liftN', Nat.zero_lt_succ]
 
 @[obj_simp] theorem Ev_inst : (Ev P e).inst x k = Ev (P.inst x k) (e.inst x k) := by
-  simp only [Ev, obj_simp, VExpr.lift, Nat.zero_lt_succ, ite_true]
+  simp only [Ev, obj_simp, VExpr.lift, Nat.zero_lt_succ]
 
 @[obj_simp] theorem trueS_liftN : trueS.liftN n k = trueS := rfl
 @[obj_simp] theorem trueS_inst : trueS.inst x k = trueS := rfl
@@ -103,7 +103,7 @@ theorem rzNatStep_liftN_ge1 {n k : Nat} (hk : 1 ≤ k) : rzNatStep.liftN n k = r
   have h5 : 0 < k + 1 + 1 := by omega
   have h6 : 1 < k + 1 + 1 := by omega
   have h7 : 2 < k + 1 + 1 := by omega
-  simp only [obj_simp, h1, h2, h3, h4, h5, h6, h7, ite_true]
+  simp only [obj_simp, h1, h2, h3, h4, h5, h6, h7]
 
 theorem rzNatStep_inst_ge1 {x : VExpr} {k : Nat} (hk : 1 ≤ k) : rzNatStep.inst x k = rzNatStep := by
   unfold rzNatStep
@@ -114,21 +114,21 @@ theorem rzNatStep_inst_ge1 {x : VExpr} {k : Nat} (hk : 1 ≤ k) : rzNatStep.inst
   have h5 : 0 < k + 1 + 1 := by omega
   have h6 : 1 < k + 1 + 1 := by omega
   have h7 : 2 < k + 1 + 1 := by omega
-  simp only [obj_simp, h1, h2, h3, h4, h5, h6, h7, ite_true]
+  simp only [obj_simp, h1, h2, h3, h4, h5, h6, h7]
 
 @[obj_simp] theorem rzNat_liftN : rzNat.liftN n k = rzNat := by
   unfold rzNat
   have h1 : 0 < k + 1 + 1 + 1 := by omega
   have h2 : 1 < k + 1 + 1 + 1 := by omega
   have h3 : 2 < k + 1 + 1 + 1 := by omega
-  simp only [obj_simp, rzNatStep_liftN_ge1 (by omega : 1 ≤ k + 1 + 1 + 1), h1, h2, h3, ite_true]
+  simp only [obj_simp, rzNatStep_liftN_ge1 (by omega : 1 ≤ k + 1 + 1 + 1), h1, h2, h3]
 
 @[obj_simp] theorem rzNat_inst : rzNat.inst x k = rzNat := by
   unfold rzNat
   have h1 : 0 < k + 1 + 1 + 1 := by omega
   have h2 : 1 < k + 1 + 1 + 1 := by omega
   have h3 : 2 < k + 1 + 1 + 1 := by omega
-  simp only [obj_simp, rzNatStep_inst_ge1 (by omega : 1 ≤ k + 1 + 1 + 1), h1, h2, h3, ite_true]
+  simp only [obj_simp, rzNatStep_inst_ge1 (by omega : 1 ≤ k + 1 + 1 + 1), h1, h2, h3]
 
 end Simp
 
@@ -513,7 +513,7 @@ private theorem rzNatInvBody_liftN_ge2 {n k : Nat} (hk : 2 ≤ k) :
   have h4 : 1 < k + 1 + 1 := by omega
   have h5 : 2 < k + 1 + 1 := by omega
   have h6 : 3 < k + 1 + 1 := by omega
-  simp only [obj_simp, h1, h2, h3, h4, h5, h6, ite_true]
+  simp only [obj_simp, h1, h2, h3, h4, h5, h6]
 
 private theorem rzNatInvBody_inst_ge2 {x : VExpr} {k : Nat} (hk : 2 ≤ k) :
     rzNatInvBody.inst x k = rzNatInvBody := by
@@ -524,19 +524,19 @@ private theorem rzNatInvBody_inst_ge2 {x : VExpr} {k : Nat} (hk : 2 ≤ k) :
   have h4 : 1 < k + 1 + 1 := by omega
   have h5 : 2 < k + 1 + 1 := by omega
   have h6 : 3 < k + 1 + 1 := by omega
-  simp only [obj_simp, h1, h2, h3, h4, h5, h6, ite_true]
+  simp only [obj_simp, h1, h2, h3, h4, h5, h6]
 
 private theorem rzNatInvRel_liftN {n k : Nat} : rzNatInvRel.liftN n k = rzNatInvRel := by
   unfold rzNatInvRel
   have h0 : 0 < k + 1 + 1 := by omega
   have h1 : 1 < k + 1 + 1 := by omega
-  simp only [obj_simp, h0, h1, ite_true, rzNatInvBody_liftN_ge2 (by omega : 2 ≤ k + 1 + 1)]
+  simp only [obj_simp, h0, h1, rzNatInvBody_liftN_ge2 (by omega : 2 ≤ k + 1 + 1)]
 
 private theorem rzNatInvRel_inst {x : VExpr} {k : Nat} : rzNatInvRel.inst x k = rzNatInvRel := by
   unfold rzNatInvRel
   have h0 : 0 < k + 1 + 1 := by omega
   have h1 : 1 < k + 1 + 1 := by omega
-  simp only [obj_simp, h0, h1, ite_true, rzNatInvBody_inst_ge2 (by omega : 2 ≤ k + 1 + 1)]
+  simp only [obj_simp, h0, h1, rzNatInvBody_inst_ge2 (by omega : 2 ≤ k + 1 + 1)]
 
 private theorem rzNatInvBodyTy : env.HasType (nat :: nat :: Γ) rzNatInvBody (.sort .zero) := by
   unfold rzNatInvBody; otype
@@ -590,7 +590,7 @@ theorem rzNat_inv {n v : VExpr} (hn : Tm env Γ n) (hv : Tm env Γ v)
           (ex (conj (EvalT (.bvar 1) (.bvar 0)) (app2 rzNatInvRel (.bvar 2) (.bvar 0))))
           (app2 rzNatInvRel (S (.bvar 1)) (appT (numT succCode) (.bvar 0))))) := by
       unfold rzNatStep
-      simp only [obj_simp, rzNatInvRel_liftN, Nat.zero_lt_succ, ite_true, show 1 < 2 by decide,
+      simp only [obj_simp, rzNatInvRel_liftN, Nat.zero_lt_succ, show 1 < 2 by decide,
         show 1 < 3 by decide, show 2 < 3 by decide, show ¬(3 < 3) by decide,
         show ¬(2 < 2) by decide]
     rw [hstep_eq]
@@ -1257,7 +1257,7 @@ theorem rz_predTy_liftN {γ : List Nat} {σ : List VExpr} {n k : Nat} :
   have h1 : 1 < k + 1 + 1 + 1 + 1 := by omega
   have h2 : 2 < k + 1 + 1 + 1 + 1 := by omega
   have h3 : 3 < k + 1 + 1 + 1 + 1 := by omega
-  simp only [obj_simp, Nat.zero_lt_succ, ite_true, h1, h2, h3]
+  simp only [obj_simp, Nat.zero_lt_succ, h1, h2, h3]
 
 theorem rz_predTy_inst {γ : List Nat} {σ : List VExpr} {x : VExpr} {k : Nat} :
     (rz γ σ predTy).inst x k = rz γ σ predTy := by
@@ -1265,7 +1265,7 @@ theorem rz_predTy_inst {γ : List Nat} {σ : List VExpr} {x : VExpr} {k : Nat} :
   have h1 : 1 < k + 1 + 1 + 1 + 1 := by omega
   have h2 : 2 < k + 1 + 1 + 1 + 1 := by omega
   have h3 : 3 < k + 1 + 1 + 1 + 1 := by omega
-  simp only [obj_simp, Nat.zero_lt_succ, ite_true, h1, h2, h3]
+  simp only [obj_simp, Nat.zero_lt_succ, h1, h2, h3]
 
 theorem rz_predTyTy {γ : List Nat} {σ : List VExpr} :
     env.HasType Γ (rz γ σ predTy) (.forallE relTy predTy) := by

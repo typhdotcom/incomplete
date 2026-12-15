@@ -531,11 +531,11 @@ private def flLe3P (g _e1 _e2 T : VExpr) : VExpr :=
 
 @[obj_simp] private theorem flLe3P_liftN (g e1 e2 T : VExpr) (m k : Nat) :
     (flLe3P g e1 e2 T).liftN m k = flLe3P (g.liftN m k) (e1.liftN m k) (e2.liftN m k) (T.liftN m k) := by
-  simp only [flLe3P, obj_simp, VExpr_lift_nr, liftN_lift_succ, VExpr.liftN, liftVar, Nat.zero_lt_succ, ite_true]
+  simp only [flLe3P, obj_simp, VExpr_lift_nr, liftN_lift_succ, VExpr.liftN, liftVar, Nat.zero_lt_succ]
 
 @[obj_simp] private theorem flLe3P_inst (g e1 e2 T x : VExpr) (k : Nat) :
     (flLe3P g e1 e2 T).inst x k = flLe3P (g.inst x k) (e1.inst x k) (e2.inst x k) (T.inst x k) := by
-  simp only [flLe3P, obj_simp, VExpr_lift_nr, inst_lift_succ, VExpr.inst, instVar, Nat.zero_lt_succ, ite_true]
+  simp only [flLe3P, obj_simp, VExpr_lift_nr, inst_lift_succ, VExpr.inst, instVar, Nat.zero_lt_succ]
 
 private theorem flevelT_rec_parts_eq {u γ : VExpr} (hu : Tm env Γ u) (hγ : Tm env Γ γ)
     (hle1 : Thm env Γ (le1T u =ₒ zero)) :
@@ -2327,7 +2327,7 @@ variable {m k : Nat} {Δ g γ θ sh st e1 e2 A x : VExpr}
   have h2' : 2 < k + 1 + 1 + 1 + 1 := by omega
   have h3' : 3 < k + 1 + 1 + 1 + 1 := by omega
   simp only [Case4AppCompat, obj_simp, VExpr_lift_nr, liftN_lift_succ,
-    VExpr.liftN, liftVar, Nat.zero_lt_succ, h1, h2, h1', h2', h3', ite_true]
+    VExpr.liftN, liftVar, Nat.zero_lt_succ, h1, h2, h1', h2', h3']
 
 @[obj_simp] theorem Case4AppCompat_inst :
     (Case4AppCompat Δ e A st).inst x k =
@@ -2338,7 +2338,7 @@ variable {m k : Nat} {Δ g γ θ sh st e1 e2 A x : VExpr}
   have h2' : 2 < k + 1 + 1 + 1 + 1 := by omega
   have h3' : 3 < k + 1 + 1 + 1 + 1 := by omega
   simp only [Case4AppCompat, obj_simp, VExpr_lift_nr, inst_lift_succ,
-    VExpr.inst, instVar, Nat.zero_lt_succ, h1, h2, h1', h2', h3', ite_true]
+    VExpr.inst, instVar, Nat.zero_lt_succ, h1, h2, h1', h2', h3']
 
 @[obj_simp] theorem KrCase4OK_liftN :
     (KrCase4OK Δ e1 e2 A st).liftN m k = KrCase4OK (Δ.liftN m k) (e1.liftN m k) (e2.liftN m k) (A.liftN m k) (st.liftN m k) := by

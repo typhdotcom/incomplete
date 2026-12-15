@@ -996,7 +996,7 @@ theorem BInhabT_Ev_elim {Δ P e Q : VExpr}
       hAll'.weak.weak.cast (by simp only [VExpr.lift, obj_simp])
     have hinst := Thm.allE hAllw (bvN 1)
     have hinst' : Thm (bounded natEnv) Δ1 (Obj.imp (EvalT (.bvar 5) (.bvar 1)) (Obj.imp (.app (.bvar 6) (.bvar 1)) (.bvar 4))) :=
-      hinst.cast (by simp only [obj_simp, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero])
+      hinst.cast (by simp only [obj_simp, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero])
     exact ((hinst'.mp hev1).mp hPv1).cast (by simp only [VExpr.lift, obj_simp])
   have has : Tms env Γ [P, e, Q] := .cons hP (.cons he (.cons hQ .nil))
   have hl := BInhabT_closed_apply (As := [predTy, nat, .sort .zero])
@@ -2735,7 +2735,7 @@ theorem natRec_ev_ind_c :
         (allTy (Γ := Δ1) (impTy (Γ := nat :: Δ1) (EvalTTy (bvN 0) (numTTy zeroCode))
           (EvTy (.app' (bvR 12) Obj.zeroTy rfl) (EvalPR.appTTy (EvalPR.appTTy (EvalPR.appTTy (EvalPR.appTTy (recCodeTy (bvN 11)) (bvN 10)) (bvN 9)) (bvN 8)) (bvN 0)))))
         rzNat_zero_intro ?_).cast
-      (by simp only [obj_simp, VExpr.inst, instVar, Nat.reduceLT, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero])
+      (by simp only [obj_simp, VExpr.inst, instVar, Nat.reduceLT, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero])
     refine Thm.allI (Thm.introH (EvalTTy (bvN 0) (numTTy zeroCode)) fun hevu => ?_)
     let Δb := (fun {Γ} (_ : Thm (bounded natEnv) Γ _) => Γ) hevu
     -- Δb = [hevu(0), u(1)] ++ Δ1 (shifts by +2): P=13, ls=12, m=11, z=10, s=9
@@ -2763,8 +2763,7 @@ theorem natRec_ev_ind_c :
     have hR_step_eq : rzNatStep.inst R 0 =
         all (all (Obj.imp (Ev (.app (R.liftN 2 0) (.bvar 1)) (.bvar 0))
           (app2 (R.liftN 2 0) (S (.bvar 1)) (EvalPR.appT (numT succCode) (.bvar 0))))) := by
-      unfold rzNatStep Ev; simp only [app2, numT, obj_simp, VExpr.inst, instVar, Nat.reduceLT, Nat.reduceEqDiff, Nat.reduceSub,
-        ite_true, ite_false]
+      unfold rzNatStep Ev; simp only [app2, numT, obj_simp, VExpr.inst, instVar, Nat.reduceLT]
     rw [hR_step_eq]
     have hRT2 : (bounded natEnv).HasType (nat :: nat :: Δ1) (R.liftN 2 0) relTy := by
       have h : (bounded natEnv).HasType (nat :: nat :: Δ1) R.lift.lift relTy.lift.lift := (hRT.weak (B := nat)).weak (B := nat)
@@ -2808,8 +2807,8 @@ theorem natRec_ev_ind_c :
             (Ev (.app (.bvar 17) (.bvar 5))
               (EvalPR.appT (EvalPR.appT (EvalPR.appT (EvalPR.appT (recCode (.bvar 16)) (.bvar 15)) (.bvar 14)) (.bvar 13)) (.bvar 0)))))) :=
       ((Thm.app2_lam_nat hbodyT5 (bvN 4) (bvN 1)).1
-        (hR_n'w'.cast (by unfold R; simp only [obj_simp, VExpr.liftN, liftVar, Nat.reduceLT, Nat.reduceAdd, ite_true, ite_false]))).cast
-        (by simp only [obj_simp, VExpr.inst, instVar, Nat.reduceLT, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero])
+        (hR_n'w'.cast (by unfold R; simp only [obj_simp, VExpr.liftN, liftVar, Nat.reduceLT, Nat.reduceAdd]))).cast
+        (by simp only [obj_simp, VExpr.inst, instVar, Nat.reduceLT, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero])
     have hrz_n'w' := Thm.conjE1 (rzNatApp2Ty (bvN 4) (bvN 1))
       (allTy (impTy (EvalTTy (bvN 0) (bvN 2))
         (EvTy (.app' (bvR 17) (bvN 5) rfl) (EvalPR.appTTy (EvalPR.appTTy (EvalPR.appTTy (EvalPR.appTTy (recCodeTy (bvN 16)) (bvN 15)) (bvN 14)) (bvN 13)) (bvN 0))))) hR_unfold
@@ -2823,18 +2822,18 @@ theorem natRec_ev_ind_c :
           (Ev (.app (.bvar 16) (.bvar 4))
             (EvalPR.appT (EvalPR.appT (EvalPR.appT (EvalPR.appT (recCode (.bvar 15)) (.bvar 14)) (.bvar 13)) (.bvar 12)) (.bvar 3)))) :=
       (Thm.allE hrec_ih (bvN 3)).cast
-        (by simp only [obj_simp, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero])
+        (by simp only [obj_simp, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero])
     have hEv_rec_k' : Thm (bounded natEnv) _ (Ev (.app (.bvar 16) (.bvar 4))
         (EvalPR.appT (EvalPR.appT (EvalPR.appT (EvalPR.appT (recCode (.bvar 15)) (.bvar 14)) (.bvar 13)) (.bvar 12)) (.bvar 3))) :=
       hrec_ih_k'.mp hev_k'w'
     -- Now prove `app2 (R.liftN 5 0) (S n') (appT (numT succCode) k')`:
     refine ((Thm.app2_lam_nat hbodyT5 (STy (bvN 4)) (EvalPR.appTTy (numTTy succCode) (bvN 3))).2 ?_).cast
-      (by unfold R; simp only [obj_simp, VExpr.liftN, liftVar, Nat.reduceLT, Nat.reduceAdd, ite_true, ite_false])
+      (by unfold R; simp only [obj_simp, VExpr.liftN, liftVar, Nat.reduceLT, Nat.reduceAdd])
     refine (Thm.conjI (rzNatApp2Ty (STy (bvN 4)) (EvalPR.appTTy (numTTy succCode) (bvN 3)))
         (allTy (impTy (EvalTTy (bvN 0) (EvalPR.appTTy (numTTy succCode) (bvN 4)))
           (EvTy (.app' (bvR 17) (STy (bvN 5)) rfl) (EvalPR.appTTy (EvalPR.appTTy (EvalPR.appTTy (EvalPR.appTTy (recCodeTy (bvN 16)) (bvN 15)) (bvN 14)) (bvN 13)) (bvN 0)))))
         (rzNat_succ_intro (bvN 4) (bvN 3) hEv_rz) ?_).cast
-      (by simp only [obj_simp, VExpr.inst, instVar, Nat.reduceLT, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero])
+      (by simp only [obj_simp, VExpr.inst, instVar, Nat.reduceLT, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero])
     refine Thm.allI (Thm.introH (EvalTTy (bvN 0) (EvalPR.appTTy (numTTy succCode) (bvN 4))) fun hevu => ?_)
     let Δs3 := (fun {Γ} (_ : Thm (bounded natEnv) Γ _) => Γ) hevu
     -- Δs3 = [hevu(0), u(1)] ++ Δs2 (+2, total +7 from Δ1): k'=5, n'=6, hs=12, s=14, z=15, m=16, ls=17, P=18
@@ -2851,7 +2850,7 @@ theorem natRec_ev_ind_c :
         (Obj.imp (Ev (.app rzNat (.bvar 6)) (.bvar 5))
           (all (Obj.imp (Ev (.app (.bvar 19) (.bvar 7)) (.bvar 0))
             (Ev (.app (.bvar 19) (S (.bvar 7))) (EvalPR.appT (EvalPR.appT (.bvar 15) (.bvar 6)) (.bvar 0)))))) :=
-      hs1.cast (by simp only [obj_simp, VExpr.inst, instVar, Nat.reduceLT, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero])
+      hs1.cast (by simp only [obj_simp, VExpr.inst, instVar, Nat.reduceLT, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero])
     have hEv_rz2 : Thm (bounded natEnv) Δs3 (Ev (.app rzNat (.bvar 6)) (.bvar 5)) := hEv_rz.weak.weak.cast (by simp only [VExpr.lift, obj_simp])
     have hEv_rec2 : Thm (bounded natEnv) Δs3 (Ev (.app (.bvar 18) (.bvar 6))
         (EvalPR.appT (EvalPR.appT (EvalPR.appT (EvalPR.appT (recCode (.bvar 17)) (.bvar 16)) (.bvar 15)) (.bvar 14)) (.bvar 5))) :=
@@ -2860,7 +2859,7 @@ theorem natRec_ev_ind_c :
     have hEv_s : Thm (bounded natEnv) Δs3 (Ev (.app (.bvar 18) (S (.bvar 6)))
         (EvalPR.appT (EvalPR.appT (.bvar 14) (.bvar 5))
           (EvalPR.appT (EvalPR.appT (EvalPR.appT (EvalPR.appT (recCode (.bvar 17)) (.bvar 16)) (.bvar 15)) (.bvar 14)) (.bvar 5)))) :=
-      (hs2.cast (by simp only [obj_simp, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero])).mp hEv_rec2
+      (hs2.cast (by simp only [obj_simp, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero])).mp hEv_rec2
     have hsk_s : Tm (bounded natEnv) Δs3 (EvalPR.appT (EvalPR.appT (.bvar 14) (.bvar 5))
         (EvalPR.appT (EvalPR.appT (EvalPR.appT (EvalPR.appT (recCode (.bvar 17)) (.bvar 16)) (.bvar 15)) (.bvar 14)) (.bvar 5))) :=
       EvalPR.appTTy (EvalPR.appTTy (bvN 14) (bvN 5))
@@ -2895,7 +2894,7 @@ theorem natRec_ev_ind_c :
   -- 3. Apply `R n w` to `u := k` with `EvalT k w`:
   have hR_all' : Thm (bounded natEnv) Δ1
       (Obj.imp (app2 R zero (numT zeroCode)) (Obj.imp (rzNatStep.inst R 0) (app2 R (.bvar 4) (.bvar 1)))) :=
-    hR_all.cast (by simp only [obj_simp, VExpr.lift, VExpr.liftN, liftVar, VExpr.inst, instVar, Nat.reduceAdd, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero])
+    hR_all.cast (by simp only [obj_simp, VExpr.lift, VExpr.liftN, liftVar, VExpr.inst, instVar, Nat.reduceAdd, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero])
   have hR_nw : Thm (bounded natEnv) Δ1 (app2 R (.bvar 4) (.bvar 1)) :=
     (hR_all'.mp hbase).mp hstep
   have hbodyT : (bounded natEnv).HasType (nat :: nat :: Δ1)
@@ -2912,7 +2911,7 @@ theorem natRec_ev_ind_c :
           (Ev (.app (.bvar 12) (.bvar 5))
             (EvalPR.appT (EvalPR.appT (EvalPR.appT (EvalPR.appT (recCode (.bvar 11)) (.bvar 10)) (.bvar 9)) (.bvar 8)) (.bvar 0)))))) :=
     ((Thm.app2_lam_nat hbodyT (bvN 4) (bvN 1)).1 hR_nw).cast
-      (by simp only [obj_simp, VExpr.inst, instVar, Nat.reduceLT, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero])
+      (by simp only [obj_simp, VExpr.inst, instVar, Nat.reduceLT, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero])
   have hall_u := Thm.conjE2 (rzNatApp2Ty (bvN 4) (bvN 1))
     (allTy (Γ := Δ1) (impTy (Γ := nat :: Δ1) (EvalTTy (bvN 0) (bvN 2))
       (EvTy (.app' (bvR 12) (bvN 5) rfl) (EvalPR.appTTy (EvalPR.appTTy (EvalPR.appTTy (EvalPR.appTTy (recCodeTy (bvN 11)) (bvN 10)) (bvN 9)) (bvN 8)) (bvN 0))))) hR_unfold
@@ -2921,7 +2920,7 @@ theorem natRec_ev_ind_c :
         (Ev (.app (.bvar 11) (.bvar 4))
           (EvalPR.appT (EvalPR.appT (EvalPR.appT (EvalPR.appT (recCode (.bvar 10)) (.bvar 9)) (.bvar 8)) (.bvar 7)) (.bvar 3)))) :=
     (Thm.allE hall_u (bvN 3)).cast
-      (by simp only [obj_simp, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, ite_true, ite_false, VExpr.liftN_zero])
+      (by simp only [obj_simp, VExpr.inst, instVar, Nat.reduceEqDiff, Nat.reduceSub, VExpr.liftN_zero])
   exact (hall_k.mp hev_kw).cast (by simp only [VExpr.lift, obj_simp])
 
 /-- Lifted universe-independent `Nat.rec` realizability combinator in `BInhabT Δ`:

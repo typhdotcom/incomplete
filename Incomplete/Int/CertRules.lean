@@ -36,12 +36,12 @@ noncomputable def BDeriv (T : Tables) (g e1 e2 A : VExpr) : VExpr :=
 @[obj_simp] theorem BDeriv_liftN {T : Tables} {g e1 e2 A : VExpr} {n k : Nat} :
     (BDeriv T g e1 e2 A).liftN n k =
       BDeriv T (g.liftN n k) (e1.liftN n k) (e2.liftN n k) (A.liftN n k) := by
-  simp only [BDeriv, obj_simp, VExpr.lift, ← VExpr.lift_liftN', Nat.zero_lt_succ, ite_true]
+  simp only [BDeriv, obj_simp, VExpr.lift, ← VExpr.lift_liftN', Nat.zero_lt_succ]
 
 @[obj_simp] theorem BDeriv_inst {T : Tables} {g e1 e2 A e : VExpr} {k : Nat} :
     (BDeriv T g e1 e2 A).inst e k =
       BDeriv T (g.inst e k) (e1.inst e k) (e2.inst e k) (A.inst e k) := by
-  simp only [BDeriv, obj_simp, VExpr.lift, Nat.zero_lt_succ, ite_true]
+  simp only [BDeriv, obj_simp, VExpr.lift, Nat.zero_lt_succ]
 
 /-- Lookup in a numbered context list: `lookT g i = ev lookC [g, i]`. -/
 abbrev lookT (g i : VExpr) : VExpr := ev lookC [g, i]

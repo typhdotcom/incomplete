@@ -321,10 +321,10 @@ variable {n k : Nat} {f a D b ls t e v c x : VExpr}
 
 @[obj_simp] theorem EvalT_liftN :
     (EvalT e v).liftN n k = EvalT (e.liftN n k) (v.liftN n k) := by
-  simp only [EvalT, obj_simp, VExpr.lift, ← VExpr.lift_liftN', Nat.zero_lt_succ, ite_true]
+  simp only [EvalT, obj_simp, VExpr.lift, ← VExpr.lift_liftN', Nat.zero_lt_succ]
 @[obj_simp] theorem EvalT_inst :
     (EvalT e v).inst x k = EvalT (e.inst x k) (v.inst x k) := by
-  simp only [EvalT, obj_simp, VExpr.lift, Nat.zero_lt_succ, ite_true]
+  simp only [EvalT, obj_simp, VExpr.lift, Nat.zero_lt_succ]
 
 @[obj_simp] theorem IsRec0T_liftN : (IsRec0T c).liftN n k = IsRec0T (c.liftN n k) := by
   simp only [IsRec0T, obj_simp]

@@ -1675,14 +1675,14 @@ variable {m k : Nat} {Δ g γ θ sh st e e1 e2 A x : VExpr}
     (TypeEnvRelFull Δ g γ θ sh st).liftN m k =
       TypeEnvRelFull (Δ.liftN m k) (g.liftN m k) (γ.liftN m k) (θ.liftN m k) (sh.liftN m k) (st.liftN m k) := by
   simp only [TypeEnvRelFull, obj_simp, VExpr_lift_nr, liftN_lift_succ,
-    VExpr.liftN, liftVar, Nat.zero_lt_succ, Nat.succ_lt_succ, ite_true]
+    VExpr.liftN, liftVar, Nat.zero_lt_succ, Nat.succ_lt_succ]
   rfl
 
 @[obj_simp] theorem TypeEnvRelFull_inst :
     (TypeEnvRelFull Δ g γ θ sh st).inst x k =
       TypeEnvRelFull (Δ.inst x k) (g.inst x k) (γ.inst x k) (θ.inst x k) (sh.inst x k) (st.inst x k) := by
   simp only [TypeEnvRelFull, obj_simp, VExpr_lift_nr, inst_lift_succ,
-    VExpr.inst, instVar, Nat.zero_lt_succ, Nat.succ_lt_succ, ite_true]
+    VExpr.inst, instVar, Nat.zero_lt_succ, Nat.succ_lt_succ]
   rfl
 
 section Ty

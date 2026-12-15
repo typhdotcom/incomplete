@@ -142,3 +142,5 @@ public import Incomplete.Int.RealizeRecCore
 public import Incomplete.Int.RealizeRec
 public import Incomplete.Int.RealizeMain
 public import Incomplete.Int.ElimDNE
+public import Incomplete.Int.CheckerTransfer
+public import Incomplete.Int.CheckerStack

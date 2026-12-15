@@ -258,12 +258,12 @@ def EvalSub (f1 f2 : VExpr) : VExpr :=
 @[obj_simp] theorem EvalSub_liftN {f1 f2 : VExpr} {m k : Nat} :
     (EvalSub f1 f2).liftN m k = EvalSub (f1.liftN m k) (f2.liftN m k) := by
   simp only [EvalSub, obj_simp, VExpr_lift_nr, liftN_lift_succ,
-    VExpr.liftN, liftVar, Nat.zero_lt_succ, ite_true]
+    VExpr.liftN, liftVar, Nat.zero_lt_succ]
 
 @[obj_simp] theorem EvalSub_inst {f1 f2 x : VExpr} {k : Nat} :
     (EvalSub f1 f2).inst x k = EvalSub (f1.inst x k) (f2.inst x k) := by
   simp only [EvalSub, obj_simp, VExpr_lift_nr, inst_lift_succ,
-    VExpr.inst, instVar, Nat.zero_lt_succ, ite_true]
+    VExpr.inst, instVar, Nat.zero_lt_succ]
 
 theorem EvalSubTy {env : Typing} [ObjEnv env] {Γ : List VExpr} {f1 f2 : VExpr}
     (hf1 : Tm env Γ f1) (hf2 : Tm env Γ f2) :
@@ -1220,13 +1220,13 @@ def StepLiftRel (Δ1 Δ2 st1 st2 : VExpr) : VExpr :=
     (StepLiftRel Δ1 Δ2 st1 st2).liftN m k =
       StepLiftRel (Δ1.liftN m k) (Δ2.liftN m k) (st1.liftN m k) (st2.liftN m k) := by
   simp only [StepLiftRel, obj_simp, VExpr_lift_nr, liftN_lift_succ,
-    VExpr.liftN, liftVar, Nat.zero_lt_succ, Nat.succ_lt_succ, ite_true]
+    VExpr.liftN, liftVar, Nat.zero_lt_succ, Nat.succ_lt_succ]
 
 @[obj_simp] theorem StepLiftRel_inst {Δ1 Δ2 st1 st2 x : VExpr} {k : Nat} :
     (StepLiftRel Δ1 Δ2 st1 st2).inst x k =
       StepLiftRel (Δ1.inst x k) (Δ2.inst x k) (st1.inst x k) (st2.inst x k) := by
   simp only [StepLiftRel, obj_simp, VExpr_lift_nr, inst_lift_succ,
-    VExpr.inst, instVar, Nat.zero_lt_succ, Nat.succ_lt_succ, ite_true]
+    VExpr.inst, instVar, Nat.zero_lt_succ, Nat.succ_lt_succ]
 
 theorem StepLiftRelTy {env : Typing} [ObjEnv env] {Γ : List VExpr} {Δ1 Δ2 st1 st2 : VExpr}
     (h1 : Tm env Γ Δ1) (h2 : Tm env Γ Δ2) (hs1 : Tm env Γ st1) (hs2 : Tm env Γ st2) :
@@ -2565,14 +2565,14 @@ noncomputable def EvCase4OK (Δ e A st c : VExpr) : VExpr :=
       EvCase4OK (Δ.liftN m k) (e.liftN m k) (A.liftN m k) (st.liftN m k) (c.liftN m k) := by
   have h3 : 3 < k + 1 + 1 + 1 + 1 := by omega
   simp only [EvCase4OK, obj_simp, VExpr_lift_nr, liftN_lift_succ,
-    VExpr.liftN, liftVar, Nat.zero_lt_succ, Nat.succ_lt_succ, h3, ite_true]
+    VExpr.liftN, liftVar, Nat.zero_lt_succ, Nat.succ_lt_succ, h3]
 
 @[obj_simp] theorem EvCase4OK_inst {Δ e A st c x : VExpr} {k : Nat} :
     (EvCase4OK Δ e A st c).inst x k =
       EvCase4OK (Δ.inst x k) (e.inst x k) (A.inst x k) (st.inst x k) (c.inst x k) := by
   have h3 : 3 < k + 1 + 1 + 1 + 1 := by omega
   simp only [EvCase4OK, obj_simp, VExpr_lift_nr, inst_lift_succ,
-    VExpr.inst, instVar, Nat.zero_lt_succ, Nat.succ_lt_succ, h3, ite_true]
+    VExpr.inst, instVar, Nat.zero_lt_succ, Nat.succ_lt_succ, h3]
 
 theorem EvCase4OKTy {Γ : List VExpr} {Δ e A st c : VExpr}
     (hΔ : Tm envM Γ Δ) (he : Tm envM Γ e) (hA : Tm envM Γ A) (hst : Tm envM Γ st) (hc : Tm envM Γ c) :
@@ -2619,13 +2619,13 @@ noncomputable def EvEnvRel (Δ g γ θ sh st ρ : VExpr) : VExpr :=
     (EvEnvRel Δ g γ θ sh st ρ).liftN m k =
       EvEnvRel (Δ.liftN m k) (g.liftN m k) (γ.liftN m k) (θ.liftN m k) (sh.liftN m k) (st.liftN m k) (ρ.liftN m k) := by
   simp only [EvEnvRel, obj_simp, VExpr_lift_nr, liftN_lift_succ,
-    VExpr.liftN, liftVar, Nat.zero_lt_succ, Nat.succ_lt_succ, ite_true]
+    VExpr.liftN, liftVar, Nat.zero_lt_succ, Nat.succ_lt_succ]
 
 @[obj_simp] theorem EvEnvRel_inst {Δ g γ θ sh st ρ x : VExpr} {k : Nat} :
     (EvEnvRel Δ g γ θ sh st ρ).inst x k =
       EvEnvRel (Δ.inst x k) (g.inst x k) (γ.inst x k) (θ.inst x k) (sh.inst x k) (st.inst x k) (ρ.inst x k) := by
   simp only [EvEnvRel, obj_simp, VExpr_lift_nr, inst_lift_succ,
-    VExpr.inst, instVar, Nat.zero_lt_succ, Nat.succ_lt_succ, ite_true]
+    VExpr.inst, instVar, Nat.zero_lt_succ, Nat.succ_lt_succ]
 
 theorem EvEnvRelTy {Γ : List VExpr} {Δ g γ θ sh st ρ : VExpr}
     (hΔ : Tm envM Γ Δ) (hg : Tm envM Γ g) (hγ : Tm envM Γ γ) (hθ : Tm envM Γ θ)

@@ -85,7 +85,7 @@ section SubCodeSimpTy
 private theorem inert_subCodeStep : Inert subCodeStep :=
   inert_of_lift1_eq (by
     simp only [subCodeStep, subCodeBody, VExpr.liftN, inert_fn2Ty.liftN, obj_simp,
-      liftVar, Nat.reduceAdd, Nat.reduceLT, ite_true])
+      liftVar, Nat.reduceAdd, Nat.reduceLT])
 
 @[obj_simp] theorem subCodeT_liftN {ρ k t : VExpr} {m j : Nat} :
     (subCodeT ρ k t).liftN m j = subCodeT (ρ.liftN m j) (k.liftN m j) (t.liftN m j) := by
@@ -98,12 +98,12 @@ private theorem inert_subCodeStep : Inert subCodeStep :=
 @[obj_simp] theorem CtxNatCodeT_liftN {Δ ρ : VExpr} {m j : Nat} :
     (CtxNatCodeT Δ ρ).liftN m j = CtxNatCodeT (Δ.liftN m j) (ρ.liftN m j) := by
   simp only [CtxNatCodeT, obj_simp, VExpr_lift_nr, liftN_lift_succ,
-    VExpr.liftN, liftVar, Nat.zero_lt_succ, ite_true]
+    VExpr.liftN, liftVar, Nat.zero_lt_succ]
 
 @[obj_simp] theorem CtxNatCodeT_inst {Δ ρ x : VExpr} {j : Nat} :
     (CtxNatCodeT Δ ρ).inst x j = CtxNatCodeT (Δ.inst x j) (ρ.inst x j) := by
   simp only [CtxNatCodeT, obj_simp, VExpr_lift_nr, inst_lift_succ,
-    VExpr.inst, instVar, Nat.zero_lt_succ, ite_true]
+    VExpr.inst, instVar, Nat.zero_lt_succ]
 
 section Ty
 variable {env : Typing} [E : ObjEnv env] {Γ : List VExpr}
@@ -142,8 +142,8 @@ private theorem instTT_congr1 {a1 a2 b c : VExpr} (ha1 : Tm env Γ a1) (ha2 : Tm
 private theorem subCodeBody_inst_red {f ρ p : VExpr} :
     ((subCodeBody.inst f 2).inst ρ 1).inst p 0 =
       ifzT ρ (snd p) (instTT (.app (.app f (tlL ρ)) (pair (S (fst p)) (snd p))) (hdL ρ) (litT (fst p))) := by
-  simp only [subCodeBody, obj_simp, VExpr.inst, instVar, Nat.reduceLT, Nat.reduceEqDiff,
-    Nat.reduceSub, ite_true, ite_false, inst_lift]
+  simp only [subCodeBody, obj_simp, VExpr.inst, instVar, Nat.reduceLT,
+    inst_lift]
 
 theorem subCodeT_unfold {ρ k t : VExpr} (hρ : Tm env Γ ρ) (hk : Tm env Γ k) (ht : Tm env Γ t) :
     Thm env Γ (subCodeT ρ k t =ₒ ifzT ρ t (instTT (subCodeT (tlL ρ) (S k) t) (hdL ρ) (litT k))) := by

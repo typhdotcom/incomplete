@@ -2926,13 +2926,13 @@ noncomputable def EnvSmallTyOK (Δ g θ sh st : VExpr) : VExpr :=
     (EnvSmallTyOK Δ g θ sh st).liftN m k =
       EnvSmallTyOK (Δ.liftN m k) (g.liftN m k) (θ.liftN m k) (sh.liftN m k) (st.liftN m k) := by
   simp only [EnvSmallTyOK, obj_simp, VExpr_lift_nr, liftN_lift_succ,
-    VExpr.liftN, liftVar, Nat.zero_lt_succ, Nat.succ_lt_succ, ite_true]
+    VExpr.liftN, liftVar, Nat.zero_lt_succ, Nat.succ_lt_succ]
 
 @[obj_simp] theorem EnvSmallTyOK_inst {Δ g θ sh st x : VExpr} {k : Nat} :
     (EnvSmallTyOK Δ g θ sh st).inst x k =
       EnvSmallTyOK (Δ.inst x k) (g.inst x k) (θ.inst x k) (sh.inst x k) (st.inst x k) := by
   simp only [EnvSmallTyOK, obj_simp, VExpr_lift_nr, inst_lift_succ,
-    VExpr.inst, instVar, Nat.zero_lt_succ, Nat.succ_lt_succ, ite_true]
+    VExpr.inst, instVar, Nat.zero_lt_succ, Nat.succ_lt_succ]
 
 theorem EnvSmallTyOKTy {Δ g θ sh st : VExpr}
     (hΔ : Tm env Γ Δ) (hg : Tm env Γ g) (hθ : Tm env Γ θ) (hsh : Tm env Γ sh) (hst : Tm env Γ st) :
@@ -3115,13 +3115,13 @@ private noncomputable def smallTyP (g e1 e2 A : VExpr) : VExpr :=
 @[obj_simp] private theorem smallTyP_liftN (g e1 e2 A : VExpr) (m k : Nat) :
     (smallTyP g e1 e2 A).liftN m k = smallTyP (g.liftN m k) (e1.liftN m k) (e2.liftN m k) (A.liftN m k) := by
   simp only [smallTyP, obj_simp, VExpr_lift_nr, liftN_lift_succ,
-    VExpr.liftN, liftVar, Nat.zero_lt_succ, Nat.succ_lt_succ, ite_true]
+    VExpr.liftN, liftVar, Nat.zero_lt_succ, Nat.succ_lt_succ]
   repeat (first | rfl | congr 1 | simp only [Nat.lt_succ_self, Nat.zero_lt_succ, Nat.succ_lt_succ, ite_true])
 
 @[obj_simp] private theorem smallTyP_inst (g e1 e2 A x : VExpr) (k : Nat) :
     (smallTyP g e1 e2 A).inst x k = smallTyP (g.inst x k) (e1.inst x k) (e2.inst x k) (A.inst x k) := by
   simp only [smallTyP, obj_simp, VExpr_lift_nr, inst_lift_succ,
-    VExpr.inst, instVar, Nat.zero_lt_succ, Nat.succ_lt_succ, ite_true]
+    VExpr.inst, instVar, Nat.zero_lt_succ, Nat.succ_lt_succ]
   repeat (first | rfl | congr 1 | simp only [Nat.lt_succ_self, Nat.zero_lt_succ, Nat.succ_lt_succ, ite_true])
 
 private theorem smallTyPTy {g e1 e2 A : VExpr}

@@ -64,7 +64,7 @@ noncomputable def evSoundP (g e1 e2 A : VExpr) : VExpr :=
   have h3 : 3 < k + 1 + 1 + 1 + 1 + 1 + 1 := by omega
   have h2 : 2 < k + 1 + 1 + 1 + 1 + 1 + 1 := by omega
   simp only [evSoundP, obj_simp, VExpr_lift_nr, liftN_lift_succ,
-    VExpr.liftN, liftVar, Nat.zero_lt_succ, Nat.succ_lt_succ, h2, h3, h4, h5, ite_true]
+    VExpr.liftN, liftVar, Nat.zero_lt_succ, Nat.succ_lt_succ, h2, h3, h4, h5]
 
 @[obj_simp] theorem evSoundP_inst {g e1 e2 A x : VExpr} {k : Nat} :
     (evSoundP g e1 e2 A).inst x k = evSoundP (g.inst x k) (e1.inst x k) (e2.inst x k) (A.inst x k) := by
@@ -73,7 +73,7 @@ noncomputable def evSoundP (g e1 e2 A : VExpr) : VExpr :=
   have h3 : 3 < k + 1 + 1 + 1 + 1 + 1 + 1 := by omega
   have h2 : 2 < k + 1 + 1 + 1 + 1 + 1 + 1 := by omega
   simp only [evSoundP, obj_simp, VExpr_lift_nr, inst_lift_succ,
-    VExpr.inst, instVar, Nat.zero_lt_succ, Nat.succ_lt_succ, h2, h3, h4, h5, ite_true]
+    VExpr.inst, instVar, Nat.zero_lt_succ, Nat.succ_lt_succ, h2, h3, h4, h5]
 
 theorem evSoundPTy {Γ : List VExpr} {g e1 e2 A : VExpr}
     (hg : Tm envM Γ g) (he1 : Tm envM Γ e1) (he2 : Tm envM Γ e2) (hA : Tm envM Γ A) :

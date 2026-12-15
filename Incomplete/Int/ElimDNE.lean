@@ -216,7 +216,8 @@ private theorem liftN_one_inst_self' (a : VExpr) :
   | .forallE D B, k => by simp only [VExpr.liftN, VExpr.inst, liftN_one_inst_self' a D k, liftN_one_inst_self' a B (k + 1)]
   | .proj _ _ e, k => by simp only [VExpr.liftN, VExpr.inst, liftN_one_inst_self' a e k]
 
-private theorem closedN_succ_inst_bvar' (n : Nat) :
+/-- Instantiating the last free variable by index n shifts it by n. -/
+theorem inst_bvar_of_closedN (n : Nat) :
     ∀ (e : VExpr) (k : Nat), e.ClosedN (k + 1) → e.inst (.bvar n) k = e.liftN n k
   | .bvar i, k, h => by
     simp only [VExpr.ClosedN] at h
@@ -229,13 +230,13 @@ private theorem closedN_succ_inst_bvar' (n : Nat) :
   | .sort _, _, _ => rfl
   | .const _ _, _, _ => rfl
   | .app f x, k, ⟨hf, hx⟩ => by
-    simp only [VExpr.inst, VExpr.liftN, closedN_succ_inst_bvar' n f k hf, closedN_succ_inst_bvar' n x k hx]
+    simp only [VExpr.inst, VExpr.liftN, inst_bvar_of_closedN n f k hf, inst_bvar_of_closedN n x k hx]
   | .lam D B, k, ⟨hD, hB⟩ => by
-    simp only [VExpr.inst, VExpr.liftN, closedN_succ_inst_bvar' n D k hD, closedN_succ_inst_bvar' n B (k + 1) hB]
+    simp only [VExpr.inst, VExpr.liftN, inst_bvar_of_closedN n D k hD, inst_bvar_of_closedN n B (k + 1) hB]
   | .forallE D B, k, ⟨hD, hB⟩ => by
-    simp only [VExpr.inst, VExpr.liftN, closedN_succ_inst_bvar' n D k hD, closedN_succ_inst_bvar' n B (k + 1) hB]
+    simp only [VExpr.inst, VExpr.liftN, inst_bvar_of_closedN n D k hD, inst_bvar_of_closedN n B (k + 1) hB]
   | .proj _ _ e, k, he => by
-    simp only [VExpr.inst, VExpr.liftN, closedN_succ_inst_bvar' n e k he]
+    simp only [VExpr.inst, VExpr.liftN, inst_bvar_of_closedN n e k he]
 
 /-- Closed `natEnv` extractor for `falseS`: `natEnv ⊢ El ⊥ (er ⊥ [] ⊥) → ⊥`. -/
 theorem er_falseS_imp :
@@ -272,34 +273,34 @@ theorem er_falseS_imp :
     exact Friedman.El_intro hA hA2 (Friedman.er_falseS_elim hA hb)
   exact Friedman.El_elim_A hA hElA
 
-/-- Closed `natEnv` extractor for `A := ∃ₒ k, a =ₒ b`:
-`natEnv ⊢ El A (er A [] A) → A`. -/
-theorem er_ex_eqN_imp {a b : VExpr}
+/-- Extract into any closed answer proposition implied by the existential.
+This permits the answer to be an implication with the existential as conclusion. -/
+theorem er_ex_eqN_into {A a b : VExpr} (hA : BDefEq natEnv [] A A (.sort .zero))
     (ha : BDefEq natEnv [nat] a a nat) (hb : BDefEq natEnv [nat] b b nat)
-    (haf : Friedman.flevel [1] a = 1) (hae : Friedman.er (ex (a =ₒ b)) [1] a = a)
-    (hbf : Friedman.flevel [1] b = 1) (hbe : Friedman.er (ex (a =ₒ b)) [1] b = b) :
-    Thm (bounded natEnv) []
-      (imp (Friedman.El (ex (a =ₒ b)) (Friedman.er (ex (a =ₒ b)) [] (ex (a =ₒ b)))) (ex (a =ₒ b))) := by
-  let A := ex (a =ₒ b)
+    (haf : Friedman.flevel [1] a = 1) (hae : Friedman.er A [1] a = a)
+    (hbf : Friedman.flevel [1] b = 1) (hbe : Friedman.er A [1] b = b)
+    (into : Thm (bounded natEnv) [] (imp (ex (a =ₒ b)) A)) :
+    Thm (bounded natEnv) [] (imp (Friedman.El A (Friedman.er A [] (ex (a =ₒ b)))) A) := by
+  let P := ex (a =ₒ b)
   have hQ_ty : BDefEq natEnv [nat] (a =ₒ b) (a =ₒ b) (.sort .zero) := EqNTy (env := bounded natEnv) ha hb
-  have hA : BDefEq natEnv [] A A (.sort .zero) := exTy (env := bounded natEnv) hQ_ty
+  have hP : BDefEq natEnv [] P P (.sort .zero) := exTy (env := bounded natEnv) hQ_ty
   have hAc : A.ClosedN := (Typing.HasType.closedN (env := bounded natEnv) hA).1
   have hQcl : (a =ₒ b).ClosedN 1 := hQ_ty.toIsDefEq.closedN natEnv_ordered ⟨trivial, trivial⟩
-  have hA_er_eq : Friedman.er A [] A =
+  have hP_er_eq : Friedman.er A [] P =
       .forallE (.sort .zero)
         (Friedman.El A (.forallE
           (Friedman.El A (.forallE nat (Friedman.El A (.forallE (Friedman.El A (Friedman.er A [1, 1] (a.liftN 1 1 =ₒ b.liftN 1 1))) (Friedman.El A (.bvar 2))))))
           (Friedman.El A (.bvar 1)))) := by
-    simp only [A, ex, all, imp, EqN_liftN, Friedman.er, Friedman.flevel, nat, VLevel.eval]
+    simp only [P, ex, all, imp, EqN_liftN, Friedman.er, Friedman.flevel, nat, VLevel.eval]
     rfl
-  have hA_er_ty : BDefEq natEnv [] (Friedman.er A [] A) (Friedman.er A [] A) (.sort .zero) := by
-    have h1 := Friedman.er_sound hA (Friedman.bdefeq_mono natEnv_le_clEnv hA) Friedman.FLevelOK.nil (by
-      have ⟨_, ht⟩ := Friedman.bdefeq_flevel (Friedman.bdefeq_mono natEnv_le_clEnv hA) Friedman.FLevelOK.nil
+  have hP_er_ty : BDefEq natEnv [] (Friedman.er A [] P) (Friedman.er A [] P) (.sort .zero) := by
+    have h1 := Friedman.er_sound hA (Friedman.bdefeq_mono natEnv_le_clEnv hP) Friedman.FLevelOK.nil (by
+      have ⟨_, ht⟩ := Friedman.bdefeq_flevel (Friedman.bdefeq_mono natEnv_le_clEnv hP) Friedman.FLevelOK.nil
       simp only [Friedman.flevel, VLevel.eval] at ht; omega)
     simpa only [Friedman.erCtx, Friedman.er] using h1
-  have hEl_ty : BDefEq natEnv [] (Friedman.El A (Friedman.er A [] A)) (Friedman.El A (Friedman.er A [] A)) (.sort .zero) :=
-    Friedman.El_ty hA hA_er_ty
-  have hEl_cl : (Friedman.El A (Friedman.er A [] A)).ClosedN :=
+  have hEl_ty : BDefEq natEnv [] (Friedman.El A (Friedman.er A [] P)) (Friedman.El A (Friedman.er A [] P)) (.sort .zero) :=
+    Friedman.El_ty hA hP_er_ty
+  have hEl_cl : (Friedman.El A (Friedman.er A [] P)).ClosedN :=
     (Typing.HasType.closedN (env := bounded natEnv) hEl_ty).1
   have hQ_er_ty : BDefEq natEnv [nat] (Friedman.er A [1] (a =ₒ b)) (Friedman.er A [1] (a =ₒ b)) (.sort .zero) := by
     have h1 := Friedman.er_sound hA (Friedman.bdefeq_mono natEnv_le_clEnv hQ_ty)
@@ -339,9 +340,9 @@ theorem er_ex_eqN_imp {a b : VExpr}
       exact hlift ▸ hh
     have heq_el : Thm (bounded natEnv) Δ₃ (Friedman.El A (a.lift.lift =ₒ b.lift.lift)) :=
       Friedman.er_eqN_elim hA ha3 hb3 (by simp [Friedman.flevel_lift, haf])
-        (by rw [Friedman.er_lift hAc, Friedman.er_lift hAc, show A = ex (a =ₒ b) from rfl, hae])
+        (by rw [Friedman.er_lift hAc, Friedman.er_lift hAc, hae])
         (by simp [Friedman.flevel_lift, hbf])
-        (by rw [Friedman.er_lift hAc, Friedman.er_lift hAc, show A = ex (a =ₒ b) from rfl, hbe]) hq3
+        (by rw [Friedman.er_lift hAc, Friedman.er_lift hAc, hbe]) hq3
     have hA_ty_3 : BDefEq natEnv Δ₃ A A (.sort .zero) := by
       simpa only [List.append_nil, VExpr.liftN, hAc.liftN_eq (Nat.zero_le _)] using bdefeq_append' (Δ := Δ₃) hA
     have hA_lift : A.lift = A := by rw [VExpr.lift, hAc.liftN_eq (Nat.zero_le _)]
@@ -356,37 +357,37 @@ theorem er_ex_eqN_imp {a b : VExpr}
       have hh := Thm.hyp (env := bounded natEnv) (Γ := Δ₄) .zero
       simpa only [EqN_liftN] using hh
     have hQ_inst : (a =ₒ b).inst (.bvar 3) = (a.lift.lift.lift =ₒ b.lift.lift.lift) := by
-      rw [closedN_succ_inst_bvar' 3 (a =ₒ b) 0 hQcl]
+      rw [inst_bvar_of_closedN 3 (a =ₒ b) 0 hQcl]
       simp only [EqN_liftN, VExpr.lift, VExpr.liftN_liftN]
     have h3 : BDefEq natEnv Δ₄ (.bvar 3) (.bvar 3) nat := by
       have h := BDefEq.bvar (env := natEnv) (Γ := Δ₄) (.succ (.succ (.succ .zero)))
       simpa [VExpr.lift, nat_liftN] using h
     have hQ_4 : BDefEq natEnv (nat :: Δ₄) (a =ₒ b) (a =ₒ b) (.sort .zero) :=
       bdefeq_insert_after_nat hQcl hQcl (show (VExpr.sort .zero).ClosedN 1 from trivial) hQ_ty Δ₄
-    exact Thm.exI (env := bounded natEnv) hQ_4 h3 (hQ_inst ▸ hwit)
-  -- Now introduce the premise `El A (er A [] A)` and extract `A`:
+    exact into.weak0.mp (Thm.exI (env := bounded natEnv) hQ_4 h3 (hQ_inst ▸ hwit))
+  -- Instantiate the erased existential at the answer proposition.
   refine Thm.introH (env := bounded natEnv) hEl_ty fun h => ?_
-  let Γ₁ := [Friedman.El A (Friedman.er A [] A)]
-  have h' : Thm (bounded natEnv) Γ₁ (Friedman.El A (Friedman.er A [] A)) := by
+  let Γ₁ := [Friedman.El A (Friedman.er A [] P)]
+  have h' : Thm (bounded natEnv) Γ₁ (Friedman.El A (Friedman.er A [] P)) := by
     rwa [VExpr.lift, hEl_cl.liftN_eq (Nat.zero_le _)] at h
   rw [VExpr.lift, hAc.liftN_eq (Nat.zero_le _)]
-  have hA_er_cl : (Friedman.er A [] A).ClosedN :=
-    (Typing.HasType.closedN (env := bounded natEnv) hA_er_ty).1
-  have hA_er_ty1 : BDefEq natEnv Γ₁ (Friedman.er A [] A) (Friedman.er A [] A) (.sort .zero) := by
-    simpa only [VExpr.lift, VExpr.liftN, hA_er_cl.liftN_eq (Nat.zero_le _)] using
-      hA_er_ty.weak natEnv_ordered (B := Friedman.El A (Friedman.er A [] A))
-  rw [hA_er_eq] at h' hA_er_ty1
+  have hP_er_cl : (Friedman.er A [] P).ClosedN :=
+    (Typing.HasType.closedN (env := bounded natEnv) hP_er_ty).1
+  have hP_er_ty1 : BDefEq natEnv Γ₁ (Friedman.er A [] P) (Friedman.er A [] P) (.sort .zero) := by
+    simpa only [VExpr.lift, VExpr.liftN, hP_er_cl.liftN_eq (Nat.zero_le _)] using
+      hP_er_ty.weak natEnv_ordered (B := Friedman.El A (Friedman.er A [] P))
+  rw [hP_er_eq] at h' hP_er_ty1
   have hA1 : BDefEq natEnv Γ₁ A A (.sort .zero) := by
-    simpa only [VExpr.lift, VExpr.liftN, hAc.liftN_eq (Nat.zero_le _)] using hA.weak natEnv_ordered (B := Friedman.El A (Friedman.er A [] A))
+    simpa only [VExpr.lift, VExpr.liftN, hAc.liftN_eq (Nat.zero_le _)] using hA.weak natEnv_ordered (B := Friedman.El A (Friedman.er A [] P))
   have hStep_ty1 : BDefEq natEnv Γ₁
       (.forallE nat (Friedman.El A (.forallE (Friedman.El A (Friedman.er A [1] (a =ₒ b))) (Friedman.El A A))))
       (.forallE nat (Friedman.El A (.forallE (Friedman.El A (Friedman.er A [1] (a =ₒ b))) (Friedman.El A A))))
       (.sort .zero) := by
     have hcl := (Typing.HasType.closedN (env := bounded natEnv) hStep_ty).1
-    simpa only [VExpr.lift, hcl.liftN_eq (Nat.zero_le _), show (VExpr.sort .zero).liftN 1 0 = .sort .zero from rfl] using hStep_ty.weak natEnv_ordered (B := Friedman.El A (Friedman.er A [] A))
+    simpa only [VExpr.lift, hcl.liftN_eq (Nat.zero_le _), show (VExpr.sort .zero).liftN 1 0 = .sort .zero from rfl] using hStep_ty.weak natEnv_ordered (B := Friedman.El A (Friedman.er A [] P))
   have hBody_A := bdefeq_pi_prop' (Friedman.El_ty hA hStep_ty1) trivial (by decide)
     (Friedman.El_ty hA (by simpa only [VExpr.lift, VExpr.liftN, hAc.liftN_eq (Nat.zero_le _)] using hA1.weak natEnv_ordered))
-  have h1 := Friedman.El_app hA hA_er_ty1 hA1 (by
+  have h1 := Friedman.El_app hA hP_er_ty1 hA1 (by
     simpa [hQ_lift_er, Friedman.El_inst hAc, VExpr.inst, instVar, nat_inst, hQ_inst_A,
       hAc.liftN_eq (Nat.zero_le _)] using hBody_A) h'
   simp [hQ_lift_er, Friedman.El_inst hAc, VExpr.inst, instVar, nat_inst, hQ_inst_A,
@@ -394,12 +395,23 @@ theorem er_ex_eqN_imp {a b : VExpr}
   have hStep1 : Thm (bounded natEnv) Γ₁
       (Friedman.El A (.forallE nat (Friedman.El A (.forallE (Friedman.El A (Friedman.er A [1] (a =ₒ b))) (Friedman.El A A))))) := by
     have hcl := (Typing.HasType.closedN (env := bounded natEnv) (Friedman.El_ty hA hStep_ty)).1
-    have hw := hStep.weak (A := Friedman.El A (Friedman.er A [] A))
+    have hw := hStep.weak (A := Friedman.El A (Friedman.er A [] P))
     rwa [VExpr.lift, hcl.liftN_eq (Nat.zero_le _)] at hw
   obtain ⟨es, hes⟩ := hStep1
   have h2 := Friedman.El_app hA hBody_A hes (by simpa only [hAc.instN_eq (Nat.zero_le _)] using hA1) h1
   rw [hAc.instN_eq (Nat.zero_le _)] at h2
   exact Friedman.El_elim_A hA h2
+
+/-- Closed `natEnv` extractor for `A := ∃ₒ k, a =ₒ b`:
+`natEnv ⊢ El A (er A [] A) → A`. -/
+theorem er_ex_eqN_imp {a b : VExpr}
+    (ha : BDefEq natEnv [nat] a a nat) (hb : BDefEq natEnv [nat] b b nat)
+    (haf : Friedman.flevel [1] a = 1) (hae : Friedman.er (ex (a =ₒ b)) [1] a = a)
+    (hbf : Friedman.flevel [1] b = 1) (hbe : Friedman.er (ex (a =ₒ b)) [1] b = b) :
+    Thm (bounded natEnv) []
+      (imp (Friedman.El (ex (a =ₒ b)) (Friedman.er (ex (a =ₒ b)) [] (ex (a =ₒ b)))) (ex (a =ₒ b))) := by
+  have hA := exTy (env := bounded natEnv) (EqNTy (env := bounded natEnv) ha hb)
+  exact er_ex_eqN_into hA ha hb haf hae hbf hbe (Thm.introH (env := bounded natEnv) hA id)
 
 set_option maxHeartbeats 400000 in
 /-- **Master Internalized Conservativity Theorem** (purely syntactic, `ZFSet`-free):
@@ -505,11 +517,10 @@ theorem bprov_cl_imp_nat_false : BProvable natEnv (imp (BProv falseS) (BProvN fa
   bprov_cl_imp_nat_of_extractor (falseTy (env := bounded natEnv))
     (by simp [falseS, Friedman.flevel, VLevel.eval]) er_falseS_imp
 
-/-- **Internalized $\Sigma_1$-conservativity for any checker `ProvC T P`**
-(purely syntactic, `ZFSet`-free):
-`BProvable natEnv (BProv (ProvC T P) →ₒ BProvN (ProvC T P))`. -/
-theorem bprov_cl_imp_nat_provC (T : PR) (P : VExpr) :
-    BProvable natEnv (imp (BProv (ProvC T P)) (BProvN (ProvC T P))) := by
+/-- A checker witness suffices to extract any closed consequence from its translation. -/
+theorem er_provC_into {A : VExpr} (hA : (bounded natEnv).HasType [] A (.sort .zero))
+    (T : PR) (P : VExpr) (into : BProvable natEnv (imp (ProvC T P) A)) :
+    BProvable natEnv (imp (Friedman.El A (Friedman.er A [] (ProvC T P))) A) := by
   have hb0 : BDefEq natEnv [nat] (.bvar 0) (.bvar 0) nat := by
     have h0 := BDefEq.bvar (env := natEnv) (Γ := [nat]) .zero
     simpa [VExpr.lift, nat_liftN] using h0
@@ -517,18 +528,25 @@ theorem bprov_cl_imp_nat_provC (T : PR) (P : VExpr) :
       (prf T (numT (encExpr P)) (.bvar 0)) nat :=
     evTy (env := bounded natEnv) (.cons (evTy (env := bounded natEnv) .nil) (.cons hb0 .nil))
   have hb : BDefEq natEnv [nat] zero zero nat := hasNat_natEnv.bzeroT
-  have hA : BDefEq natEnv [] (ProvC T P) (ProvC T P) (.sort .zero) :=
-    ProvTy (env := bounded natEnv) T P
-  have hAc : (ProvC T P).ClosedN := (Typing.HasType.closedN (env := bounded natEnv) hA).1
+  have hAc : A.ClosedN := (Typing.HasType.closedN (env := bounded natEnv) hA).1
   have hev := Friedman.flevel_er_ev hAc T [numT (encExpr P), .bvar 0] [1] fun x hx => by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
     rcases hx with rfl | rfl
     · exact Friedman.flevel_er_numT hAc (encExpr P) [1]
     · exact ⟨by simp [Friedman.flevel], by simp [Friedman.er]⟩
+  exact er_ex_eqN_into hA ha hb hev.1 hev.2 (by simp [zero, Friedman.flevel])
+    (by simp [zero, Friedman.er, Friedman.flevel]) into
+
+/-- **Internalized $\Sigma_1$-conservativity for any checker `ProvC T P`**
+(purely syntactic, `ZFSet`-free):
+`BProvable natEnv (BProv (ProvC T P) →ₒ BProvN (ProvC T P))`. -/
+theorem bprov_cl_imp_nat_provC (T : PR) (P : VExpr) :
+    BProvable natEnv (imp (BProv (ProvC T P)) (BProvN (ProvC T P))) := by
+  have hA := ProvTy (env := bounded natEnv) (Γ := []) T P
   have hflA : Friedman.flevel [] (ProvC T P) = 1 := by
     simp [ProvC, ex, all, imp, Friedman.flevel, VLevel.eval, nat, VExpr.lift, VExpr.liftN, liftVar]
   exact bprov_cl_imp_nat_of_extractor hA hflA
-    (er_ex_eqN_imp ha hb hev.1 hev.2 (by simp [zero, Friedman.flevel]) (by simp [zero, Friedman.er, Friedman.flevel]))
+    (er_provC_into hA T P (Thm.introH (env := bounded natEnv) hA id))
 
 /-- **Internalized $\Sigma_1$-conservativity for `BProvN P`** (purely syntactic, `ZFSet`-free). -/
 theorem bprov_cl_imp_nat_bprovN (P : VExpr) :
@@ -557,20 +575,20 @@ noncomputable def iterBProvN : Nat → VExpr → VExpr
   | 0, P => P
   | n + 1, P => BProvN (iterBProvN n P)
 
-private theorem iterBProvTy (n : Nat) {P : VExpr} (hP : (bounded natEnv).HasType [] P (.sort .zero)) :
+theorem iterBProvTy (n : Nat) {P : VExpr} (hP : (bounded natEnv).HasType [] P (.sort .zero)) :
     (bounded natEnv).HasType [] (iterBProv n P) (.sort .zero) := by
   induction n with
   | zero => exact hP
   | succ n _ => exact ProvTy (env := bounded natEnv) (bchkT clT) (iterBProv n P)
 
-private theorem iterBProvNTy (n : Nat) {P : VExpr} (hP : (bounded natEnv).HasType [] P (.sort .zero)) :
+theorem iterBProvNTy (n : Nat) {P : VExpr} (hP : (bounded natEnv).HasType [] P (.sort .zero)) :
     (bounded natEnv).HasType [] (iterBProvN n P) (.sort .zero) := by
   induction n with
   | zero => exact hP
   | succ n _ => exact ProvTy (env := bounded natEnv) (bchkT natT) (iterBProvN n P)
 
 /-- Helper: `BProvN` monotonicity from a `BProvable natEnv` implication. -/
-private theorem bprovN_imp_of_nat {A B : VExpr}
+theorem bprovN_imp_of_nat {A B : VExpr}
     (hB : (bounded natEnv).HasType [] B (.sort .zero))
     (h : BProvable natEnv (imp A B)) : BProvable natEnv (imp (BProvN A) (BProvN B)) := by
   have hB_cl : B.ClosedN := (Typing.HasType.closedN (env := bounded natEnv) hB).1
@@ -580,7 +598,7 @@ private theorem bprovN_imp_of_nat {A B : VExpr}
   exact (prov_mp (env := bounded natEnv) bchkNat_isChecker.mpT hB_cl).mp hbox
 
 /-- Helper: `BProv` monotonicity from a `BProvable natEnv` implication. -/
-private theorem bprov_imp_of_nat {A B : VExpr}
+theorem bprov_imp_of_nat {A B : VExpr}
     (hB : (bounded natEnv).HasType [] B (.sort .zero))
     (h : BProvable natEnv (imp A B)) : BProvable natEnv (imp (BProv A) (BProv B)) := by
   have hB_cl : B.ClosedN := (Typing.HasType.closedN (env := bounded natEnv) hB).1

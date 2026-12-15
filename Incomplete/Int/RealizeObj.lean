@@ -1882,7 +1882,7 @@ theorem krRzT_unfold {e st : VExpr} (he : Tm env Γ e) (hst : Tm env Γ st) :
         ∀ₒ st', .app (.app (srecFnLam krRzStep) (snd (div 7 (fst (div 7 e.lift.lift))))) st' =ₒ
                 .app (.app krRzLam (snd (div 7 (fst (div 7 e.lift.lift))))) st') := by
       refine Thm.introH (by otype) fun _ => ?_
-      simp only [VExpr.lift, hsL, hkL, obj_simp, VExpr.liftN, liftVar, Nat.zero_lt_succ, ite_true]
+      simp only [VExpr.lift, hsL, hkL, obj_simp, VExpr.liftN, liftVar, Nat.zero_lt_succ]
       refine Thm.allI ?_
       let Δ2 := nat :: (mod 7 (fst (div 7 e.lift)) =ₒ lit 4) :: Δ1
       have he3 : Tm env Δ2 e.lift.lift.lift := weakNat (weakNat (weakNat he))

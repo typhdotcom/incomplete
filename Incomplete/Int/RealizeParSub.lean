@@ -81,7 +81,7 @@ private theorem inert_parSubStep : Inert parSubStep :=
     simp only [parSubStep, parSubBody, div, mod, VExpr.liftN, inert_fn2Ty.liftN, nat_liftN,
       disp7_liftN, nthBvarT_liftN, appE_liftN, lamE_liftN, piE_liftN, projE_liftN, extSubT_liftN,
       S_liftN_nr, app2_liftN, fn_liftN, obj_simp,
-      liftVar, Nat.reduceAdd, Nat.reduceLT, ite_true])
+      liftVar, Nat.reduceAdd, Nat.reduceLT])
 
 @[obj_simp] theorem parSubT_liftN {θ sh e : VExpr} {m k : Nat} :
     (parSubT θ sh e).liftN m k = parSubT (θ.liftN m k) (sh.liftN m k) (e.liftN m k) := by
@@ -193,25 +193,25 @@ private theorem inert_appsLeftStep : Inert appsLeftStep :=
   inert_of_lift1_eq (by
     simp only [appsLeftStep, appsLeftBody, VExpr.liftN, inert_fn2Ty.liftN, nat_liftN,
       ifzT_liftN, appE_liftN, sub_liftN, lit_liftN, obj_simp,
-      liftVar, Nat.reduceAdd, Nat.reduceLT, ite_true])
+      liftVar, Nat.reduceAdd, Nat.reduceLT])
 
 private theorem inert_appsRightStep : Inert appsRightStep :=
   inert_of_lift1_eq (by
     simp only [appsRightStep, appsRightBody, VExpr.liftN, inert_fn2Ty.liftN, nat_liftN,
       ifzT_liftN, appE_liftN, sub_liftN, lit_liftN, obj_simp,
-      liftVar, Nat.reduceAdd, Nat.reduceLT, ite_true])
+      liftVar, Nat.reduceAdd, Nat.reduceLT])
 
 private theorem inert_instSpineLeftStep : Inert instSpineLeftStep :=
   inert_of_lift1_eq (by
     simp only [instSpineLeftStep, instSpineLeftBody, div, VExpr.liftN, inert_fn2Ty.liftN, nat_liftN,
       ifzT_liftN, instT_liftN, lit_liftN, zero_liftN, obj_simp,
-      app2_liftN, fn_liftN, liftVar, Nat.reduceAdd, Nat.reduceLT, ite_true])
+      app2_liftN, fn_liftN, liftVar, Nat.reduceAdd, Nat.reduceLT])
 
 private theorem inert_instSpineRightStep : Inert instSpineRightStep :=
   inert_of_lift1_eq (by
     simp only [instSpineRightStep, instSpineRightBody, div, VExpr.liftN, inert_fn2Ty.liftN, nat_liftN,
       ifzT_liftN, instT_liftN, lit_liftN, zero_liftN, obj_simp,
-      app2_liftN, fn_liftN, liftVar, Nat.reduceAdd, Nat.reduceLT, ite_true])
+      app2_liftN, fn_liftN, liftVar, Nat.reduceAdd, Nat.reduceLT])
 
 @[obj_simp] theorem appsLeftT_liftN {e sp : VExpr} {m k : Nat} :
     (appsLeftT e sp).liftN m k = appsLeftT (e.liftN m k) (sp.liftN m k) := by
@@ -910,7 +910,7 @@ private theorem expr_decomp_proj {e : VExpr} (he : Tm env Γ e) (hm : Thm env Γ
 private theorem sind_mp_bvar {k : Nat} {a P : VExpr}
     (ih : Thm env Γ (all (.bvar 0 <ₒ .bvar (k + 1) →ₒ P))) (ha : Tm env Γ a)
     (hlt : Thm env Γ (a <ₒ .bvar k)) : Thm env Γ (P.inst a 0) :=
-  ((Thm.allE ih ha).cast (by simp only [obj_simp, VExpr.inst, instVar, ite_true, Nat.add_sub_cancel])).mp hlt
+  ((Thm.allE ih ha).cast (by simp only [obj_simp, VExpr.inst, instVar, Nat.add_sub_cancel])).mp hlt
 
 private theorem sind1 {k : Nat} {a b1 P : VExpr}
     (ih : Thm env Γ (all (.bvar 0 <ₒ .bvar (k + 1) →ₒ all P)))
