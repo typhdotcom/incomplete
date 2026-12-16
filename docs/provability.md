@@ -1,5 +1,12 @@
 # Löb, Solovay and the logic of provability
 
+This guide covers Löb's theorem, the Hilbert–Bernays–Löb derivability
+conditions, Solovay's arithmetical completeness theorem for Gödel–Löb
+logic (`GL`), the de Jongh–Sambin fixed point theorem, and a finite
+decision and truth test for letterless modal formulas. Each result holds
+both for full well-formed extensions of `natEnv` (under explicit
+hypotheses) and unconditionally in the bounded classical fragment `clEnv`.
+
 <!-- finding:levels -->
 
 For sentences built from falsehood, implication and “has a proof,”
@@ -9,9 +16,6 @@ depth. The last value gives its truth. It is provable exactly when
 every value is true.
 
 <!-- /finding -->
-
-The [challenge solution](../comparator/Solution.lean#L35-L37 "lean:Headline.finite_test")
-formalizes the provability test.
 
 ## Read the row
 
@@ -61,6 +65,21 @@ called a *letterless* formula, Lean proves both readings of its row.
 
 ## Why a table can decide a question about proofs
 
+<!-- finding:solovay_gl -->
+
+A modal formula is a theorem of Gödel–Löb logic `GL` if and only if
+the bounded classical fragment `clEnv` proves every realization of it
+with `□` interpreted by its bounded proof checker. The same
+equivalence holds for full well-formed extensions of `natEnv` that
+prove double-negation elimination and are sound for halting claims.
+
+<!-- /finding -->
+
+The [challenge statement](../comparator/Challenge.lean#L18-L20 "lean:Headline.solovay_gl")
+and [solution](../comparator/Solution.lean#L15-L17 "lean:Headline.solovay_gl")
+verify Solovay's arithmetical completeness for the bounded classical
+fragment with Comparator.
+
 Allow variables now. A *realization* replaces each variable by a
 closed proposition of the theory and interprets each box using that
 theory's checker. For any modal formula `A`, three conditions coincide.
@@ -94,6 +113,15 @@ tests carry over. For the bounded classical fragment the
 outright.
 
 ## From the checker to Löb's theorem
+
+<!-- finding:loeb -->
+
+For every well-formed extension of `natEnv` with matching checker
+tables, if the theory proves `□P → P` then it proves `P`, and it
+proves the internalized schema `□(□P → P) → □P` without assuming
+consistency, halting soundness, or classical logic.
+
+<!-- /finding -->
 
 Both the [full](../Incomplete/Obj/Checker.lean#L92 "lean:Incomplete.Obj.IsChecker.full")
 and [bounded](../Incomplete/Obj/BChecker.lean#L105-L106 "lean:Incomplete.Obj.IsChecker.bounded")
@@ -187,6 +215,15 @@ refuted world. That would force an infinite climb in a finite strict
 order. This gives an [unprovable realization](../Incomplete/Obj/Solovay.lean#L276-L281 "lean:Incomplete.Obj.arith_complete_of_model").
 
 ## Solving equations about one's own proof
+
+<!-- finding:fixed_points -->
+
+Every modal fixed-point equation (or finite system) in which each
+unknown occurs only inside boxes has an explicit box-free solution in
+`GL`, and any closed proposition that provably satisfies the realized
+equation is provably equivalent to that solution.
+
+<!-- /finding -->
 
 What if two different constructions each give a sentence `S` that
 provably says “I have no proof”? In the classical full theory above,

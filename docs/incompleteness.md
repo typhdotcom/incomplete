@@ -1,10 +1,19 @@
 # Incompleteness and the proof checker
 
+This guide covers Gödel–Kleene first incompleteness, Rosser's theorem,
+Gödel's second incompleteness theorem, and consistent ω-inconsistency for
+Lean's type theory as specified by `lean4lean`. It develops the bijective
+Gödel numbering and primitive-recursive certificate checker for full
+well-formed environments alongside the ZF set model proving consistency
+and halting soundness unconditionally for the bounded `{Prop, Type}`
+fragment.
+
 <!-- finding:omega -->
 
 Assume that some number codes a proof of falsehood in the bounded
-constructive theory. The resulting context is consistent. It proves
-that such a number exists and rules out every numeral in turn.
+constructive theory (or in any consistent well-formed extension of
+`natEnv`). The resulting context is consistent: it proves that such a
+number exists while ruling out every numeral in turn.
 
 <!-- /finding -->
 
@@ -16,7 +25,7 @@ A *single* proof that the checker rejects every candidate would
 prove the fragment's own consistency. That is the step Gödel's
 second theorem rules out.
 
-The [formal statement](../comparator/Solution.lean#L7-L12 "lean:Headline.omega")
+The [bounded ω-inconsistency theorem](../Incomplete/Int/Omega.lean#L19-L24 "lean:Incomplete.bomega_inconsistent")
 uses the same checker for the existential and for each numerical test.
 The extra hypothesis changes what one can infer from an existence
 proof. With no hypotheses, the [constructive fragment](constructive.md)
@@ -151,6 +160,18 @@ When one search wins, the theory can prove that the reverse search
 runs forever.
 
 ## Gödel's second theorem
+
+<!-- finding:second_incompleteness -->
+
+Every consistent, well-formed extension of `natEnv` admits checking
+tables `T` whose consistency sentence `Con T` holds if and only if the
+theory is consistent, and does not prove `Con T`.
+
+<!-- /finding -->
+
+The [challenge statement](../comparator/Challenge.lean#L10-L13 "lean:Headline.second_incompleteness")
+and [solution](../comparator/Solution.lean#L9-L12 "lean:Headline.second_incompleteness")
+verify this full-theory theorem with Comparator.
 
 Return to the original diagonal sentence `G₀` about the search for its
 own proof. A certificate `k` for `G₀` would itself witness halting.

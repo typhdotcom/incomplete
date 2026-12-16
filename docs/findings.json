@@ -1,29 +1,90 @@
 {
-  "digest": "96d4a4d704c698afa5d77adaa0ab183d579de8921d4980d15b487a7d04081aa6",
+  "digest": "6f578f04979c8ca66e7618d3aa06480e76d5fa7bc664fc21dbd6e3cb0c0cf6b6",
   "findings": {
     "collapse": {
       "kind": "theorem",
       "evidence": {
         "Incomplete.CheckerStack.equivalent_iff": "Incomplete/Int/CheckerStack.lean"
       },
-      "uses": [],
+      "uses": ["stacks"],
       "direct": ["stacks"],
-      "page": "README.md"
+      "page": "docs/constructive.md"
     },
     "complexity": {
       "kind": "theorem",
       "evidence": {
-        "Headline.complexity": "comparator/Solution.lean"
+        "Headline.complexity": "comparator/Solution.lean",
+        "Incomplete.chaitin_independent": "Incomplete/Chaitin.lean"
       },
       "uses": [],
       "direct": [],
       "page": "docs/complexity.md"
     },
+    "fixed_points": {
+      "kind": "theorem",
+      "evidence": {
+        "Incomplete.fixedPoint_arith": "Incomplete/Obj/FixedPoint.lean",
+        "Incomplete.solution_arith": "Incomplete/Obj/FixedPoint.lean"
+      },
+      "uses": ["loeb"],
+      "direct": [],
+      "page": "docs/provability.md"
+    },
+    "friedman": {
+      "kind": "theorem",
+      "evidence": {
+        "Incomplete.bcon_iterated_lock": "Incomplete/Int/ElimDNE.lean",
+        "Incomplete.bprov_cl_imp_nat_provC": "Incomplete/Int/ElimDNE.lean",
+        "Incomplete.bsigma_conservative_provC": "Incomplete/Int/Friedman.lean"
+      },
+      "uses": [],
+      "direct": [],
+      "page": "docs/constructive.md"
+    },
+    "gluing": {
+      "kind": "theorem",
+      "evidence": {
+        "Incomplete.bdisj_property": "Incomplete/Int/Gluing.lean",
+        "Incomplete.bex_property": "Incomplete/Int/Gluing.lean",
+        "Incomplete.bnot_internal_dp": "Incomplete/Int/Gluing.lean"
+      },
+      "uses": [],
+      "direct": [],
+      "page": "docs/constructive.md"
+    },
+    "incomparability": {
+      "kind": "theorem",
+      "evidence": {
+        "Headline.own_checker_incomparability": "comparator/Solution.lean",
+        "Incomplete.PL_cl_iff_GL": "Incomplete/Int/ElimDNE.lean",
+        "Incomplete.strict_fixed_checker_hierarchy": "Incomplete/Int/ElimDNE.lean"
+      },
+      "uses": ["friedman", "gluing", "solovay_gl"],
+      "direct": ["solovay_gl"],
+      "page": "docs/constructive.md"
+    },
+    "leivant": {
+      "kind": "question",
+      "evidence": {},
+      "uses": ["gluing", "incomparability"],
+      "direct": [],
+      "page": "docs/constructive.md"
+    },
     "levels": {
       "kind": "theorem",
       "evidence": {
-        "Headline.finite_test": "comparator/Solution.lean",
+        "Incomplete.bprovable_iff_dec": "Incomplete/BProvLogic.lean",
         "Incomplete.btr_iff_lim": "Incomplete/BProvLogic.lean"
+      },
+      "uses": ["solovay_gl"],
+      "direct": [],
+      "page": "docs/provability.md"
+    },
+    "loeb": {
+      "kind": "theorem",
+      "evidence": {
+        "Incomplete.loeb": "Incomplete/Obj/Loeb.lean",
+        "Incomplete.loeb_formalized": "Incomplete/Obj/Derivability.lean"
       },
       "uses": [],
       "direct": [],
@@ -32,9 +93,10 @@
     "omega": {
       "kind": "theorem",
       "evidence": {
-        "Headline.omega": "comparator/Solution.lean"
+        "Incomplete.bomega_inconsistent": "Incomplete/Int/Omega.lean",
+        "Incomplete.omega_inconsistent_exists": "Incomplete/Obj/Omega.lean"
       },
-      "uses": [],
+      "uses": ["second_incompleteness"],
       "direct": [],
       "page": "docs/incompleteness.md"
     },
@@ -47,6 +109,27 @@
       "direct": [],
       "page": "docs/incompleteness.md"
     },
+    "second_incompleteness": {
+      "kind": "theorem",
+      "evidence": {
+        "Headline.second_incompleteness": "comparator/Solution.lean",
+        "Incomplete.second_incompleteness": "Incomplete/Obj/Second.lean"
+      },
+      "uses": ["loeb", "rosser"],
+      "direct": [],
+      "page": "docs/incompleteness.md"
+    },
+    "solovay_gl": {
+      "kind": "theorem",
+      "evidence": {
+        "Headline.solovay_gl": "comparator/Solution.lean",
+        "Incomplete.GL_iff_bprovable": "Incomplete/BProvLogic.lean",
+        "Incomplete.GL_iff_provable": "Incomplete/Obj/Solovay.lean"
+      },
+      "uses": ["loeb"],
+      "direct": [],
+      "page": "docs/provability.md"
+    },
     "stacks": {
       "kind": "theorem",
       "evidence": {
@@ -54,7 +137,7 @@
         "Incomplete.CheckerStack.classical_entails_iff": "Incomplete/Int/CheckerStack.lean",
         "Incomplete.CheckerStack.entails_iff": "Incomplete/Int/CheckerStack.lean"
       },
-      "uses": [],
+      "uses": ["friedman", "levels"],
       "direct": [],
       "page": "docs/constructive.md"
     }

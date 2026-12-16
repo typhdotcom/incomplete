@@ -1,9 +1,17 @@
 # When changing the proof checker changes the logic
 
-The classical theory proves every theorem of the constructive one.
-Yet each has a law about its own proofs that fails for the other.
-The difference comes from changing which proofs the theory accepts
-and which proofs its internal checker recognizes.
+This guide compares constructive and classical provability logic for the
+bounded fragments `natEnv` and `clEnv`: intuitionistic Gödel–Löb logic
+(`iGL`), an Artin gluing model giving the disjunction and numerical
+existence properties, external and internalized Friedman translations, an
+internalized Kleene realizability compiler proving own-checker
+incomparability (`PL_nat ∥ PL_cl`), and an exact classification of mixed
+proof-checker stacks.
+
+The classical theory proves every theorem of the constructive one, yet
+each has a law about its own proofs that fails for the other. The
+difference comes from changing both which proofs the theory accepts and
+which proofs its internal checker recognizes.
 
 ## Recognizing a classical proof
 
@@ -24,12 +32,24 @@ direction on one instance of excluded middle,
 
 Either the constructive theory proves a contradiction or it doesn’t.
 The classical theory proves this disjunction. The constructive theory
-can [verify the classical proof but cannot prove the disjunction](../Incomplete/Int/Bimodal.lean#L605-L607 "lean:Incomplete.bhole_lem_boxBot").
-Even the classical theory [cannot prove `I L`](../Incomplete/Int/CheckerStack.lean#L152-L153 "lean:Incomplete.CheckerStack.separate").
+can [verify a classical proof of `L` (`I(C L)`)](../Incomplete/Int/Bimodal.lean#L605-L607 "lean:Incomplete.bhole_lem_boxBot")
+but cannot prove `L` itself; in fact, even the classical theory
+[cannot prove `I L` or `I(I L)`](../Incomplete/Int/CheckerStack.lean#L152-L153 "lean:Incomplete.CheckerStack.separate"),
+isolating the inner checker at matching depth.
 
 Why does the disjunction cause trouble? An Artin gluing model pairs
-syntactic terms with values in a [set model](incompleteness.md). It gives
-the constructive theory two properties.
+syntactic terms with values in a [set model](incompleteness.md).
+
+<!-- finding:gluing -->
+
+An Artin gluing model gives the bounded constructive theory `natEnv`
+the disjunction property and the numerical existence property, while
+the internalized disjunction schema `I(A ∨ B) → I A ∨ I B` fails in
+general.
+
+<!-- /finding -->
+
+Specifically, the gluing model gives the constructive theory two properties.
 
 - If it proves a [closed disjunction](../Incomplete/Int/Gluing.lean#L3099-L3102 "lean:Incomplete.bdisj_property"),
   it proves at least one disjunct.
@@ -81,8 +101,9 @@ Does `C(I P) → I(C P)` hold for every closed proposition `P` of the
 constructive theory? Yes. Can we reverse the implication if we add
 another checker on the right? Even `I(C P) → C(C(I P))` fails at `L`.
 
-The [challenge solution](../comparator/Solution.lean#L15-L20 "lean:Headline.stack_order")
-uses two lists of booleans for nonempty stacks. Here is the full
+The [challenge statement](../comparator/Challenge.lean#L53-L58 "lean:Headline.stack_order")
+and [solution](../comparator/Solution.lean#L58-L63 "lean:Headline.stack_order")
+use two lists of booleans for nonempty stacks. Here is the full
 [decision procedure](../Incomplete/Int/CheckerStack.lean#L158 "lean:Incomplete.CheckerStack.fits")
 for implications `u(P) → v(P)` between stacks. A
 [`stack`](../Incomplete/Int/CheckerStack.lean#L41 "lean:Incomplete.CheckerStack.stack")
@@ -99,8 +120,18 @@ is comparable only to itself.
 
 The answer is the same [constructively](../Incomplete/Int/CheckerStack.lean#L312 "lean:Incomplete.CheckerStack.entails_iff")
 and [classically](../Incomplete/Int/CheckerStack.lean#L316 "lean:Incomplete.CheckerStack.classical_entails_iff").
-At each positive depth there are just [two equivalence classes](../Incomplete/Int/CheckerStack.lean#L329-L331 "lean:Incomplete.CheckerStack.equivalent_iff").
-Once a checker has been applied, [every outer checker can be replaced by `I`](../Incomplete/Int/CheckerStack.lean#L104-L105 "lean:Incomplete.CheckerStack.normalize").
+
+<!-- finding:collapse -->
+
+At depth `d > 0` there are `2^d` ways to nest the two provability
+operators. They fall into exactly two classes. Two stacks are provably
+equivalent for every closed proposition of the constructive theory
+if and only if they have the same innermost operator.
+
+<!-- /finding -->
+
+By the [classification](../Incomplete/Int/CheckerStack.lean#L329-L331 "lean:Incomplete.CheckerStack.equivalent_iff"),
+once a checker has been applied, [every outer checker can be replaced by `I`](../Incomplete/Int/CheckerStack.lean#L104-L105 "lean:Incomplete.CheckerStack.normalize").
 On `⊥` even the innermost checker [makes no difference](../Incomplete/Int/CheckerStack.lean#L109-L110 "lean:Incomplete.CheckerStack.normalize_false").
 In particular the constructive theory proves
 [`Cⁿ ⊥ ↔ Iⁿ ⊥` for every depth](../Incomplete/Int/ElimDNE.lean#L612 "lean:Incomplete.bcon_iterated_lock").
@@ -138,7 +169,18 @@ Yet the constructive theory proves [`T(T(P))` for every `P`](../Incomplete/Int/C
 If the classical theory can prove that proofs of `P` transfer, then
 the constructive theory can prove that they transfer too.
 
-The key is the form of the sentence. [`ProvC S P`](../Incomplete/Obj/Loeb.lean#L29 "lean:Incomplete.ProvC")
+The key is the form of the sentence.
+
+<!-- finding:friedman -->
+
+Proof-erasing Friedman translation converts classical proofs of
+checker claims into constructive ones both externally and inside
+`natEnv`, yielding Σ₁-conservativity and the iterated equiconsistency
+lock `Cⁿ ⊥ ↔ Iⁿ ⊥` at every depth.
+
+<!-- /finding -->
+
+[`ProvC S P`](../Incomplete/Obj/Loeb.lean#L29 "lean:Incomplete.ProvC")
 says some certificate passes the primitive recursive test `S` on the
 code of `P`. This is a Σ₁ sentence. A purely syntactic
 [Friedman translation](../Incomplete/Int/Friedman.lean#L3248-L3249 "lean:Incomplete.bsigma_conservative_provC")
@@ -162,6 +204,19 @@ nonempty stacks, even on unrelated sentences, the two theories
 [agree on whether the implication is provable](../Incomplete/Int/CheckerStack.lean#L369-L371 "lean:Incomplete.CheckerStack.imp_conservative").
 
 ## Where intuitionistic Gödel–Löb logic fits
+
+<!-- finding:incomparability -->
+
+With the constructive checker held fixed, `iGL ⊊ PL_nat ⊊ PL_cl_natBox`.
+With each theory using its own checker, `PL_cl` coincides with `GL`
+and the two provability logics are incomparable (`PL_nat ∥ PL_cl`),
+witnessed by `□(□⊥ ∨ ¬□⊥) → □□⊥` and `¬¬□⊥ → □⊥`.
+
+<!-- /finding -->
+
+The [challenge statement](../comparator/Challenge.lean#L33-L47 "lean:Headline.own_checker_incomparability")
+and [solution](../comparator/Solution.lean#L26-L40 "lean:Headline.own_checker_incomparability")
+verify own-checker incomparability with Comparator.
 
 The modal language here has explicit conjunction and disjunction.
 A formula belongs to a theory’s provability logic if the theory proves
@@ -189,10 +244,20 @@ already distinguishes the two checkers in the classical theory.
 
 What about putting an extra box around the conclusion of the
 disjunction property? This gives Leivant’s principle,
-`□(p ∨ q) → □(□p ∨ □q)`. The finite countermodels for
+`□(p ∨ q) → □(□p ∨ □q)`.
+
+<!-- finding:leivant -->
+
+*Does Leivant’s principle `□(p ∨ q) → □(□p ∨ □q)` belong to `PL_nat`?*
+Finite countermodels refute it in both `iGL` and `GL`, leaving its
+status in the constructive fragment open.
+
+<!-- /finding -->
+
+The finite countermodels for
 [iGL](../Incomplete/Modal/Int.lean#L284 "lean:Incomplete.IModal.not_iGL_leivant")
 and [GL](../Incomplete/Int/ElimDNE.lean#L990-L991 "lean:Incomplete.not_PL_cl_leivant")
-leave open whether it holds in `PL_nat`.
+rule it out in both neighboring logics.
 
 The [soundness of iGL](../Incomplete/Int/Modal.lean#L177-L179 "lean:Incomplete.IModal.iGL_bsound")
 also [extends beyond the bounded fragment](../Incomplete/Int/Modal.lean#L183-L186 "lean:Incomplete.IModal.iGL_sound")

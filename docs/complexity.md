@@ -1,5 +1,12 @@
 # Unprovable bounds on program length
 
+This guide covers Chaitin's incompleteness theorem and Kolmogorov
+complexity `K` via a universal primitive-recursive machine with an
+invariance bound. For full well-formed extensions of `natEnv` it proves
+unprovability under consistency and independence under halting soundness;
+for the bounded classical fragment `clEnv` it proves cofinite independence
+unconditionally.
+
 <!-- finding:complexity -->
 
 Fix any sufficiently large bit budget. For every sufficiently large
@@ -9,8 +16,9 @@ that claim.
 
 <!-- /finding -->
 
-The [statement](../comparator/Solution.lean#L40-L43 "lean:Headline.complexity")
-puts the bit budget first. For a fixed budget `L`, the
+The [challenge statement](../comparator/Challenge.lean#L25-L28 "lean:Headline.complexity")
+and [solution](../comparator/Solution.lean#L20-L23 "lean:Headline.complexity")
+put the bit budget first. For a fixed budget `L`, the
 [proof](../Incomplete/Chaitin.lean#L206-L209 "lean:Incomplete.chaitin_cofinite")
 combines two facts. Counting limits how many numbers can have short
 descriptions. A proof search limits what the theory can say about
