@@ -94,6 +94,7 @@ public import Incomplete.Chaitin
 public import Incomplete.Modal.Int
 public import Incomplete.Int.Modal
 public import Incomplete.Int.Gluing
+public import Incomplete.Int.Omega
 public import Incomplete.Int.Friedman
 public import Incomplete.Int.Bimodal
 public import Incomplete.Int.CertRules

@@ -1,0 +1,12 @@
+{
+  "challenge_module": "comparator.Challenge",
+  "solution_module": "comparator.Solution",
+  "enable_nanoda": true,
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "theorem_names": [
+    "Headline.omega",
+    "Headline.stack_order",
+    "Headline.finite_test",
+    "Headline.complexity"
+  ]
+}

@@ -17,7 +17,6 @@ in
   perSystem =
     { pkgs, ... }:
     let
-      python = pkgs.python3.withPackages (ps: [ ps.markdown-it-py ]);
       treefmt = inputs.treefmt-nix.lib.evalModule pkgs {
         projectRootFile = "flake.nix";
 
@@ -52,13 +51,6 @@ in
               ];
               includes = [ "*.jl" ];
             };
-
-            lean-anchors = {
-              command = "${python}/bin/python3";
-              options = [ "${./lean-anchors.py}" ];
-              includes = [ "*.md" ];
-              priority = 0;
-            };
           };
         };
 
@@ -72,10 +64,8 @@ in
           #
           # `number` keeps ordered lists counting; without it every item is
           # rewritten to "1.", which reads badly in files consumed as raw text.
-          # Runs after lean-anchors so table widths settle in one pass.
           mdformat = {
             enable = true;
-            priority = 1;
             plugins = ps: [
               ps.mdformat-front-matters
               ps.mdformat-gfm
@@ -150,9 +140,6 @@ in
       #
       # Without arguments a project that owns only part of its tree formats
       # just that part, from the repo root so the paths resolve.
-      # lean-anchors output depends on the Lean sources each Markdown file
-      # links into, which treefmt's per-file cache cannot see, so the cache is
-      # off.
       formatter = pkgs.writeShellScriptBin "treefmt" (
         ''
           set -euo pipefail
@@ -171,7 +158,7 @@ in
           fi
         ''
         + ''
-          exec ${treefmt.config.build.wrapper}/bin/treefmt --walk "$walk" --no-cache "$@"
+          exec ${treefmt.config.build.wrapper}/bin/treefmt --walk "$walk" "$@"
         ''
       );
 

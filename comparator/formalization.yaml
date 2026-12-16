@@ -1,0 +1,21 @@
+version: "v0.3"
+project:
+  name: incomplete
+  authors: [typh]
+  license: Apache-2.0
+sources:
+  - title: When changing the proof checker changes the logic
+    id: docs/constructive.md
+  - title: Incompleteness and the proof checker
+    id: docs/incompleteness.md
+  - title: Löb, Solovay and the logic of provability
+    id: docs/provability.md
+  - title: Unprovable bounds on program length
+    id: docs/complexity.md
+status:
+  scope: The solutions to comparator/Challenge.lean relative to its imported Incomplete modules
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  description: AI-assisted formalization and documentation
+review:
+  status: self-assessed

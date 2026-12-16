@@ -201,4 +201,15 @@ theorem chaitin_unconditional :
        (fun _ _ h1 h2 => clEnv_bconsistent (brefute h1 h2)) L hL,
      fun _ h => bcomplex_irrefutable h⟩⟩
 
+/-- For each sufficiently high complexity bound, the claim is true and
+undecidable in the bounded classical theory for all but finitely many inputs. -/
+theorem chaitin_cofinite :
+    ∃ c, ∀ L, c ≤ L → ∃ N, ∀ n, N ≤ n →
+      L < K n ∧ ¬BProvable clEnv (Complex L n) ∧
+      ¬BProvable clEnv (halts cplxM (PR.pair L n)) := by
+  obtain ⟨c, hc⟩ := chaitin_unconditional
+  refine ⟨c, fun L hL => ?_⟩
+  obtain ⟨N, hN⟩ := K_eventually L
+  exact ⟨N, fun n hn => ⟨hN n hn, (hc L hL).1 n, (hc L hL).2 n (hN n hn)⟩⟩
+
 end Incomplete

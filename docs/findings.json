@@ -1,0 +1,62 @@
+{
+  "digest": "96d4a4d704c698afa5d77adaa0ab183d579de8921d4980d15b487a7d04081aa6",
+  "findings": {
+    "collapse": {
+      "kind": "theorem",
+      "evidence": {
+        "Incomplete.CheckerStack.equivalent_iff": "Incomplete/Int/CheckerStack.lean"
+      },
+      "uses": [],
+      "direct": ["stacks"],
+      "page": "README.md"
+    },
+    "complexity": {
+      "kind": "theorem",
+      "evidence": {
+        "Headline.complexity": "comparator/Solution.lean"
+      },
+      "uses": [],
+      "direct": [],
+      "page": "docs/complexity.md"
+    },
+    "levels": {
+      "kind": "theorem",
+      "evidence": {
+        "Headline.finite_test": "comparator/Solution.lean",
+        "Incomplete.btr_iff_lim": "Incomplete/BProvLogic.lean"
+      },
+      "uses": [],
+      "direct": [],
+      "page": "docs/provability.md"
+    },
+    "omega": {
+      "kind": "theorem",
+      "evidence": {
+        "Headline.omega": "comparator/Solution.lean"
+      },
+      "uses": [],
+      "direct": [],
+      "page": "docs/incompleteness.md"
+    },
+    "rosser": {
+      "kind": "theorem",
+      "evidence": {
+        "Incomplete.incomplete_rosser": "Incomplete/Rosser.lean"
+      },
+      "uses": [],
+      "direct": [],
+      "page": "docs/incompleteness.md"
+    },
+    "stacks": {
+      "kind": "theorem",
+      "evidence": {
+        "Headline.stack_order": "comparator/Solution.lean",
+        "Incomplete.CheckerStack.classical_entails_iff": "Incomplete/Int/CheckerStack.lean",
+        "Incomplete.CheckerStack.entails_iff": "Incomplete/Int/CheckerStack.lean"
+      },
+      "uses": [],
+      "direct": [],
+      "page": "docs/constructive.md"
+    }
+  }
+}

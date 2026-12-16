@@ -1,5 +1,6 @@
 name = "incomplete"
-version = "0.20.0"
+version = "0.21.0"
+license = "Apache-2.0"
 defaultTargets = ["Incomplete"]
 
 [[require]]
@@ -14,3 +15,7 @@ rev = "81dcc246046ce3a579e0ccdbab35a1798c719fd7"
 
 [[lean_lib]]
 name = "Incomplete"
+
+[[lean_lib]]
+name = "Headlines"
+roots = ["comparator.Challenge", "comparator.Solution"]
