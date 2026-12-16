@@ -446,21 +446,55 @@ theorem pair_lt_pair {a b a' b' : Nat} (h : a + b < a' + b') : pair a b < pair a
 /-- Twice the value of `a`. -/
 def dblC (a : PR) : PR := comp2 addC a a
 
+/-- Structural strong induction on `Nat`, without `WellFounded`. -/
+theorem strongInd {P : Nat → Prop} (h : ∀ n, (∀ m < n, P m) → P n) (n : Nat) : P n :=
+  go (n + 1) n (Nat.lt_succ_self n)
+where
+  go : ∀ fuel n, n < fuel → P n
+    | 0, _, hlt => absurd hlt (Nat.not_lt_zero _)
+    | fuel + 1, n, hlt => h n fun m hm => go fuel m (Nat.lt_of_lt_of_le hm (Nat.le_of_lt_succ hlt))
+
+/-- Fuel-indexed auxiliary for `numC` (structural recursion, no `WellFounded.fixF`). -/
+def numCAux : Nat → Nat → PR
+  | 0, _ => .zero
+  | fuel + 1, n =>
+    if n = 0 then .zero
+    else if n % 2 = 0 then dblC (numCAux fuel (n / 2)) else PR.succ (dblC (numCAux fuel (n / 2)))
+
 /-- The constant `n`, built in binary. -/
-def numC (n : Nat) : PR :=
-  if n = 0 then .zero
-  else if n % 2 = 0 then dblC (numC (n / 2)) else PR.succ (dblC (numC (n / 2)))
-termination_by n
-decreasing_by all_goals omega
+def numC (n : Nat) : PR := numCAux n n
+
+private theorem numCAux_eq : ∀ fuel n, n ≤ fuel → numCAux fuel n = numCAux n n
+  | 0, n, h => by obtain rfl : n = 0 := Nat.le_zero.1 h; rfl
+  | fuel + 1, n, h => by
+    cases n with
+    | zero => rfl
+    | succ m =>
+      have hdiv : (m + 1) / 2 ≤ m := by omega
+      simp only [numCAux, Nat.add_one_ne_zero, ↓reduceIte]
+      have h1 := numCAux_eq fuel ((m + 1) / 2) (Nat.le_trans hdiv (Nat.le_of_succ_le_succ h))
+      have h2 := numCAux_eq m ((m + 1) / 2) hdiv
+      rw [h1, h2]
+
+theorem numC_eq (n : Nat) :
+    numC n =
+      if n = 0 then .zero
+      else if n % 2 = 0 then dblC (numC (n / 2)) else PR.succ (dblC (numC (n / 2))) := by
+  cases n with
+  | zero => rfl
+  | succ m =>
+    have hdiv : (m + 1) / 2 ≤ m := by omega
+    simp only [numC, numCAux, Nat.add_one_ne_zero, ↓reduceIte]
+    rw [numCAux_eq m ((m + 1) / 2) hdiv]
 
 @[simp] theorem eval_numC (n : Nat) (ρ : Val) : (numC n).eval ρ = n := by
-  rw [numC]
+  refine strongInd (P := fun n => (numC n).eval ρ = n) (fun n ih => ?_) n
+  rw [numC_eq]
   split
   · subst_vars; rfl
-  have ih := eval_numC (n / 2) ρ
-  split <;> simp only [dblC, eval_succ, eval_comp2 addC_computes, ih] <;> omega
-termination_by n
-decreasing_by omega
+  · rename_i h0
+    have hih := ih (n / 2) (by omega)
+    split <;> simp only [dblC, eval_succ, eval_comp2 addC_computes, hih] <;> omega
 
 
 end PR

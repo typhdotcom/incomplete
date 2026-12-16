@@ -56,7 +56,7 @@ theorem bnd_dblC {a : PR} (h : bnd a = 0) : bnd (dblC a) = 0 := by
   simp only [dblC, comp2, bnd, h, this]; decide
 
 theorem bnd_numC (n : Nat) : bnd (numC n) = 0 := by
-  rw [numC]
+  rw [numC_eq]
   split
   · rfl
   have ih := bnd_numC (n / 2)

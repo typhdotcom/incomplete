@@ -112,12 +112,12 @@ theorem andDecl_generatedWF : andDecl.GeneratedWF natEnv := by
   · simp only [List.mem_singleton] at hp; subst hp; exact andRecTy_wf
   · simp only [List.mem_singleton] at hdf; subst hdf; exact andIota_wf
 
-theorem keptLiftBy_zero_inv (P : Nat → Prop) (A : VExpr) :
+theorem keptLiftBy_zero_inv (P : Nat → Bool) (A : VExpr) :
     VConstructor.strippedTypeBy P 0 A = A := by
   simp [VConstructor.strippedTypeBy, VConstructor.keptLiftBy, Lift.inv]
 
 theorem introTy_binders {ps Ds : List VExpr} {B : VExpr} (h : introTyE = .foralls (ps ++ Ds) B)
-    (hl : ps.length = 2) : ∀ (k : Nat) (D : VExpr), Ds[k]? = some D → D = .bvar 1 := by
+    (hl : ps.length = 2) : ∀ (k : Nat) (D : VExpr), List.getOpt Ds k = some D → D = .bvar 1 := by
   rcases ps with _ | ⟨p1, _ | ⟨p2, _ | ⟨p3, ps⟩⟩⟩ <;> simp at hl
   intro k D hD
   rcases Ds with _ | ⟨D1, _ | ⟨D2, _ | ⟨D3, Ds⟩⟩⟩
@@ -170,32 +170,34 @@ theorem andDecl_wf : andDecl.WF natEnv where
     · have hk' : k = 0 ∨ k = 1 := by simp [introC] at hk; omega
       rcases hk' with rfl | rfl
       · refine ⟨fun f hf => ?_, fun D f hD hf _ => ?_⟩
-        · simp only [introC, List.getElem?_cons_zero, Option.some.injEq] at hf
+        · simp only [introC, List.getOpt_cons_zero, Option.some.injEq] at hf
           subst hf
           simp only [VConstructor.keptFieldsBy, List.range_zero, List.filter_nil, List.map_nil,
             List.reverse_nil, List.nil_append, keptLiftBy_zero_inv]
           exact h1
-        · simp only [introC, List.getElem?_cons_zero, Option.some.injEq] at hD hf
+        · simp only [introC, List.getOpt_cons_zero, Option.some.injEq] at hD hf
           subst hD hf
           simp only [VConstructor.keptFieldsBy, List.range_zero, List.filter_nil, List.map_nil,
             List.reverse_nil, List.nil_append, keptLiftBy_zero_inv]
           exact ⟨_, h1⟩
-      · have key : ∀ f : VField, introC.fields[1]? = some f →
+      · have key : ∀ f : VField, List.getOpt introC.fields 1 = some f →
             andEnvT.HasType 0 ((introC.keptFieldsBy P 1).reverse ++ [.sort .zero, .sort .zero])
               (VConstructor.strippedTypeBy P 1 f.type) (.sort f.level) := by
           intro f hf
-          simp only [introC, List.getElem?_cons_succ, List.getElem?_cons_zero,
+          simp only [introC, List.getOpt_cons_succ, List.getOpt_cons_zero,
             Option.some.injEq] at hf
           subst hf
-          by_cases hP : P 0
-          · simp [VConstructor.keptFieldsBy, VConstructor.strippedTypeBy,
+          cases hP : P 0 with
+          | true =>
+            simp [VConstructor.keptFieldsBy, VConstructor.strippedTypeBy,
               VConstructor.keptLiftBy, hP, Lift.inv]
             exact h0
-          · simp [VConstructor.keptFieldsBy, VConstructor.strippedTypeBy,
+          | false =>
+            simp [VConstructor.keptFieldsBy, VConstructor.strippedTypeBy,
               VConstructor.keptLiftBy, hP, Lift.inv, introC]
             exact h2
         refine ⟨key, fun D f hD hf _ => ?_⟩
-        simp only [introC, List.getElem?_cons_succ, List.getElem?_cons_zero,
+        simp only [introC, List.getOpt_cons_succ, List.getOpt_cons_zero,
           Option.some.injEq] at hD hf
         subst hD
         have := key f (by simp [introC, hf])

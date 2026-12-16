@@ -82,8 +82,9 @@ structure Deciders where
 
 def equivs (eq : VLevel → VLevel → Bool) : List VLevel → List VLevel → Bool
   | [], [] => true
+  | [], _ :: _ => false
+  | _ :: _, [] => false
   | a :: as, b :: bs => eq a b && equivs eq as bs
-  | _, _ => false
 
 /-- Whether a projection is allowed. -/
 def projOK (d : VInductDecl) (c : VConstructor) (ls : List VLevel) (k : Nat) : Bool :=
@@ -91,24 +92,31 @@ def projOK (d : VInductDecl) (c : VConstructor) (ls : List VLevel) (k : Nat) : B
 
 /-- The single constructor of the `t`th type of `d`. -/
 def singleCtor (d : VInductDecl) (t : Nat) : Option (VInductiveType × VConstructor) :=
-  match d.types[t]? with
+  match List.getOpt d.types t with
   | some T => match T.ctors with
-    | [c] => some (T, c)
-    | _ => none
+    | [] => none
+    | c :: rest => match rest with
+      | [] => some (T, c)
+      | _ :: _ => none
   | none => none
 
 theorem singleCtor_spec {d : VInductDecl} {t : Nat} {T : VInductiveType} {c : VConstructor}
-    (h : singleCtor d t = some (T, c)) : d.types[t]? = some T ∧ T.ctors = [c] := by
+    (h : singleCtor d t = some (T, c)) : List.getOpt d.types t = some T ∧ T.ctors = [c] := by
   unfold singleCtor at h
-  split at h
-  · rename_i T' hT
-    split at h
-    · cases h; exact ⟨hT, ‹_›⟩
-    · cases h
-  · cases h
+  cases hT : List.getOpt d.types t with
+  | none => rw [hT] at h; cases h
+  | some T' =>
+    rw [hT] at h; dsimp only at h
+    cases hc : T'.ctors with
+    | nil => rw [hc] at h; cases h
+    | cons c' rest =>
+      rw [hc] at h; dsimp only at h
+      cases rest with
+      | nil => cases h; exact ⟨rfl, hc⟩
+      | cons _ _ => cases h
 
 theorem singleCtor_of {d : VInductDecl} {t : Nat} {T : VInductiveType} {c : VConstructor}
-    (hT : d.types[t]? = some T) (hc : T.ctors = [c]) : singleCtor d t = some (T, c) := by
+    (hT : List.getOpt d.types t = some T) (hc : T.ctors = [c]) : singleCtor d t = some (T, c) := by
   simp [singleCtor, hT, hc]
 
 noncomputable def Cert.check (env : VEnv) (U : Nat) (K : Deciders) : Cert → Bool
@@ -146,7 +154,7 @@ noncomputable def Cert.check (env : VEnv) (U : Nat) (K : Deciders) : Cert → Bo
   | projDF j s k ls AsR IR AsR' IR' u e e' c₁ c₂ c₃ =>
     match env.inducts s with
     | some (d, t) => match singleCtor d t with
-      | some (T, c) => match c.fields[k]? with
+      | some (T, c) => match List.getOpt c.fields k with
         | some f => decide ((∀ l ∈ ls, l.WF U) ∧ ls.length = d.uvars ∧
             AsR.length = d.params.length ∧ IR.length = T.indices.length ∧
             AsR'.length = d.params.length ∧ IR'.length = T.indices.length ∧
@@ -163,10 +171,10 @@ noncomputable def Cert.check (env : VEnv) (U : Nat) (K : Deciders) : Cert → Bo
   | projIota j s k ls AsR fsR IR c₁ c₂ c₃ =>
     match env.inducts s with
     | some (d, t) => match singleCtor d t with
-      | some (T, c) => match c.fields[k]? with
+      | some (T, c) => match List.getOpt c.fields k with
         | some f => decide ((∀ l ∈ ls, l.WF U) ∧ ls.length = d.uvars ∧
             AsR.length = d.params.length ∧ fsR.length = c.fields.length ∧
-            IR.length = T.indices.length ∧ fsR.reverse[k]? = some j.e2 ∧
+            IR.length = T.indices.length ∧ List.getOpt fsR.reverse k = some j.e2 ∧
             j = ⟨j.Γ, .proj s k (.appN (.const c.name ls) (AsR.reverse ++ fsR.reverse)), j.e2,
               c.projType ls s k AsR.reverse (.appN (.const c.name ls) (AsR.reverse ++ fsR.reverse))⟩ ∧
             c₁.j = ⟨j.Γ, .appN (.const c.name ls) (AsR.reverse ++ fsR.reverse),
@@ -275,7 +283,7 @@ theorem Cert.check_sound {env : VEnv} {U : Nat} {K : Deciders} (hK : K.Spec env 
   | projDF j s k ls AsR IR AsR' IR' u e e' c₁ c₂ c₃ ih₁ ih₂ ih₃ =>
     rcases hs : env.inducts s with _ | ⟨⟨d, t⟩⟩ <;> simp only [check, hs, Bool.false_eq_true] at h
     rcases hsc : singleCtor d t with _ | ⟨⟨T, c⟩⟩ <;> simp only [hsc, Bool.false_eq_true] at h
-    rcases hf : c.fields[k]? with _ | f <;> simp only [hf, Bool.false_eq_true] at h
+    rcases hf : List.getOpt c.fields k with _ | f <;> simp only [hf, Bool.false_eq_true] at h
     obtain ⟨hT, hc⟩ := singleCtor_spec hsc
     simp only [Bool.and_eq_true, decide_eq_true_eq, projOK] at h
     obtain ⟨⟨⟨⟨⟨w, hl, ha, hi, ha', hi', hj, h1, h2, h3⟩, hp⟩, k1⟩, k2⟩, k3⟩ := h
@@ -287,7 +295,7 @@ theorem Cert.check_sound {env : VEnv} {U : Nat} {K : Deciders} (hK : K.Spec env 
   | projIota j s k ls AsR fsR IR c₁ c₂ c₃ ih₁ ih₂ ih₃ =>
     rcases hs : env.inducts s with _ | ⟨⟨d, t⟩⟩ <;> simp only [check, hs, Bool.false_eq_true] at h
     rcases hsc : singleCtor d t with _ | ⟨⟨T, c⟩⟩ <;> simp only [hsc, Bool.false_eq_true] at h
-    rcases hf : c.fields[k]? with _ | f <;> simp only [hf, Bool.false_eq_true] at h
+    rcases hf : List.getOpt c.fields k with _ | f <;> simp only [hf, Bool.false_eq_true] at h
     obtain ⟨hT, hc⟩ := singleCtor_spec hsc
     simp only [Bool.and_eq_true, decide_eq_true_eq, projOK] at h
     obtain ⟨⟨⟨⟨⟨w, hl, ha, hfl, hi, hk, hj, h1, h2, h3⟩, hp⟩, k1⟩, k2⟩, k3⟩ := h

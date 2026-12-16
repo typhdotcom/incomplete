@@ -91,7 +91,7 @@ theorem levNum_succ (m : Nat) (val : Nat → Nat) (hv : ∀ c ≤ m, val c = lev
   have h4 : m / 4 ≤ m := Nat.div_le_self _ _
   rw [hv _ h4, hv _ (Nat.le_trans (unpair1_le _) h4), hv _ (Nat.le_trans (unpair2_le _) h4)]
   simp only [levNum]
-  rw [decLevel]
+  rw [decLevel_succ]
   split
   · simp only [VLevel.WF, VLevel.eval]; split <;> simp_all
   split
@@ -110,7 +110,7 @@ theorem levF_eq (n : Nat) : cov levF n = levNum n := by
     rw [nthN_histN levF n c hc, levF_eq c]
   rw [cov]
   cases n with
-  | zero => simp [levF, levStep, val2, eval_var, levNum, decLevel, VLevel.WF, VLevel.eval]
+  | zero => simp [levF, levStep, val2, eval_var, levNum, decLevel_zero, VLevel.WF, VLevel.eval]
   | succ m =>
     rw [levNum_succ m (fun c => nthN (histN levF (m + 1)) (m + 1 - 1 - c))
       (fun c hc => hv c (Nat.lt_succ_of_le hc))]

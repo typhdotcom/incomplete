@@ -94,7 +94,7 @@ theorem eval_projsP (k S E R0 : PR) (ρ : Val) (s : Name) (e : VExpr) (R0' : Lis
 theorem projType_num (c : VConstructor) (ls : List VLevel) (s : Name) (k : Nat)
     (AsR : List VExpr) (e : VExpr) :
     encExpr (c.projType ls s k AsR.reverse e) =
-      substNum (encExpr (((c.fields[k]?.map VField.type).getD default).instL ls))
+      substNum (encExpr (((List.getOpt c.fields k |>.map VField.type).getD default).instL ls))
         (encList encExpr ((VExpr.projs s k e).reverse ++ AsR)) 0 := by
   simp only [VConstructor.projType, substNum, decExpr_enc, decList_enc decExpr_enc,
     consList_eq_listS, List.reverse_append, List.reverse_reverse]

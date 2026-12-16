@@ -4,6 +4,7 @@ public import Incomplete.Int.Modal
 public import Incomplete.ClEnv
 import all Lean.Level
 import all Init.Prelude
+meta import Lean.Elab.Command
 
 /-!
 # Constructive Friedman $A$-translation for `BDefEq clEnv → BDefEq natEnv`
@@ -554,7 +555,7 @@ theorem bdefeq_sorts_ok {Γ : List VExpr} {e₁ e₂ T : VExpr} (H : BDefEq clEn
       have hlw : l.WF 0 := w l (by simp)
       have hle1 : l.eval [] ≤ 1 := hle l (by simp)
       refine ⟨trivial, trivial, ?_⟩
-      simp [recTy, motiveTy, zeroTy, succTy, nat, zero, succ, VExpr.instL, VLevel.inst, List.getD,
+      simp [recTy, motiveTy, zeroTy, succTy, nat, zero, succ, VExpr.instL, VLevel.inst,
         SortsOK, hlw, hle1]
     · exact ⟨trivial, trivial, by simp [VExpr.instL, nat, SortsOK]⟩
     · exact ⟨trivial, trivial, by simp [VExpr.instL, nat, SortsOK]⟩
@@ -612,13 +613,13 @@ theorem bdefeq_sorts_ok {Γ : List VExpr} {e₁ e₂ T : VExpr} (H : BDefEq clEn
       have hle1 : l.eval [] ≤ 1 := hle l (by simp)
       refine ⟨?_, ?_, ?_⟩ <;>
         simp [iotaSucc, VExpr.lams, VExpr.foralls, VExpr.appN, recC, motiveTy, zeroTy, succTy,
-          nat, zero, succ, VExpr.instL, VLevel.inst, List.getD, SortsOK, hlw, hle1]
+          nat, zero, succ, VExpr.instL, VLevel.inst, SortsOK, hlw, hle1]
     · obtain ⟨l, rfl⟩ : ∃ l, ls = [l] := match ls, hlen with | [l], _ => ⟨l, rfl⟩
       have hlw : l.WF 0 := w l (by simp)
       have hle1 : l.eval [] ≤ 1 := hle l (by simp)
       refine ⟨?_, ?_, ?_⟩ <;>
         simp [iotaZero, VExpr.lams, VExpr.foralls, VExpr.appN, recC, motiveTy, zeroTy, succTy,
-          nat, zero, succ, VExpr.instL, VLevel.inst, List.getD, SortsOK, hlw, hle1]
+          nat, zero, succ, VExpr.instL, VLevel.inst, SortsOK, hlw, hle1]
 
 /-- Every `BDefEq clEnv` judgment preserves `flevel`, and `flevel e + 1 = flevel T`. -/
 theorem bdefeq_flevel {Γ : List VExpr} {e₁ e₂ T : VExpr} (H : BDefEq clEnv Γ e₁ e₂ T) :
@@ -1341,14 +1342,14 @@ theorem er_sound {A : VExpr} (hA : BDefEq natEnv [] A A (.sort .zero))
     have ⟨_, hp⟩ := bdefeq_flevel H₁ hγ
     have ⟨_, hh⟩ := bdefeq_flevel H₂ hγ
     simp only [flevel, VLevel.eval] at hp
-    omega
+    exact False.elim (by omega)
   | @extra df ls Γ hd w hlen hle =>
     intro γ _ h1
     rcases natEnv_defeq hd with rfl | rfl
     · obtain ⟨l, rfl⟩ : ∃ l, ls = [l] := match ls, hlen with | [l], _ => ⟨l, rfl⟩
       have hl1 : l.eval [] = 1 := by
         have hle1 : l.eval [] ≤ 1 := hle l (by simp)
-        simp [flevel, iotaSucc, VExpr.lams, VExpr.appN, recC, VExpr.instL, VLevel.inst, List.getD] at h1
+        simp [flevel, iotaSucc, VExpr.lams, VExpr.appN, recC, VExpr.instL, VLevel.inst] at h1
         omega
       obtain ⟨hL, hR, hT⟩ := er_iotaSucc_one (A := A) hl1 γ
       rw [hL, hR, hT]
@@ -1356,7 +1357,7 @@ theorem er_sound {A : VExpr} (hA : BDefEq natEnv [] A A (.sort .zero))
     · obtain ⟨l, rfl⟩ : ∃ l, ls = [l] := match ls, hlen with | [l], _ => ⟨l, rfl⟩
       have hl1 : l.eval [] = 1 := by
         have hle1 : l.eval [] ≤ 1 := hle l (by simp)
-        simp [flevel, iotaZero, VExpr.lams, VExpr.appN, recC, VExpr.instL, VLevel.inst, List.getD] at h1
+        simp [flevel, iotaZero, VExpr.lams, VExpr.appN, recC, VExpr.instL, VLevel.inst] at h1
         omega
       obtain ⟨hL, hR, hT⟩ := er_iotaZero_one (A := A) hl1 γ
       rw [hL, hR, hT]
@@ -2372,7 +2373,7 @@ private theorem TyOK_recTy {A : VExpr} (hA : BDefEq natEnv [] A A (.sort .zero))
         .forallE (.forallE nat (.sort l))
           (.forallE (.app (.bvar 0) zero)
             (.forallE sE (.forallE nat (.app (.bvar 3) (.bvar 0))))) := by
-      simp [recTy, motiveTy, zeroTy, succTy, VExpr.instL, VLevel.inst, List.getD, sE, nat, zero, succ]
+      simp [recTy, motiveTy, zeroTy, succTy, VExpr.instL, VLevel.inst, sE, nat, zero, succ]
     rw [hrec_inst]
     have hflM : flevel γ (.forallE nat (.sort l)) - 1 = 1 := by simp [flevel, hl0]
     have hflZ : flevel (1 :: γ) (.app (.bvar 0) zero) - 1 = 0 := by simp [flevel, List.getD]
@@ -2425,17 +2426,17 @@ private theorem TyOK_iotaZero {A : VExpr} (hA : BDefEq natEnv [] A A (.sort .zer
           .lam (.forallE nat (.sort l)) (.lam (.app (.bvar 0) zero) (.lam sE
             (.app (.app (.app (.app (.const ``Nat.rec [l]) (.bvar 2)) (.bvar 1)) (.bvar 0)) zero))) := by
         simp [iotaZero, VExpr.lams, VExpr.appN, recC, motiveTy, zeroTy, succTy, VExpr.instL,
-          VLevel.inst, List.getD, sE, nat, zero, succ]
+          VLevel.inst, sE, nat, zero, succ]
       rw [hlhs]
       refine ⟨hM, ?_⟩; rw [hflM]; refine ⟨hZ, ?_⟩; rw [hflZ]; exact ⟨hS, ⟨⟨⟨⟨trivial, trivial⟩, trivial⟩, trivial⟩, trivial⟩⟩
     · have hrhs : iotaZero.rhs.instL [l] =
           .lam (.forallE nat (.sort l)) (.lam (.app (.bvar 0) zero) (.lam sE (.bvar 1))) := by
-        simp [iotaZero, VExpr.lams, motiveTy, zeroTy, succTy, VExpr.instL, VLevel.inst, List.getD, sE, nat, zero, succ]
+        simp [iotaZero, VExpr.lams, motiveTy, zeroTy, succTy, VExpr.instL, VLevel.inst, sE, nat, zero, succ]
       rw [hrhs]
       refine ⟨hM, ?_⟩; rw [hflM]; refine ⟨hZ, ?_⟩; rw [hflZ]; exact ⟨hS, trivial⟩
     · have hty : iotaZero.type.instL [l] =
           .forallE (.forallE nat (.sort l)) (.forallE (.app (.bvar 0) zero) (.forallE sE (.app (.bvar 2) zero))) := by
-        simp [iotaZero, VExpr.foralls, motiveTy, zeroTy, succTy, VExpr.instL, VLevel.inst, List.getD, sE, nat, zero, succ]
+        simp [iotaZero, VExpr.foralls, motiveTy, zeroTy, succTy, VExpr.instL, VLevel.inst, sE, nat, zero, succ]
       rw [hty]
       refine ⟨hM, ?_, ?_⟩
       · rw [hflM]; refine ⟨hZ, ?_, ?_⟩
@@ -2490,7 +2491,7 @@ private theorem TyOK_iotaSucc {A : VExpr} (hA : BDefEq natEnv [] A A (.sort .zer
           .lam (.forallE nat (.sort l)) (.lam (.app (.bvar 0) zero) (.lam sE (.lam nat
             (.app (.app (.app (.app (.const ``Nat.rec [l]) (.bvar 3)) (.bvar 2)) (.bvar 1)) (.app succ (.bvar 0)))))) := by
         simp [iotaSucc, VExpr.lams, VExpr.appN, recC, motiveTy, zeroTy, succTy, VExpr.instL,
-          VLevel.inst, List.getD, sE, nat, zero, succ]
+          VLevel.inst, sE, nat, zero, succ]
       rw [hlhs]
       refine ⟨hM, ?_⟩; rw [hflM]; refine ⟨hZ, ?_⟩; rw [hflZ]; refine ⟨hS, ?_⟩; rw [hflS]
       exact ⟨trivial, ⟨⟨⟨⟨trivial, trivial⟩, trivial⟩, trivial⟩, trivial, trivial⟩⟩
@@ -2499,14 +2500,14 @@ private theorem TyOK_iotaSucc {A : VExpr} (hA : BDefEq natEnv [] A A (.sort .zer
             (.app (.app (.bvar 1) (.bvar 0))
               (.app (.app (.app (.app (.const ``Nat.rec [l]) (.bvar 3)) (.bvar 2)) (.bvar 1)) (.bvar 0)))))) := by
         simp [iotaSucc, VExpr.lams, VExpr.appN, recC, motiveTy, zeroTy, succTy, VExpr.instL,
-          VLevel.inst, List.getD, sE, nat, zero, succ]
+          VLevel.inst, sE, nat, zero, succ]
       rw [hrhs]
       refine ⟨hM, ?_⟩; rw [hflM]; refine ⟨hZ, ?_⟩; rw [hflZ]; refine ⟨hS, ?_⟩; rw [hflS]
       exact ⟨trivial, ⟨⟨trivial, trivial⟩, ⟨⟨⟨⟨trivial, trivial⟩, trivial⟩, trivial⟩, trivial⟩⟩⟩
     · have hty : iotaSucc.type.instL [l] =
           .forallE (.forallE nat (.sort l)) (.forallE (.app (.bvar 0) zero)
             (.forallE sE (.forallE nat (.app (.bvar 3) (.app succ (.bvar 0)))))) := by
-        simp [iotaSucc, VExpr.foralls, motiveTy, zeroTy, succTy, VExpr.instL, VLevel.inst, List.getD, sE, nat, zero, succ]
+        simp [iotaSucc, VExpr.foralls, motiveTy, zeroTy, succTy, VExpr.instL, VLevel.inst, sE, nat, zero, succ]
       rw [hty]
       refine ⟨hM, ?_, ?_⟩
       · rw [hflM]; refine ⟨hZ, ?_, ?_⟩
@@ -2797,7 +2798,7 @@ theorem friedman_main {A : VExpr} (hA : BDefEq natEnv [] A A (.sort .zero))
       have hB'0 := bdefeq_sort_zero_of hvw (by omega) (hB_er.symm.trans hB_er)
       exact bdefeq_ctx_conv (Δ₁ := []) hX_conv hB'0
     refine ⟨⟨hD_ok, hB_ok, hB_prop⟩, ⟨hD'_ok, hB'_conv, hB'_prop⟩, trivial, fun h0 => ?_⟩
-    simp only [flevel] at h0; omega
+    simp only [flevel] at h0; exact False.elim (by omega)
   | @defeqDF Γ T₁ T₂ u e₁ e₂ H₁ H₂ ih₁ ih₂ =>
     intro γ hγ
     obtain ⟨_, hT₂_ok, _, _⟩ := ih₁ hγ
@@ -2900,7 +2901,7 @@ theorem friedman_main {A : VExpr} (hA : BDefEq natEnv [] A A (.sort .zero))
         have h := hT0.2.2 (by
           simp [VExpr.foralls, motiveTy, zeroTy, succTy, VExpr.instL, VLevel.inst,
             List.getD, flevel, nat, zero, succ, hl0])
-        simp only [VExpr.foralls, motiveTy, VExpr.instL, VLevel.inst, List.getD,
+        simp only [VExpr.foralls, motiveTy, VExpr.instL, VLevel.inst,
           fCtx, flevel, nat_instL, succ_instL] at h
         have hM_er' : er A [] (.forallE nat (.sort l)) = .forallE nat (.sort l) := hM_er
         have hflM : flevel [] (.forallE nat (.sort l)) - 1 = 1 := by simp [flevel, hl0]
@@ -2936,7 +2937,7 @@ theorem friedman_main {A : VExpr} (hA : BDefEq natEnv [] A A (.sort .zero))
         have h := hT0.2.2 (by
           simp [VExpr.foralls, motiveTy, zeroTy, succTy, VExpr.instL, VLevel.inst,
             List.getD, flevel, nat, zero, succ, hl0])
-        simp only [VExpr.foralls, motiveTy, VExpr.instL, VLevel.inst, List.getD,
+        simp only [VExpr.foralls, motiveTy, VExpr.instL, VLevel.inst,
           fCtx, flevel, nat_instL, zero_instL] at h
         have hflM : flevel [] (.forallE nat (.sort l)) - 1 = 1 := by simp [flevel, hl0]
         simpa [hflM, hM_er, hl0] using h
@@ -3315,5 +3316,13 @@ theorem bmarkov_rule_provC (T : PR) (P : VExpr)
 theorem bmarkov_rule_bprovN (P : VExpr)
     (h : BProvable natEnv (neg (neg (BProvN P)))) : BProvable natEnv (BProvN P) :=
   bmarkov_rule_provC (bchkT natT) P h
+
+run_cmd do
+  let env ← Lean.getEnv
+  for decl in [``Friedman.er_sound, ``Friedman.friedman_main, ``Friedman.friedman_closed] do
+    let some ci := env.find? decl | Lean.throwError m!"missing {decl}"
+    for u in ci.getUsedConstantsAsSet do
+      if u.toString.startsWith "Classical." then
+        Lean.throwError m!"{decl} directly references {u}"
 
 end Incomplete

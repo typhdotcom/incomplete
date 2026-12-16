@@ -864,7 +864,7 @@ private theorem motiveTyT_zero_eq :
     Thm env Γ (motiveTyT zero =ₒ numT (encExpr (motiveTy.instL [.zero]))) := by
   unfold motiveTyT motiveTy
   have h0 : encLevel .zero = 0 := rfl
-  simp only [VExpr.instL, VLevel.inst, List.getD, List.getElem?_cons_zero, Option.getD_some, nat_instL]
+  simp only [VExpr.instL, VLevel.inst, List.getOr_cons_zero, nat_instL]
   orw_ [numT_enc_forallE nat (.sort .zero), numT_enc_sort .zero]
   rw [h0]; orw_ [numT_lit 0]
 

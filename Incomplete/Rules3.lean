@@ -175,7 +175,7 @@ theorem eval_tmplL (x : PR) (ρ : Val) :
   | .max a b => by simp [tmplL, eval_tmplL x ρ a, eval_tmplL x ρ b, VLevel.inst, encLevel]
   | .imax a b => by simp [tmplL, eval_tmplL x ρ a, eval_tmplL x ρ b, VLevel.inst, encLevel]
   | .param i => by
-    simp only [tmplL, eval_nthC, eval_numC, VLevel.inst]
+    simp only [tmplL, eval_nthC, eval_numC, VLevel.inst, List.getOr_eq_getD]
     conv => lhs; rw [← encList_dec encLevel_dec (x.eval ρ)]
     rw [nthN_encList]
 
@@ -227,7 +227,7 @@ theorem decCert_constDF {n : Nat} (h : n % 16 = 4) :
     decCert n = .constDF (decJudg (fld 0 (n / 16))) (decName (fld 1 (n / 16)))
       (decConst (fld 2 (n / 16))) (decList decLevel (fld 3 (n / 16)))
       (decList decLevel (rest 4 (n / 16))) := by
-  rw [decCert]; simp [h]
+  rw [decCert_eq]; simp [h]
 
 /-- The judgment of `constDF`, as numbers. -/
 def constJ (jn N LS LS' A : Nat) : Prop :=
@@ -344,7 +344,7 @@ theorem constDFC_spec {R : Nat → Bool} (hR : R 4 = true) {ρ : Val} (h : ρ 0 
 theorem decCert_extra {n : Nat} (h : n % 16 = 12) :
     decCert n = .extra (decJudg (fld 0 (n / 16))) (decDefEq (fld 1 (n / 16)))
       (decList decLevel (rest 2 (n / 16))) := by
-  rw [decCert]; simp [h]
+  rw [decCert_eq]; simp [h]
 
 /-- The judgment of `extra` for the rule `d`, as numbers. -/
 def extraJ (jn : Nat) (d : VDefEq) (LS : Nat) : Prop :=

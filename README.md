@@ -75,7 +75,7 @@ The underlying judgment is the declarative specification of typing in
 primitive projections. The full judgment supports the
 [Rosser theorem](Incomplete/Rosser.lean#L448-L450 "lean:Incomplete.incomplete_rosser")
 under a consistency hypothesis. For the two bounded fragments above,
-a [set model](Incomplete/ModelSound.lean#L241 "lean:Incomplete.bconsistent")
+a [set model](Incomplete/ModelSound.lean#L239 "lean:Incomplete.bconsistent")
 supplies consistency. These results concern the specification.
 They do not verify Lean’s C++ kernel.
 

@@ -9,7 +9,7 @@ and which proofs its internal checker recognizes.
 
 Start with the natural numbers in [`natEnv`](../Incomplete/NatEnv.lean#L85 "lean:Incomplete.natEnv").
 Add double-negation elimination to get [`clEnv`](../Incomplete/ClEnv.lean#L22 "lean:Incomplete.clEnv").
-Both use the [bounded judgment](../Incomplete/Bounded.lean#L53 "lean:Incomplete.BProvable")
+Both use the [bounded judgment](../Incomplete/Bounded.lean#L55 "lean:Incomplete.BProvable")
 with sorts `Prop` and `Type` and no primitive projections. Write `⊥`
 for falsehood. Both theories can talk about both kinds of proof.
 
@@ -141,7 +141,7 @@ the constructive theory can prove that they transfer too.
 The key is the form of the sentence. [`ProvC S P`](../Incomplete/Obj/Loeb.lean#L29 "lean:Incomplete.ProvC")
 says some certificate passes the primitive recursive test `S` on the
 code of `P`. This is a Σ₁ sentence. A purely syntactic
-[Friedman translation](../Incomplete/Int/Friedman.lean#L3247-L3248 "lean:Incomplete.bsigma_conservative_provC")
+[Friedman translation](../Incomplete/Int/Friedman.lean#L3248-L3249 "lean:Incomplete.bsigma_conservative_provC")
 converts a classical proof of such a sentence into a constructive proof.
 The [internal compiler](../Incomplete/Int/ElimDNEMain.lean#L1120-L1130 "lean:Incomplete.ElimDNE.friedman_main_obj")
 lets the constructive theory [prove the transfer itself](../Incomplete/Int/ElimDNE.lean#L543-L544 "lean:Incomplete.bprov_cl_imp_nat_provC").
@@ -175,7 +175,7 @@ Changing just the theory proving the instances gives the
 **`iGL ⊊ PL_nat ⊊ PL_cl_natBox`**.
 
 The witnesses are two versions of Markov’s principle. From a constructive
-proof of `¬¬I P` one can [obtain a proof of `I P`](../Incomplete/Int/Friedman.lean#L3303-L3304 "lean:Incomplete.bmarkov_rule_provC").
+proof of `¬¬I P` one can [obtain a proof of `I P`](../Incomplete/Int/Friedman.lean#L3304-L3305 "lean:Incomplete.bmarkov_rule_provC").
 The constructive theory can even [formalize this rule](../Incomplete/Int/ElimDNE.lean#L647-L648 "lean:Incomplete.bmarkov_formalized")
 as `I(¬¬I P) → I(I P)`. A [finite Heyting modal algebra](../Incomplete/Modal/Int.lean#L231 "lean:Incomplete.IModal.not_iGL_markov_boxBot")
 refutes the corresponding formula in iGL at `P = ⊥`. Remove the outer

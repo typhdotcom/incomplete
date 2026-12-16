@@ -44,7 +44,7 @@ an empty conjunction. So no level can be dropped from the test.
 
 The precise setting is [`clEnv`](../Incomplete/ClEnv.lean#L22 "lean:Incomplete.clEnv"),
 the natural numbers with double-negation elimination. Its
-[bounded derivations](../Incomplete/Bounded.lean#L25 "lean:Incomplete.BDefEq")
+[bounded derivations](../Incomplete/Bounded.lean#L27 "lean:Incomplete.BDefEq")
 use `Prop` and `Type` and omit primitive projection rules. There is
 no bound on proof length. For a formula without propositional variables,
 called a *letterless* formula, Lean proves both readings of its row.

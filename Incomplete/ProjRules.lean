@@ -29,10 +29,10 @@ theorem inst_closed {ls : List VLevel} (h : ∀ l ∈ ls, l.WF 0) : ∀ l : VLev
   | .succ l => inst_closed h l
   | .max a b | .imax a b => ⟨inst_closed h a, inst_closed h b⟩
   | .param i => by
-    simp only [VLevel.inst, List.getD_eq_getElem?_getD]
-    cases hi : ls[i]? with
+    simp only [VLevel.inst, List.getOr]
+    cases hi : List.getOpt ls i with
     | none => trivial
-    | some l => exact h l (List.mem_of_getElem? hi)
+    | some l => exact h l (List.mem_of_getOpt hi)
 
 theorem neverZero_closed {l : VLevel} (h : l.WF 0) : l.IsNeverZero ↔ l.eval [] ≠ 0 :=
   ⟨fun hn => hn [], fun hn ls => by rw [VLevel.eval_closed h]; exact hn⟩
@@ -58,19 +58,19 @@ theorem eval_zeroC {LS : PR} {ρ : Val} {ls : List VLevel} (hL : LS.eval ρ = en
 noncomputable def earlierC (LS : PR) (c : VConstructor) (k : Nat) : Nat → PR
   | 0 => num 0
   | j + 1 => andz (earlierC LS c k j) <|
-    match c.fields[j]? with
+    match List.getOpt c.fields j with
     | some f => if c.Unused k j then num 0 else zeroC LS f.level
     | none => num 0
 
 /-- `0` exactly when the `k`th projection is allowed at the level list numbered by `LS`. -/
 noncomputable def paC (LS : PR) (d : VInductDecl) (c : VConstructor) (k : Nat) : PR :=
   ifz (zeroC LS d.level)
-    (andz (match c.fields[k]? with | some f => zeroC LS f.level | none => num 0) (earlierC LS c k k))
+    (andz (match List.getOpt c.fields k with | some f => zeroC LS f.level | none => num 0) (earlierC LS c k k))
     (num 0)
 
 theorem eval_earlierC {LS : PR} {ρ : Val} {ls : List VLevel} (hL : LS.eval ρ = encList encLevel ls)
     (h : ∀ l ∈ ls, l.WF 0) (c : VConstructor) (k : Nat) : ∀ m, (earlierC LS c k m).eval ρ = 0 ↔
-      ∀ j < m, ∀ f, c.fields[j]? = some f → f.level.inst ls ≈ .zero ∨ c.Unused k j
+      ∀ j < m, ∀ f, List.getOpt c.fields j = some f → f.level.inst ls ≈ .zero ∨ c.Unused k j
   | 0 => by simp [earlierC]
   | m + 1 => by
     rw [earlierC, eval_andz, ite01_eq_zero, eval_earlierC hL h c k m]
@@ -84,7 +84,7 @@ theorem eval_earlierC {LS : PR} {ρ : Val} {ls : List VLevel} (hL : LS.eval ρ =
         · exact .inl ((eval_zeroC hL h _).1 h2)
     · intro H
       refine ⟨fun j hj f hf => H j (by omega) f hf, ?_⟩
-      cases hf : c.fields[m]? with
+      cases hf : List.getOpt c.fields m with
       | none => rfl
       | some f =>
         simp only
@@ -111,7 +111,7 @@ theorem eval_paC {LS : PR} {ρ : Val} {ls : List VLevel} (hL : LS.eval ρ = encL
     · intro H
       obtain ⟨h1, h2⟩ := H hd'
       refine ⟨?_, h2⟩
-      cases hf : c.fields[k]? with
+      cases hf : List.getOpt c.fields k with
       | none => rfl
       | some f => exact (eval_zeroC hL h _).2 (h1 f hf)
   · rw [ite_eq_right hd]
@@ -137,7 +137,7 @@ theorem eval_allPaC {LS : PR} {ρ : Val} {ls : List VLevel} (hL : LS.eval ρ = e
 
 @[simp] theorem decExpr_const_num (a b : Nat) :
     decExpr (7 * pair a b + 2) = .const (decName a) (decList decLevel b) := by
-  rw [decExpr]; simp [tag_div]
+  rw [decExpr_eq]; simp [tag_div]
 
 theorem decList_decExpr_eq_iff {a : Nat} {L : List VExpr} : decList decExpr a = L ↔ a = encList encExpr L :=
   ⟨fun h => by rw [← h, encList_dec encExpr_dec], fun h => by rw [h, decList_enc decExpr_enc]⟩
@@ -148,7 +148,7 @@ theorem decCert_projEta {n : Nat} (h : n % 16 = 15) :
     decCert n = .projEta (decJudg (fld 0 (n / 16))) (decName (fld 1 (n / 16)))
       (decList decLevel (fld 2 (n / 16))) (decList decExpr (fld 3 (n / 16)))
       (decExpr (fld 4 (n / 16))) (decCert (fld 5 (n / 16))) (decCert (rest 6 (n / 16))) := by
-  rw [decCert]; simp [h]
+  rw [decCert_eq]; simp [h]
 
 /-- The `projEta` conditions for the type `T'` of `d` with single constructor `c`. -/
 def etaCond (T : Tables) (R : Nat → Bool) (d : VInductDecl) (T' : VInductiveType)
@@ -381,16 +381,16 @@ theorem eqzJ (J G A B C : PR) (ρ : Val) : (eqz J (judgC G A B C)).eval ρ = 0 �
 
 @[simp] theorem decExpr_proj_num (a b c : Nat) :
     decExpr (7 * pair a (pair b c) + 6) = .proj (decName a) b (decExpr c) := by
-  rw [decExpr]; simp [tag_div]
+  rw [decExpr_eq]; simp [tag_div]
 
 @[simp] theorem decExpr_sort_num (a : Nat) : decExpr (7 * a + 1) = .sort (decLevel a) := by
-  rw [decExpr]; simp [tag_div]
+  rw [decExpr_eq]; simp [tag_div]
 
 theorem decExpr_substNum (a R k : Nat) :
     decExpr (substNum a R k) = (decExpr a).subst ((listS (decList decExpr R)).liftN k) :=
   decExpr_enc _
 
-theorem projType_eq {c : VConstructor} {k : Nat} {f : VField} (hf : c.fields[k]? = some f)
+theorem projType_eq {c : VConstructor} {k : Nat} {f : VField} (hf : List.getOpt c.fields k = some f)
     (ls : List VLevel) (s : Name) (AsR : List VExpr) (e : VExpr) :
     c.projType ls s k AsR.reverse e =
       (f.type.instL ls).subst ((listS ((VExpr.projs s k e).reverse ++ AsR)).liftN 0) := by
@@ -401,9 +401,9 @@ theorem projType_eq {c : VConstructor} {k : Nat} {f : VField} (hf : c.fields[k]?
 
 /-- The value of `R.reverse[k]?` for a list of length `n > k`, read off its number. -/
 theorem getElem?_reverse_iff {L : List VExpr} {n k : Nat} (hn : L.length = n) (hk : k < n)
-    (y : VExpr) : L.reverse[k]? = some y ↔ nthN (encList encExpr L) (n - 1 - k) = encExpr y := by
+    (y : VExpr) : List.getOpt L.reverse k = some y ↔ nthN (encList encExpr L) (n - 1 - k) = encExpr y := by
   subst hn
-  rw [List.getElem?_reverse hk, List.getElem?_eq_getElem (by omega), nthN_encList_lt _ _ _ (by omega),
+  rw [List.getOpt_eq_getElem?, List.getElem?_reverse hk, List.getElem?_eq_getElem (by omega), nthN_encList_lt _ _ _ (by omega),
     Option.some.injEq]
   exact ⟨fun h => by rw [h], fun h => by rw [← decExpr_enc L[_], h, decExpr_enc]⟩
 
@@ -414,7 +414,7 @@ theorem decCert_projIota {n : Nat} (h : n % 16 = 14) :
       (decList decLevel (fld 3 (n / 16))) (decList decExpr (fld 4 (n / 16)))
       (decList decExpr (fld 5 (n / 16))) (decList decExpr (fld 6 (n / 16)))
       (decCert (fld 7 (n / 16))) (decCert (fld 8 (n / 16))) (decCert (rest 9 (n / 16))) := by
-  rw [decCert]; simp [h]
+  rw [decCert_eq]; simp [h]
 
 def iotaCond (T : Tables) (R : Nat → Bool) (d : VInductDecl) (T' : VInductiveType)
     (c : VConstructor) (k : Nat) (f : VField) (x : Nat) : Prop :=
@@ -426,7 +426,7 @@ def iotaCond (T : Tables) (R : Nat → Bool) (d : VInductDecl) (T' : VInductiveT
   let IR := decList decExpr (fld 6 x)
   ((∀ l ∈ ls, l.WF 0) ∧ ls.length = d.uvars ∧
     AsR.length = d.params.length ∧ fsR.length = c.fields.length ∧
-    IR.length = T'.indices.length ∧ fsR.reverse[k]? = some j.e2 ∧
+    IR.length = T'.indices.length ∧ List.getOpt fsR.reverse k = some j.e2 ∧
     j = ⟨j.Γ, .proj s k (.appN (.const c.name ls) (AsR.reverse ++ fsR.reverse)), j.e2,
       c.projType ls s k AsR.reverse (.appN (.const c.name ls) (AsR.reverse ++ fsR.reverse))⟩ ∧
     (decCert (fld 7 x)).j = ⟨j.Γ, .appN (.const c.name ls) (AsR.reverse ++ fsR.reverse),
@@ -443,7 +443,7 @@ noncomputable instance (T : Tables) (R : Nat → Bool) (d : VInductDecl) (T' : V
 def iotaCondT (T : Tables) (R : Nat → Bool) (x : Nat) : Prop :=
   match ilookup T.inducts (decName (fld 1 x)) with
   | some (d, t) => match singleCtor d t with
-    | some (T', c) => match c.fields[fld 2 x]? with
+    | some (T', c) => match List.getOpt c.fields (fld 2 x) with
       | some f => iotaCond T R d T' c (fld 2 x) f x
       | none => False
     | none => False
@@ -466,7 +466,7 @@ theorem certNum_projIota {R : Nat → Bool} (hR : R 14 = true) {n : Nat} (h : n 
   rcases o with _ | ⟨⟨T', c⟩⟩
   · simp
   simp only
-  generalize c.fields[fld 2 (n / 16)]? = o
+  generalize List.getOpt c.fields (fld 2 (n / 16)) = o
   rcases o with _ | f
   · simp
   simp only [iotaCond, Bool.and_eq_true, decide_eq_true_eq, projOK, childOK]
@@ -505,11 +505,11 @@ macro "proj_simp" : tactic => `(tactic| (simp only [eval_andz_zero, eqzJ]; simp 
 
 theorem eval_iotaEntryC {R : Nat → Bool} {ρ : Val} (h : ρ 0 % 16 = 14) (hv : HistOK T R ρ)
     (d : VInductDecl) (T' : VInductiveType) (c : VConstructor) (k : Nat) (f : VField)
-    (hf : c.fields[k]? = some f) :
+    (hf : List.getOpt c.fields k = some f) :
     (iotaEntryC d T' c k f).eval ρ = if iotaCond T R d T' c k f (ρ 0 / 16) then 0 else 1 := by
   unfold iotaEntryC
   refine eq_ite01 (andz_le _ _ _) ?_
-  have hk : k < c.fields.length := (List.getElem?_eq_some_iff.1 hf).1
+  have hk : k < c.fields.length := (List.getElem?_eq_some_iff.1 (by rwa [← List.getOpt_eq_getElem?])).1
   generalize hx : ρ 0 / 16 = x
   have hxx : xC.eval ρ = x := by rw [eval_xC, hx]
   have hLS : (fldC 3 xC).eval ρ = encList encLevel (decList decLevel (fld 3 x)) := by
@@ -521,7 +521,7 @@ theorem eval_iotaEntryC {R : Nat → Bool} {ρ : Val} (h : ρ 0 % 16 = 14) (hv :
   have k9 : (histAt (restC 9 xC)).eval ρ = certNum T R (rest 9 x) := by
     rw [eval_histAt, eval_restC, hxx, hv _ (hx ▸ rest_lt (by omega) 9)]
   have hn : ∀ L : Nat, (decList decExpr L).length = c.fields.length →
-      ((decList decExpr L).reverse[k]? = some (decExpr (fld 2 (fld 0 x))) ↔
+      (List.getOpt (decList decExpr L).reverse k = some (decExpr (fld 2 (fld 0 x))) ↔
         nthN L (c.fields.length - 1 - k) = fld 2 (fld 0 x)) := fun L hL => by
     rw [getElem?_reverse_iff hL hk, encList_dec encExpr_dec, encExpr_dec]
   by_cases hw : ∀ l ∈ decList decLevel (fld 3 x), l.WF 0
@@ -548,7 +548,7 @@ theorem decCert_projDF {n : Nat} (h : n % 16 = 13) :
       (decList decExpr (fld 7 (n / 16))) (decLevel (fld 8 (n / 16))) (decExpr (fld 9 (n / 16)))
       (decExpr (fld 10 (n / 16))) (decCert (fld 11 (n / 16))) (decCert (fld 12 (n / 16)))
       (decCert (rest 13 (n / 16))) := by
-  rw [decCert]; simp [h]
+  rw [decCert_eq]; simp [h]
 
 def dfCond (T : Tables) (R : Nat → Bool) (d : VInductDecl) (T' : VInductiveType)
     (c : VConstructor) (k : Nat) (f : VField) (x : Nat) : Prop :=
@@ -580,7 +580,7 @@ noncomputable instance (T : Tables) (R : Nat → Bool) (d : VInductDecl) (T' : V
 def dfCondT (T : Tables) (R : Nat → Bool) (x : Nat) : Prop :=
   match ilookup T.inducts (decName (fld 1 x)) with
   | some (d, t) => match singleCtor d t with
-    | some (T', c) => match c.fields[fld 2 x]? with
+    | some (T', c) => match List.getOpt c.fields (fld 2 x) with
       | some f => dfCond T R d T' c (fld 2 x) f x
       | none => False
     | none => False
@@ -603,7 +603,7 @@ theorem certNum_projDF {R : Nat → Bool} (hR : R 13 = true) {n : Nat} (h : n % 
   rcases o with _ | ⟨⟨T', c⟩⟩
   · simp
   simp only
-  generalize c.fields[fld 2 (n / 16)]? = o
+  generalize List.getOpt c.fields (fld 2 (n / 16)) = o
   rcases o with _ | f
   · simp
   simp only [dfCond, Bool.and_eq_true, decide_eq_true_eq, projOK, childOK]
@@ -638,7 +638,7 @@ noncomputable def dfEntryC (d : VInductDecl) (T' : VInductiveType) (c : VConstru
 
 theorem eval_dfEntryC {R : Nat → Bool} {ρ : Val} (h : ρ 0 % 16 = 13) (hv : HistOK T R ρ)
     (d : VInductDecl) (T' : VInductiveType) (c : VConstructor) (k : Nat) (f : VField)
-    (hf : c.fields[k]? = some f) :
+    (hf : List.getOpt c.fields k = some f) :
     (dfEntryC d T' c k f).eval ρ = if dfCond T R d T' c k f (ρ 0 / 16) then 0 else 1 := by
   unfold dfEntryC
   refine eq_ite01 (andz_le _ _ _) ?_
@@ -697,9 +697,9 @@ theorem projIotaC_spec {R : Nat → Bool} (hR : R 14 = true) {ρ : Val} (h : ρ 
   · rw [ite_eq_right (by simp [iotaCondT, hl, hs])]; rfl
   simp only [eval_fieldTab0]
   rcases hf : c.fields[fld 2 (ρ 0 / 16)]? with _ | f
-  · rw [ite_eq_right (by simp [iotaCondT, hl, hs, hf])]
-  · exact (eval_iotaEntryC h hv d T' c _ f hf).trans
-      (ite_iff (by simp only [iotaCondT, hl, hs, hf]) _ _)
+  · rw [ite_eq_right (by simp [iotaCondT, hl, hs, List.getOpt_eq_getElem?, hf])]
+  · exact (eval_iotaEntryC h hv d T' c _ f (by rwa [List.getOpt_eq_getElem?])).trans
+      (ite_iff (by simp only [iotaCondT, hl, hs, List.getOpt_eq_getElem?, hf]) _ _)
 
 theorem projDFC_spec {R : Nat → Bool} (hR : R 13 = true) {ρ : Val} (h : ρ 0 % 16 = 13)
     (hv : HistOK T R ρ) : (projDFC T).eval ρ = certNum T R (ρ 0) := by
@@ -711,8 +711,8 @@ theorem projDFC_spec {R : Nat → Bool} (hR : R 13 = true) {ρ : Val} (h : ρ 0 
   · rw [ite_eq_right (by simp [dfCondT, hl, hs])]; rfl
   simp only [eval_fieldTab0]
   rcases hf : c.fields[fld 2 (ρ 0 / 16)]? with _ | f
-  · rw [ite_eq_right (by simp [dfCondT, hl, hs, hf])]
-  · exact (eval_dfEntryC h hv d T' c _ f hf).trans
-      (ite_iff (by simp only [dfCondT, hl, hs, hf]) _ _)
+  · rw [ite_eq_right (by simp [dfCondT, hl, hs, List.getOpt_eq_getElem?, hf])]
+  · exact (eval_dfEntryC h hv d T' c _ f (by rwa [List.getOpt_eq_getElem?])).trans
+      (ite_iff (by simp only [dfCondT, hl, hs, List.getOpt_eq_getElem?, hf]) _ _)
 
 end Incomplete

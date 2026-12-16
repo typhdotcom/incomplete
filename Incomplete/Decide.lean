@@ -43,7 +43,7 @@ theorem imax_ne_zero (x y : Nat) : Lean.Nat.imax x y ≠ 0 ↔ y ≠ 0 := by
   · exact ⟨fun _ => ‹_›, fun h => (max_ne_zero x y).2 (.inr h)⟩
 
 theorem eval_ne_zero_iff (ns : List Nat) (l : VLevel) :
-    l.eval ns ≠ 0 ↔ nzAt (fun i => ns.getD i 0 != 0) l = true := by
+    l.eval ns ≠ 0 ↔ nzAt (fun i => List.getOr ns i 0 != 0) l = true := by
   induction l with
   | zero => simp [VLevel.eval, nzAt]
   | succ => simp [VLevel.eval, nzAt]
@@ -69,6 +69,11 @@ theorem isNeverZero_iff {l : VLevel} : l.IsNeverZero ↔ nzAt (fun _ => false) l
   refine ⟨fun h => ?_, fun h ns => (eval_ne_zero_iff ns l).2 (nzAt_mono (by simp) l h)⟩
   simpa using (eval_ne_zero_iff [] l).1 (h [])
 
+theorem getOr_replicate_lt {α : Type _} {a d : α} :
+    ∀ {M i}, i < M → List.getOr (List.replicate M a) i d = a
+  | _ + 1, 0, _ => rfl
+  | M + 1, i + 1, h => getOr_replicate_lt (M := M) (i := i) (Nat.lt_of_succ_lt_succ h)
+
 theorem exists_eval_ne_zero : ∀ {l : VLevel}, nzAt (fun _ => true) l = true →
     ∃ N, ∀ M, N ≤ M → l.eval (List.replicate M 1) ≠ 0
   | .succ _, _ => ⟨0, fun _ _ => by simp [VLevel.eval]⟩
@@ -83,8 +88,7 @@ theorem exists_eval_ne_zero : ∀ {l : VLevel}, nzAt (fun _ => true) l = true �
     obtain ⟨N, hN⟩ := exists_eval_ne_zero (l := b) h
     exact ⟨N, fun M hM => (imax_ne_zero _ _).2 (hN M hM)⟩
   | .param i, _ => ⟨i + 1, fun M hM => by
-    have : i < M := hM
-    simp [VLevel.eval, List.getD_eq_getElem?_getD, this]⟩
+    simp [VLevel.eval, getOr_replicate_lt hM]⟩
 
 theorem equiv_zero_iff {l : VLevel} : l ≈ .zero ↔ nzAt (fun _ => true) l = false := by
   rw [VLevel.equiv_def]
@@ -106,7 +110,8 @@ instance decEquivZero (l : VLevel) : Decidable (l ≈ .zero) := decidable_of_iff
 
 instance decSkips' (n : Nat) : ∀ (e : VExpr) (k : Nat), Decidable (e.Skips' n k)
   | .bvar _, _ => inferInstanceAs (Decidable (_ → _))
-  | .sort .., _ | .const .., _ => isTrue trivial
+  | .sort _, _ => isTrue trivial
+  | .const _ _, _ => isTrue trivial
   | .app f a, k => @instDecidableAnd _ _ (decSkips' n f k) (decSkips' n a k)
   | .lam t b, k => @instDecidableAnd _ _ (decSkips' n t k) (decSkips' n b (k + 1))
   | .forallE t b, k => @instDecidableAnd _ _ (decSkips' n t k) (decSkips' n b (k + 1))
@@ -122,7 +127,7 @@ instance decForallSome {α : Type _} (o : Option α) (p : α → Prop) [Decidabl
   | some a => decidable_of_iff (p a) (by simp)
 
 instance (c : VConstructor) (k j : Nat) : Decidable (c.Unused k j) :=
-  decidable_of_iff (∀ i, i < k + 1 → j < i → ∀ f, c.fields[i]? = some f → f.type.Skips 1 (i - 1 - j))
+  decidable_of_iff (∀ i, i < k + 1 → j < i → ∀ f, List.getOpt c.fields i = some f → f.type.Skips 1 (i - 1 - j))
     ⟨fun h i f hj hk hf => h i (Nat.lt_succ_of_le hk) hj f hf,
       fun h i hk hj f hf => h i f hj (Nat.le_of_lt_succ hk) hf⟩
 

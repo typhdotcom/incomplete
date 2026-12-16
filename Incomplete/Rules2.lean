@@ -33,7 +33,7 @@ variable {T : Tables}
 theorem decCert_eta {n : Nat} (h : n % 16 = 10) :
     decCert n = .eta (decJudg (fld 0 (n / 16))) (decExpr (fld 1 (n / 16)))
       (decExpr (fld 2 (n / 16))) (decExpr (fld 3 (n / 16))) (decCert (rest 4 (n / 16))) := by
-  rw [decCert]; simp [h]
+  rw [decCert_eq]; simp [h]
 
 def etaC : PR :=
   andz (eqz jC (judgC (fldC 0 jC)
@@ -86,10 +86,10 @@ theorem lookStep_computes : Computes2 lookStep lookF := by
 theorem lookF_eq : ∀ (Γ : List VExpr) (i : Nat),
     cov lookF (pair (encList encExpr Γ) i) = lookNum (encList encExpr Γ) i
   | [], i => by
-    rw [cov, lookF]; simp [lookStep, val2, eval_var, encList, lookNum, decList, lookupTy]
+    rw [cov, lookF]; simp [lookStep, val2, eval_var, encList, lookNum, decList_zero, lookupTy]
   | A :: Γ, 0 => by
     rw [cov, lookF]
-    simp [lookStep, val2, eval_var, encList, lookNum, decList, lookupTy, decList_enc decExpr_enc,
+    simp [lookStep, val2, eval_var, encList, lookNum, decList_succ, lookupTy, decList_enc decExpr_enc,
       decExpr_enc, liftNum]
   | A :: Γ, i + 1 => by
     have hlt : pair (encList encExpr Γ) i < pair (encList encExpr (A :: Γ)) (i + 1) := by
@@ -102,7 +102,7 @@ theorem lookF_eq : ∀ (Γ : List VExpr) (i : Nat),
       unpair2_pair, encList]
     simp only [Nat.add_sub_cancel, Nat.add_one_ne_zero, ite_false, unpair2_pair]
     rw [nthN_histN _ _ _ (by simpa [encList] using hlt), ih]
-    simp only [lookNum, decList, unpair1_pair, unpair2_pair, lookupTy,
+    simp only [lookNum, decList_succ, unpair1_pair, unpair2_pair, lookupTy,
       decList_enc decExpr_enc]
     cases lookupTy Γ i <;> simp [decExpr_enc, liftNum]
 
@@ -118,7 +118,7 @@ theorem lookC_computes : Computes2 lookC lookNum := by
 
 theorem decCert_bvar {n : Nat} (h : n % 16 = 0) :
     decCert n = .bvar (decJudg (fld 0 (n / 16))) (rest 1 (n / 16)) := by
-  rw [decCert]; simp [h]
+  rw [decCert_eq]; simp [h]
 
 def bvarC : PR :=
   andz (eqz (fldC 1 jC) (tagC 7 0 (restC 1 xC))) <|
@@ -163,7 +163,7 @@ theorem decCert_appDF {n : Nat} (h : n % 16 = 5) :
       (decExpr (fld 2 (n / 16))) (decExpr (fld 3 (n / 16))) (decExpr (fld 4 (n / 16)))
       (decExpr (fld 5 (n / 16))) (decExpr (fld 6 (n / 16))) (decCert (fld 7 (n / 16)))
       (decCert (rest 8 (n / 16))) := by
-  rw [decCert]; simp [h]
+  rw [decCert_eq]; simp [h]
 
 def appDFC : PR :=
   andz (eqz jC (judgC (fldC 0 jC) (tagC 7 3 (cpair (fldC 3 xC) (fldC 5 xC)))
@@ -200,7 +200,7 @@ theorem decCert_beta {n : Nat} (h : n % 16 = 9) :
     decCert n = .beta (decJudg (fld 0 (n / 16))) (decExpr (fld 1 (n / 16)))
       (decExpr (fld 2 (n / 16))) (decExpr (fld 3 (n / 16))) (decExpr (fld 4 (n / 16)))
       (decCert (fld 5 (n / 16))) (decCert (rest 6 (n / 16))) := by
-  rw [decCert]; simp [h]
+  rw [decCert_eq]; simp [h]
 
 def betaC : PR :=
   andz (eqz jC (judgC (fldC 0 jC)

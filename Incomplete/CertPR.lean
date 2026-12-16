@@ -103,7 +103,7 @@ def HistOK (T : Tables) (R : Nat → Bool) (ρ : Val) : Prop :=
 
 theorem decCert_symm {n : Nat} (h : n % 16 = 1) :
     decCert n = .symm (decJudg (fld 0 (n / 16))) (decCert (rest 1 (n / 16))) := by
-  rw [decCert]; simp [h]
+  rw [decCert_eq]; simp [h]
 
 def symmC : PR :=
   andz (eqz (childJC (restC 1 xC))
@@ -179,7 +179,7 @@ theorem decJudg_eq_iff (x : Nat) (J : Judg) : decJudg x = J ↔ x = encJudg J :=
 theorem decCert_trans {n : Nat} (h : n % 16 = 2) :
     decCert n = .trans (decJudg (fld 0 (n / 16))) (decExpr (fld 1 (n / 16)))
       (decCert (fld 2 (n / 16))) (decCert (rest 3 (n / 16))) := by
-  rw [decCert]; simp [h]
+  rw [decCert_eq]; simp [h]
 
 def transC : PR :=
   andz (eqz (childJC (fldC 2 xC)) (judgC (fldC 0 jC) (fldC 1 jC) (fldC 1 xC) (restC 3 jC))) <|
@@ -231,7 +231,7 @@ macro "conj_iff" : tactic => `(tactic| (constructor <;> intro h <;>
 theorem decCert_sortDF {n : Nat} (h : n % 16 = 3) :
     decCert n = .sortDF (decJudg (fld 0 (n / 16))) (decLevel (fld 1 (n / 16)))
       (decLevel (rest 2 (n / 16))) := by
-  rw [decCert]; simp [h]
+  rw [decCert_eq]; simp [h]
 
 def levAt (a : PR) : PR := push a levC
 
@@ -272,7 +272,7 @@ theorem decCert_lamDF {n : Nat} (h : n % 16 = 6) :
       (decExpr (fld 2 (n / 16))) (decExpr (fld 3 (n / 16))) (decExpr (fld 4 (n / 16)))
       (decExpr (fld 5 (n / 16))) (decExpr (fld 6 (n / 16))) (decCert (fld 7 (n / 16)))
       (decCert (rest 8 (n / 16))) := by
-  rw [decCert]; simp [h]
+  rw [decCert_eq]; simp [h]
 
 def lamDFC : PR :=
   andz (eqz jC (judgC (fldC 0 jC) (tagC 7 4 (cpair (fldC 2 xC) (fldC 4 xC)))
@@ -308,7 +308,7 @@ theorem decCert_forallEDF {n : Nat} (h : n % 16 = 7) :
       (decLevel (fld 2 (n / 16))) (decExpr (fld 3 (n / 16))) (decExpr (fld 4 (n / 16)))
       (decExpr (fld 5 (n / 16))) (decExpr (fld 6 (n / 16))) (decCert (fld 7 (n / 16)))
       (decCert (rest 8 (n / 16))) := by
-  rw [decCert]; simp [h]
+  rw [decCert_eq]; simp [h]
 
 def forallEDFC : PR :=
   andz (eqz jC (judgC (fldC 0 jC) (tagC 7 5 (cpair (fldC 3 xC) (fldC 5 xC)))
@@ -343,7 +343,7 @@ theorem decCert_defeqDF {n : Nat} (h : n % 16 = 8) :
     decCert n = .defeqDF (decJudg (fld 0 (n / 16))) (decLevel (fld 1 (n / 16)))
       (decExpr (fld 2 (n / 16))) (decExpr (fld 3 (n / 16))) (decCert (fld 4 (n / 16)))
       (decCert (rest 5 (n / 16))) := by
-  rw [decCert]; simp [h]
+  rw [decCert_eq]; simp [h]
 
 def defeqDFC : PR :=
   andz (eqz (restC 3 jC) (fldC 3 xC)) <|
@@ -375,7 +375,7 @@ theorem decCert_proofIrrel {n : Nat} (h : n % 16 = 11) :
     decCert n = .proofIrrel (decJudg (fld 0 (n / 16))) (decExpr (fld 1 (n / 16)))
       (decExpr (fld 2 (n / 16))) (decExpr (fld 3 (n / 16))) (decCert (fld 4 (n / 16)))
       (decCert (fld 5 (n / 16))) (decCert (rest 6 (n / 16))) := by
-  rw [decCert]; simp [h]
+  rw [decCert_eq]; simp [h]
 
 def proofIrrelC : PR :=
   andz (eqz jC (judgC (fldC 0 jC) (fldC 2 xC) (fldC 3 xC) (fldC 1 xC))) <|

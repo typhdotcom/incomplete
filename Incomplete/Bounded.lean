@@ -2,6 +2,8 @@ module
 
 public import Incomplete.CertNat
 public import Lean4Lean.Theory.Typing.Meta
+meta import Lean.Elab.Command
+meta import Lean.Util.CollectAxioms
 
 /-!
 # The fragment with sorts `Prop` and `Type`
@@ -350,5 +352,15 @@ theorem Cert.check_bcomplete {env : VEnv} {K : Deciders} (hK : K.Spec env 0)
       by simpa [leafOK] using fun l hl => And.intro (w l hl) (hb l hl), rfl⟩
     simp only [check, Bool.and_eq_true, decide_eq_true_eq]
     exact ⟨⟨trivial, w, hl⟩, (hK.defeq _).2 hd⟩
+
+run_cmd do
+  for decl in [``Lean4Lean.VEnv.IsDefEq, ``BDefEq] do
+    for ax in ← Lean.collectAxioms decl do
+      Lean.throwError m!"{decl} depends on {ax}"
+  for decl in [``Cert.check, ``Cert.check_sound, ``Cert.check_complete,
+      ``Cert.check_bsound, ``Cert.check_bcomplete] do
+    for ax in ← Lean.collectAxioms decl do
+      unless ax == ``propext || ax == ``Quot.sound do
+        Lean.throwError m!"{decl} depends on {ax}"
 
 end Incomplete

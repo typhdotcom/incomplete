@@ -2412,7 +2412,7 @@ theorem instL1LvlT_of_level : ∀ {l : VLevel}, l.WF 1 → ∀ (v : VLevel),
     unfold numT at iha ihb; orw_ [iha, ihb]
   | .param 0, _, v => by
     have h1 : encLevel (.param 0) = 4 := rfl
-    simp only [VLevel.inst, List.getD_cons_zero]
+    simp only [VLevel.inst, List.getOr_cons_zero]
     rw [h1]; have h4 := numT_lit (env := env) (Γ := Γ) 4
     have hp : lit 4 = param0Code := rfl
     rw [hp] at h4; orw_ [h4, instL1LvlT_param0]

@@ -1,5 +1,5 @@
 name = "incomplete"
-version = "0.21.0"
+version = "0.21.1"
 license = "Apache-2.0"
 defaultTargets = ["Incomplete"]
 
@@ -11,7 +11,7 @@ rev = "v4.37.0-rc1"
 [[require]]
 name = "lean4lean"
 git = "https://github.com/typhdotcom/lean4lean"
-rev = "81dcc246046ce3a579e0ccdbab35a1798c719fd7"
+rev = "65d0c3f2c3a492dbc192b5b0a2c784ba19e34b56"
 
 [[lean_lib]]
 name = "Incomplete"

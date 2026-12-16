@@ -35,8 +35,6 @@ theorem numT_judg_nil (e1 e2 A : VExpr) :
     Thm env Γ (numT (encJudg ⟨[], e1, e2, A⟩) =ₒ
       judgT zero (numT (encExpr e1)) (numT (encExpr e2)) (numT (encExpr A))) := by
   orw [numT_judg]
-  simp only [encList]
-  orw [numT_zero]
 
 theorem numT_tag7 {t : Nat} (ht : t < 7) (p : Nat) :
     Thm env Γ (numT (7 * p + t) =ₒ tagT 7 t (numT p)) := numT_tag (by decide) p t ht

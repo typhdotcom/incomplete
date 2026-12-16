@@ -41,8 +41,8 @@ A [certificate](../Incomplete/Cert.lean#L49 "lean:Incomplete.Cert") records
 an entire derivation tree, including the intermediate judgments of
 definitional equality. To check a conversion, the checker can follow
 the supplied derivation one rule at a time. The numbering is bijective.
-[Every number decodes to a tree](../Incomplete/Encode.lean#L421 "lean:Incomplete.encCert_dec")
-and [every tree survives encoding](../Incomplete/Encode.lean#L386 "lean:Incomplete.decCert_enc").
+[Every number decodes to a tree](../Incomplete/Encode.lean#L713 "lean:Incomplete.encCert_dec")
+and [every tree survives encoding](../Incomplete/Encode.lean#L678 "lean:Incomplete.decCert_enc").
 The checker still has to verify that the rules justify each judgment.
 
 [Every well-formed environment](../Incomplete/Extend.lean#L211 "lean:Lean4Lean.VEnv.WF.checkable")
@@ -59,37 +59,42 @@ expresses that existential claim inside the theory.
 
 The distinction between constructive and classical proofs concerns
 the theory being checked. Lean's own dependencies are a separate
-question. To inspect the checker, its correctness proofs and the
-underlying equality judgment after building the library, run
+question. The underlying equality judgments `Lean4Lean.VEnv.IsDefEq`
+and [`BDefEq`](../Incomplete/Bounded.lean#L27 "lean:Incomplete.BDefEq"),
+as well as the bijective encoders and decoders in
+[Encode.lean](../Incomplete/Encode.lean), depend on no Lean axioms.
+The checker [`Cert.check`](../Incomplete/Cert.lean#L122 "lean:Incomplete.Cert.check")
+and its soundness and completeness proofs depend only on `propext` and
+`Quot.sound`, without `Classical.choice`, and these bounds are enforced
+at build time. To inspect them directly after building the library, run
 
 ```nu
-'import Incomplete.Cert
+'import Incomplete.Bounded
+#print axioms Lean4Lean.VEnv.IsDefEq
+#print axioms Incomplete.BDefEq
 #print axioms Incomplete.Cert.check
 #print axioms Incomplete.Cert.check_sound
 #print axioms Incomplete.Cert.check_complete
-#print axioms Lean4Lean.VEnv.IsDefEq' | lake env lean --stdin
+#print axioms Incomplete.Cert.check_bsound
+#print axioms Incomplete.Cert.check_bcomplete' | lake env lean --stdin
 ```
-
-An axiom in this output can come from a definition in a theorem's
-statement or from a library lemma used in its proof. The output alone
-doesn't establish that the axiom is necessary.
 
 ## Where consistency comes from
 
-[Bounded provability](../Incomplete/Bounded.lean#L53 "lean:Incomplete.BProvable")
+[Bounded provability](../Incomplete/Bounded.lean#L55 "lean:Incomplete.BProvable")
 restricts the derivation to `Prop` and `Type` and omits primitive
 projection rules. Proofs can still be arbitrarily long. The
 [bounded checker](../Incomplete/Obj/BChecker.lean#L23 "lean:Incomplete.Obj.bchkT")
 checks these restrictions on the same certificates. Every bounded
-proof [is a full proof](../Incomplete/Bounded.lean#L72 "lean:Incomplete.BProvable.provable").
+proof [is a full proof](../Incomplete/Bounded.lean#L74 "lean:Incomplete.BProvable.provable").
 This implication goes the wrong way to deduce consistency of the full
 theory from consistency of the fragment.
 
 The [set model](../Incomplete/Model.lean) interprets `Prop` by two truth
 values, `Type` by a universe of small sets, and `Nat` by the ordinary
-natural numbers. [Soundness](../Incomplete/ModelSound.lean#L133-L135 "lean:Incomplete.BDefEq.sound")
-gives [consistency](../Incomplete/ModelSound.lean#L241 "lean:Incomplete.bconsistent")
-and [soundness for halting claims](../Incomplete/ModelSound.lean#L305 "lean:Incomplete.bhaltsSound")
+natural numbers. [Soundness](../Incomplete/ModelSound.lean#L131-L133 "lean:Incomplete.BDefEq.sound")
+gives [consistency](../Incomplete/ModelSound.lean#L239 "lean:Incomplete.bconsistent")
+and [soundness for halting claims](../Incomplete/ModelSound.lean#L303 "lean:Incomplete.bhaltsSound")
 for bounded `natEnv` without any hypothesis about its consistency.
 Both hold also for bounded [`clEnv`](../Incomplete/ClEnv.lean#L22 "lean:Incomplete.clEnv"),
 since two truth values suffice to interpret its additional axiom of

@@ -63,9 +63,9 @@ theorem subst_cap_succ {Y : VExpr} {B : Nat} (hB : encExpr Y ≤ B) (σ : Subst)
 
 theorem decList_length {α β : Type} (d : Nat → α) (d' : Nat → β) :
     ∀ n, (decList d n).length = (decList d' n).length
-  | 0 => by simp [decList]
+  | 0 => by simp
   | n + 1 => by
-    rw [decList, decList, List.length_cons, List.length_cons, decList_length d d' (p2 n)]
+    rw [decList_succ, decList_succ, List.length_cons, List.length_cons, decList_length d d' (p2 n)]
 termination_by n => n
 decreasing_by exact Nat.lt_succ_of_le (unpair2_le n)
 
