@@ -15,6 +15,7 @@ rev = "65d0c3f2c3a492dbc192b5b0a2c784ba19e34b56"
 
 [[lean_lib]]
 name = "Incomplete"
+moreLeanArgs = ["-DwarningAsError=true"]
 
 [[lean_lib]]
 name = "Headlines"
